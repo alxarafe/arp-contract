@@ -1,10 +1,10 @@
 # URP — UI Runtime Protocol
 
-- - **Identificador de trabajo:** `URP-CONTRACT-001`
-- - **Estado:** PROPUESTA DE ARQUITECTURA Y GUÍA DE IMPLEMENTACIÓN. **No aprobada, no publicada, no implementada**.
-- - **Fecha de redacción:** 2026-11-30.
-- - **Ubicación propuesta:** `arp-contract/docs/proposals/urp/`.
-- - **Naturaleza:** contrato de presentación independiente de backend, lenguaje, framework y motor visual.
+**Identificador de trabajo:** `URP-CONTRACT-001`  
+**Estado:** PROPUESTA DE ARQUITECTURA Y GUÍA DE IMPLEMENTACIÓN. **No aprobada, no publicada, no implementada**.  
+**Fecha de redacción:** 2026-11-30.  
+**Ubicación propuesta:** `arp-contract/docs/proposals/urp/`.  
+**Naturaleza:** contrato de presentación independiente de backend, lenguaje, framework y motor visual.
 
 ## Propósito
 
