@@ -50,6 +50,13 @@ The first feature candidate is **ARP-DICT-001: reusable scalar dictionary elemen
 - Actual conformance requires running the released fixtures in the relevant implementation and recording evidence. Proposed, partial, or untested support is not conformance.
 - Pre-1.0 development favors deliberate evolution. Breaking changes remain explicit and versioned, rather than hidden behind silent schema or behavior edits.
 
+## Decisiones y hoja de ruta del CRUD
+
+El [registro maestro de decisiones](docs/ARP-CRUD-decisiones-y-hoja-de-ruta.md) conserva los acuerdos de diseño,
+la evidencia y los pendientes del CRUD declarativo. El [manual ARP–AUR](docs/ARP-AUR-manual-integracion-CRUD.md)
+describe la integración observada y sus ejemplos; el registro identifica qué decisiones posteriores prevalecen.
+Estos documentos no sustituyen los contratos ejecutables ni publican una versión.
+
 ## Contract checks and candidate assets
 
 [ARP-META-001 — Metadata structure and terminology](docs/metadata.md) documents Data Dictionary,

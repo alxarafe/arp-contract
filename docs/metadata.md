@@ -4,6 +4,11 @@ Esta decisión normaliza nombres y rutas del candidato activo, sin cambiar su co
 Las denominaciones propias de ARP son **Data Dictionary**, **Physical Definition**, **Logical Definition** y
 **Projection**. CDS se conserva únicamente donde representa una identidad contractual o una referencia histórica.
 
+El [registro maestro de decisiones y hoja de ruta](ARP-CRUD-decisiones-y-hoja-de-ruta.md) conserva A01–A18,
+P01–P05 y D01–D08. ARP-META-001 ejecuta la reorganización y documenta el resto, sin implementarlo.
+El [manual de integración CRUD ARP–AUR](ARP-AUR-manual-integracion-CRUD.md) conserva los ejemplos y la evidencia
+observada; los acuerdos posteriores del registro prevalecen sobre sus recomendaciones de diseño.
+
 ## Organización recomendada para aplicaciones
 
 ```text
@@ -94,16 +99,55 @@ sin modificar esos repositorios:
 - Evidencias de adopción: registrar el commit contractual probado; esta verificación estática no acredita conformidad
   de ningún runtime.
 
-Este inventario identifica los puntos de adaptación por contrato; no afirma haber auditado el contenido actual
-de repositorios externos. Angular y AUR pueden tener inventarios o enlaces a estos assets que deberán revisarse
-al adoptar este commit. No cambian el contrato HTTP ni los contratos de los runtimes.
+### Revisión correctiva: consumidores fijados y árbol actualizado
 
-La demo Angular de este repositorio se mantiene fuera del cambio, conforme al alcance solicitado.
-Quedan identificadas estas referencias locales pendientes: `demo/client/angular/scripts/assets.mjs`,
-`demo/client/angular/src/catalog.ts`, `demo/client/angular/tests/browser/demo.spec.mjs`,
-`demo/client/angular/README.md` y `demo/client/angular/VALIDATION.md`.
-La copia de assets y sus enlaces necesitan la misma sustitución de rutas antes de volver a construir la demo
-contra este árbol; los comandos documentados necesitan los nuevos nombres de verificadores.
+La inspección de los checkouts locales limpios identifica las referencias siguientes. Es una revisión de rutas,
+no una nueva aceptación de los runtimes. Las revisiones citadas permiten distinguir evidencia fija de adopción futura.
+
+| Consumidor inspeccionado | Pin contractual observado | Efecto de la reorganización |
+| --- | --- | --- |
+| PHP `3ea389c` | `contract.ref`, `listget-contract.ref`, `write-contract.ref`: `e3c2c08` | Las rutas CDS existen en ese pin. |
+| Java `91b5212` | `contract.ref`: `7a62bba`; `listget-contract.ref`: `eb38cb9` | Las rutas CDS existen en esos pins. |
+| .NET `2e6aa2c` | `contract.ref`: `7a62bba`; `listget-contract.ref`: `eb38cb9` | Las rutas CDS existen en esos pins. |
+| Demo Angular de este árbol | Copia assets del árbol indicado por `ARP_CONTRACT_PATH` | Rutas adaptadas en esta corrección. |
+| AUR `61c02f8` y showcase `e4ec479` | Sin referencias directas a las rutas trasladadas en los archivos versionados examinados | Sin cambio de rutas identificado. |
+
+Los hashes completos se obtienen de los archivos `*.ref` en esas revisiones. Los consumidores que sigan
+exportando su revisión fijada no necesitan cambiar rutas por ARP-META-001. Los enlaces documentales fijados
+a esas revisiones también conservan su destino original; no se sustituyen por rutas nuevas dentro de un commit antiguo.
+
+Si se apunta un consumidor al árbol actualizado mediante `ARP_CONTRACT_PATH`, `ARP_LISTGET_CONTRACT`,
+`ARP_WRITE_CONTRACT_PATH` o una copia equivalente, debe adaptarse antes de ejecutarlo:
+
+- PHP: `demo/crud.php`, `demo/seed/prepare.php`, `tests/cds-read.php`, `tests/Support/CoreSuite.php`,
+  los lectores de fixtures de `tests/`, `providers/mariadb/tests/` y `providers/tests/` usan rutas trasladadas.
+  `demo/crud-run` comprueba la ruta anterior y el pin de `write-contract.ref`; cambiar solo la ruta no basta
+  para superar su guarda de revisión. Su CI exporta los pins desde `.github/workflows/ci.yml` y `crud-http.yml`.
+- Java: `src/test/java/org/alxarafe/arp/dictionary/CdsReadTest.java` y las pruebas PostgreSQL de
+  `providers/postgresql/` y `providers/tests/` leen esquemas, fixtures u observaciones desde las rutas antiguas.
+- .NET: `tests/Alxarafe.Arp.Dictionary.Tests/CdsReadTests.cs`, `providers/tests/PostgreSql.Integration/`
+  y `providers/tests/SqlEngines.Integration/` contienen los accesos equivalentes.
+- Los tres `providers/integration-docker.py` localizan `examples/demo/cds/*.yaml` y comprueban revisiones
+  contractuales concretas. Al adoptar una revisión nueva habrá que revisar tanto esos inventarios como sus pins,
+  con la verificación contractual que corresponda a cada runtime, en una tarea separada.
+
+La demo Angular conserva su pin AUR `ee60123` y las revisiones históricas de los hosts.
+`bin/integration-crud` construye los assets desde el árbol actual, pero exporta separadamente el contrato
+fijado por el `write-contract.ref` de PHP para el backend: esas dos fuentes no deben confundirse.
+En esta corrección se actualizan `scripts/assets.mjs`, `src/catalog.ts`, la expectativa de
+`tests/browser/demo.spec.mjs` y la documentación bajo `demo/client/angular/`.
+Se comprueban doce copias byte a byte y las doce referencias del catálogo sin ejecutar navegador ni hosts.
+No se cambia el comportamiento del cliente, su transporte, las versiones de paquetes ni los contratos públicos.
+Los paquetes APF de AUR y el showcase permanecen sin modificaciones; los enlaces históricos de evidencia se conservan.
+
+### Procedencia de los documentos URP
+
+Los diez documentos de `docs/proposals/urp/` (README y capítulos 01–09) se incorporaron en
+`b21a52d095b992f29aaab00dbc2709e4c5d96d72`, el 30 de noviembre de 2026, antes de ARP-META-001.
+`cc4f8d3` y `3779d4a` ajustaron después únicamente el formato del README.
+Son ancestros de `08e467e`; aparecen como añadidos al comparar con `main` porque ya estaban en la rama de origen.
+Ni `08e467e` ni esta corrección añaden o modifican esos diez archivos. Se conserva íntegro su contenido;
+esta constatación de procedencia no aprueba la propuesta URP ni implementa sus capacidades.
 
 ## CDS conservado y trazabilidad
 

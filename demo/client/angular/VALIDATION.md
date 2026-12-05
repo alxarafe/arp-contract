@@ -1,5 +1,21 @@
 # Validación de ARP-DEMO-004
 
+## ARP-META-001 — Revisión correctiva de rutas
+
+La reorganización `08e467e` dejó pendientes las referencias de esta demo. Esta corrección actualiza únicamente
+rutas de assets, catálogo, expectativa de copia en `demo.spec.mjs` y comandos documentados.
+Los nombres de herramientas en las tablas históricas siguientes corresponden a sus revisiones originales;
+los equivalentes activos son `tools/check_metadata_draft.py` y `tools/check_metadata_compatibility_draft.py`.
+
+Comprobación focalizada ejecutada en la imagen Node fijada por `bin/run`, sin red ni instalación de paquetes:
+se ejecutó el `scripts/assets.mjs` real en un directorio temporal del contenedor, con el contrato montado en lectura.
+Las doce copias coinciden byte a byte con sus fuentes; las doce referencias del catálogo y los assets citados
+por el test de navegador existen y forman parte de la copia. `instances.json` y `revision.txt` también son correctos.
+Se conserva la configuración del cliente y los pins de AUR y de los hosts. No se repiten las pruebas de navegador,
+las comprobaciones de aceptación de runtimes ni los resultados históricos que siguen a continuación.
+
+## Evidencia histórica ARP-DEMO-004
+
 Ejecutada el 2026-11-16 en `feature/arp-demo-004-multiruntime`, desde `arp-contract/main`
 `85c94e4a26dd1cdd1f97e0498e0b21b6afd441fb`. Solo cambia la demo Angular, sus pruebas y documentación.
 Las secciones posteriores conservan resultados históricos; la tabla siguiente es la evidencia de esta tarea.
