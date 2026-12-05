@@ -8,7 +8,7 @@ import json
 from copy import deepcopy
 from decimal import Decimal
 from pathlib import Path
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 import yaml
 import integer_semantics as integer
 
@@ -93,8 +93,31 @@ def expect(condition, message):
     if not condition:
         raise DraftInvalid(message)
 
+CRUD_OPERATIONS = ['LIST', 'GET', 'CREATE', 'UPDATE', 'DELETE']
+
+
+def logical_defaults(document):
+    result = deepcopy(document)
+    result.setdefault('physical', result['id'])
+    result.setdefault('fields', {})
+    return result
+
+
+def projection_defaults(document, parent=None):
+    result = deepcopy(document)
+    if 'operations' not in result:
+        if 'projection' in result['source']:
+            expect(parent is not None, 'derived source must be resolved first')
+            result['operations'] = deepcopy(parent['operations'])
+        else:
+            result['operations'] = CRUD_OPERATIONS.copy()
+    return result
+
+
 def resolve_child(parent, child):
     """Proposed monotonic projection reduction; no retrieval of excluded fields/ops."""
+    parent = projection_defaults(parent)
+    child = projection_defaults(child, parent)
     expect(child['source']=={'projection':parent['id']}, 'child source mismatch')
     expect(set(child['fields'])<=set(parent['fields']), 'definition-invalid: field expansion')
     expect(set(child['operations'])<=set(parent['operations']), 'definition-invalid: operation expansion')
@@ -102,6 +125,9 @@ def resolve_child(parent, child):
 
 def resolve(model, logical, dictionary, public, summary):
     """Only checks proposed demo invariants, not a complete runtime resolver."""
+    logical = logical_defaults(logical)
+    public = projection_defaults(public)
+    summary = projection_defaults(summary, public)
     physical_names=[c['name'] for c in model['columns']]
     expect(len(physical_names)==len(set(physical_names)), 'duplicate physical column')
     expect(logical['physical']==model['id'], 'incorrect physical reference')
@@ -144,7 +170,8 @@ def resolve(model, logical, dictionary, public, summary):
     expect(set(public['fields'])<=set(physical_names),'public references unrecognized column')
     resolve_child(public,summary)
     return {'logicalFields':physical_names,'publicFields':public['fields'],
-            'summaryFields':summary['fields'],'capacityStatuses':capacity_statuses}
+            'summaryFields':summary['fields'],'capacityStatuses':capacity_statuses,
+            'publicOperations': public['operations'], 'summaryOperations': summary['operations']}
 
 def check(root=ROOT):
     m=load_json(root/'fixtures/metadata/v1/manifest.json')
@@ -235,8 +262,38 @@ def check(root=ROOT):
                     rating = next(x for x in physical['columns'] if x['name'] == 'rating')
                     expect(rating['integerRange'] == val, 'rating range mismatch')
                 else:expect(outcome[prop]==val, f'{cid}: {prop} mismatch')
+    check_minimal(root, schema, observations['mariadb'], docs['dictionary'])
     expect(len(ids)==len(set(ids)), 'duplicate scenario ID')
     return len(ids)
 
+def check_minimal(root, schemas, physical, dictionary):
+    fixture = load_json(root / 'fixtures/metadata/v1/minimal-crud.json')
+    examples = {key: source(root / path) for key, path in fixture['examples'].items()}
+    for case in fixture['cases']:
+        docs = deepcopy(examples)
+        for key, changes in case.get('set', {}).items():
+            docs[key].update(changes)
+        for key, names in case.get('omit', {}).items():
+            for name in names:
+                docs[key].pop(name, None)
+        try:
+            for key, doc in docs.items():
+                validate_document(schemas['logical' if key == 'logical' else 'projection'], doc)
+        except ValidationError:
+            if case.get('error') != 'schema':
+                raise
+            continue
+        expect(case.get('error') != 'schema', case['id'] + ': invalid document accepted')
+        try:
+            result = resolve(physical, docs['logical'], dictionary, docs['public'], docs['summary'])
+        except DraftInvalid as error:
+            expect(case.get('error') and case['error'] in str(error), case['id'] + ': wrong error')
+        else:
+            expect('error' not in case, case['id'] + ': expected rejection')
+            for key, value in case['expected'].items():
+                expect(result[key] == value, case['id'] + ': ' + key)
+    return len(fixture['cases'])
+
+
 if __name__=='__main__':
-    n=check();print(f'PASS: 3 draft schemas, 2 physical observations, {n} fixture scenarios (STATIC ONLY; no runtime conformance)')
+    n=check();print(f'PASS: 3 draft schemas, 2 physical observations, {n} legacy + 27 minimal CRUD fixture scenarios (STATIC ONLY; no runtime conformance)')

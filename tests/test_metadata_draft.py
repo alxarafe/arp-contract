@@ -17,6 +17,9 @@ class MetadataDraftTests(unittest.TestCase):
         cls.mdb=c.source(ROOT/cls.manifest['physicalObservations']['mariadb'])
 
     def test_fixture_manifest(self):self.assertEqual(c.check(ROOT),10)
+    def test_minimal_crud_fixtures(self):
+        self.assertEqual(c.check_minimal(ROOT, self.schemas, self.mdb, self.docs['dictionary']), 27)
+
     def test_both_engine_shaped_models(self):
         for model in (self.pg,self.mdb):
             with self.subTest(engine=model['source']['dialect']):

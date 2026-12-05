@@ -82,7 +82,7 @@ def index_documents(documents):
         refs = []
         if key[0] == 'arp.logical/v1':
             # Physical is a locator resolved separately, not a required authored snapshot.
-            refs = [('arp.dictionary/v1', field['dictionary']) for field in entry['fields'].values()
+            refs = [('arp.dictionary/v1', field['dictionary']) for field in entry.get('fields', {}).values()
                     if 'dictionary' in field]
         elif key[0] == 'arp.projection/v1':
             source = entry['source']
@@ -171,7 +171,7 @@ def check():
     catalog = discover(ROOT / 'examples/demo')
     for (kind, _), entry in catalog.items():
         if kind == 'arp.logical/v1':
-            physical_target(entry['physical'], databases, bindings)
+            physical_target(entry.get('physical', entry['id']), databases, bindings)
     return len(cases), len(catalog)
 
 

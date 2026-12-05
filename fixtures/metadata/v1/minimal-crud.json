@@ -1,0 +1,347 @@
+{
+  "feature": "ARP-META-003A",
+  "status": "unreleased-draft",
+  "examples": {
+    "logical": "examples/minimal-crud/metadata/modules/demo/logical/items.yaml",
+    "public": "examples/minimal-crud/metadata/modules/demo/projections/items-crud.yaml",
+    "summary": "examples/minimal-crud/metadata/modules/demo/projections/items-summary.yaml"
+  },
+  "cases": [
+    {
+      "id": "minimal-defaults",
+      "expected": {
+        "publicOperations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE",
+          "DELETE"
+        ],
+        "summaryOperations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE",
+          "DELETE"
+        ],
+        "logicalFields": [
+          "id",
+          "code",
+          "rating"
+        ],
+        "summaryFields": [
+          "code",
+          "id"
+        ]
+      }
+    },
+    {
+      "id": "explicit-empty-specializations",
+      "set": {
+        "logical": {
+          "physical": "demo.items",
+          "fields": {}
+        }
+      },
+      "expected": {
+        "publicOperations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE",
+          "DELETE"
+        ]
+      }
+    },
+    {
+      "id": "derived-inherits-restricted-source",
+      "set": {
+        "public": {
+          "operations": [
+            "LIST",
+            "GET"
+          ]
+        }
+      },
+      "expected": {
+        "summaryOperations": [
+          "LIST",
+          "GET"
+        ]
+      }
+    },
+    {
+      "id": "direct-empty-is-none",
+      "set": {
+        "public": {
+          "operations": []
+        }
+      },
+      "expected": {
+        "publicOperations": [],
+        "summaryOperations": []
+      }
+    },
+    {
+      "id": "derived-empty-is-none",
+      "set": {
+        "summary": {
+          "operations": []
+        }
+      },
+      "expected": {
+        "publicOperations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE",
+          "DELETE"
+        ],
+        "summaryOperations": []
+      }
+    },
+    {
+      "id": "derived-restricts-operations",
+      "set": {
+        "summary": {
+          "operations": [
+            "GET"
+          ]
+        }
+      },
+      "expected": {
+        "summaryOperations": [
+          "GET"
+        ]
+      }
+    },
+    {
+      "id": "derived-cannot-expand-empty",
+      "set": {
+        "public": {
+          "operations": []
+        },
+        "summary": {
+          "operations": [
+            "GET"
+          ]
+        }
+      },
+      "error": "operation expansion"
+    },
+    {
+      "id": "derived-cannot-expand-restricted",
+      "set": {
+        "public": {
+          "operations": [
+            "GET"
+          ]
+        },
+        "summary": {
+          "operations": [
+            "DELETE"
+          ]
+        }
+      },
+      "error": "operation expansion"
+    },
+    {
+      "id": "derived-cannot-expand-fields",
+      "set": {
+        "public": {
+          "fields": [
+            "id"
+          ]
+        },
+        "summary": {
+          "fields": [
+            "code"
+          ]
+        }
+      },
+      "error": "field expansion"
+    },
+    {
+      "id": "unknown-projected-field",
+      "set": {
+        "public": {
+          "fields": [
+            "missing"
+          ]
+        }
+      },
+      "error": "unrecognized column"
+    },
+    {
+      "id": "explicit-physical-still-checked",
+      "set": {
+        "logical": {
+          "physical": "demo.other"
+        }
+      },
+      "error": "physical reference"
+    },
+    {
+      "id": "explicit-overlay-still-checked",
+      "set": {
+        "logical": {
+          "fields": {
+            "missing": {
+              "label": "Missing"
+            }
+          }
+        }
+      },
+      "error": "missing column"
+    },
+    {
+      "id": "invalid-logical-physical-0",
+      "set": {
+        "logical": {
+          "physical": null
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-logical-physical-1",
+      "set": {
+        "logical": {
+          "physical": "invalid"
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-logical-physical-2",
+      "set": {
+        "logical": {
+          "physical": 3
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-logical-fields-0",
+      "set": {
+        "logical": {
+          "fields": null
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-logical-fields-1",
+      "set": {
+        "logical": {
+          "fields": []
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-logical-fields-2",
+      "set": {
+        "logical": {
+          "fields": {
+            "code": {}
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-logical-fields-3",
+      "set": {
+        "logical": {
+          "fields": {
+            "code": {
+              "unexpected": true
+            }
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-public-operations-0",
+      "set": {
+        "public": {
+          "operations": null
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-public-operations-1",
+      "set": {
+        "public": {
+          "operations": [
+            "ACTION"
+          ]
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-public-operations-2",
+      "set": {
+        "public": {
+          "operations": [
+            "GET",
+            "GET"
+          ]
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-public-fields-0",
+      "set": {
+        "public": {
+          "fields": null
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-public-fields-1",
+      "set": {
+        "public": {
+          "fields": []
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "invalid-public-fields-2",
+      "set": {
+        "public": {
+          "fields": [
+            "id",
+            "id"
+          ]
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "required-fields-public",
+      "omit": {
+        "public": [
+          "fields"
+        ]
+      },
+      "error": "schema"
+    },
+    {
+      "id": "required-fields-summary",
+      "omit": {
+        "summary": [
+          "fields"
+        ]
+      },
+      "error": "schema"
+    }
+  ]
+}

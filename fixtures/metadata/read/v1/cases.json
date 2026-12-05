@@ -14187,9 +14187,9 @@
         "valid": false,
         "issues": [
           {
-            "family": "definition-invalid",
-            "code": "CDS_READ_SCHEMA_INVALID",
-            "at": "/projections/public"
+            "family": "operation-not-allowed",
+            "code": "CDS_READ_OPERATION_UNSUPPORTED",
+            "at": "/projections/public/operations"
           }
         ]
       }

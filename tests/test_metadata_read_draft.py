@@ -23,6 +23,22 @@ class CdsReadCandidateTests(unittest.TestCase):
     def test_all_exact_fixture_results_and_sources(self):
         self.assertEqual(read.check(), len(self.cases))
 
+    def test_minimal_logical_and_inherited_read_operations(self):
+        bundle = deepcopy(self.base)
+        bundle['logical']['model'].pop('fields')
+        bundle['logical']['model'].pop('physical')
+        bundle['physical']['storage']['id'] = bundle['logical']['model']['id']
+        bundle['projections']['summary'].pop('operations')
+        result = read.resolve(bundle, self.dictionary)
+        self.assertTrue(result['valid'], result)
+        self.assertEqual(result['models'][0]['physical']['id'], bundle['logical']['model']['id'])
+        self.assertEqual(result['projections'][1]['operations'],
+                         bundle['projections']['public']['operations'])
+        bundle['projections']['public'].pop('operations')
+        result = read.resolve(bundle, self.dictionary)
+        self.assertFalse(result['valid'])
+        self.assertEqual(result['issues'][0]['code'], 'CDS_READ_OPERATION_UNSUPPORTED')
+
     def test_same_authoring_schemas_no_alternative_physical_or_entity_grammar(self):
         self.assertEqual(read.SCHEMAS['physical']['$id'],
                          'https://alxarafe.org/arp/drafts/cds/v1/physical.schema.json')
