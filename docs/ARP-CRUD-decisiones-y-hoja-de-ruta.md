@@ -55,6 +55,31 @@ Las referencias externas se adaptarán cuando sus consumidores abandonen los pin
 ARP-META-002–006, ARP-API-001–002 y ARP-AUR-001 permanecen pendientes; no se implementan descubrimiento,
 conexiones, defaults, opcionalidad, cinco estados, presentación ni HTTP en esta reorganización.
 
+## Estado de ARP-META-002A
+
+**E — Contratos candidatos:** [ARP-META-002A](features/arp-meta-002a.md) concreta P01/D01 para el CRUD
+básico con tres esquemas de configuración, ejemplos y fixtures estáticos de resolución y descubrimiento.
+La revisión correctiva sobre `7c81281` considera adecuados los tres contratos candidatos con estos ajustes:
+`settingsRef` opcional con el ID de conexión como referencia predeterminada al registro externo;
+`config/metadata-discovery.yaml` opcional con `roots: [metadata]` si falta, error si está presente e inválido;
+exclusión de `arp.physical/v1` de la autoría y rechazo completo ante errores de acceso durante el recorrido.
+A04–A09 se conservan. P01/D01 mantienen sus pendientes restantes y no se cierran globalmente.
+No se modifica la gramática lógica/proyección (META-003), ni se implementan runtimes, recarga o publicación.
+
+**Estado:** implementada localmente en `feature/arp-meta-002a`, pendiente de revisión y sin publicación.
+**E — Verificación inicial (`7c81281`):** Docker/Python 3.12: 8 pruebas nuevas, 15 del perfil de entrada
+y 2 documentales correctas;
+10 fixtures de resolución y 4 entradas del catálogo de demo comprobadas por el oráculo estático.
+Verificador documental correcto: 346 referencias locales y 25 documentos históricos íntegros.
+`git diff --check` correcto. Sin acceso a bases ni ejecución de runtimes; ninguna conformidad nativa acreditada.
+La corrección mantiene las tres estructuras candidatas y la gramática lógica/proyección. Normaliza únicamente
+los README en inglés/español, con enlaces recíprocos y sincronización futura exigida en `AGENTS.md`.
+**E — Verificación correctiva:** Docker/Python 3.12: 12 pruebas de `test_connection_discovery_draft.py` correctas;
+11 fixtures de resolución y 4 entradas del catálogo comprobadas por el oráculo estático. Verificador documental
+correcto: 374 referencias locales y 25 documentos históricos íntegros. `git diff --check` correcto.
+No se repiten otras pruebas ni se acredita conformidad nativa.
+ARP-META-002 continúa pendiente para la ejecución de conexiones y descubrimiento en PHP.
+
 ## 1. Objetivo y límites del primer CRUD
 
 ### A01 — Neutralidad y separación de responsabilidades
@@ -580,6 +605,7 @@ La prioridad inmediata es la estructura. Los identificadores de tarea siguientes
 | Tarea | Alcance acotado y dependencia | Cierre verificable |
 |---|---|---|
 | `ARP-META-001` | Organización y terminología en `arp-contract` (A01–A05); registrar las demás decisiones, no implementarlas. | Documento maestro versionado, estructura de referencia, rutas y referencias coherentes; contratos existentes intactos o incompatibilidad explícitamente aplazada. Comprobaciones contractuales y documentales pertinentes. |
+| `ARP-META-002A` | Contratos mínimos de conexión y descubrimiento, subconjunto de META-002. | Candidatos y fixtures implementados localmente; revisión pendiente. Evidencia y límites en la sección de estado de ARP-META-002A. |
 | `ARP-META-002` | Conexiones, vinculación y descubrimiento (A04–A09; P01/D01). | Contrato y fixtures de resolución, después implementación PHP: `primary`, conexión alternativa, referencia explícita, duplicado, recurso inexistente, sin búsqueda alternativa. Una tabla existente, ninguna creación DDL. |
 | `ARP-META-003` | Opcionalidad lógica y proyecciones (A07, A09, A12–A13). | Actualizar esquemas y resolución: omitir `physical`/`fields`, cinco operaciones directas, lista vacía, herencia derivada, prohibición de ampliar capacidades y exposición de nuevas columnas. Mantener ejemplos previos compatibles. |
 | `ARP-META-004` | Cinco estados y dominios efectivos (A10–A11; D03). | Definir semántica y vectores antes de implementar. Probar 100 aceptable y 500 rechazado en dominio 0..1000 sobre capacidad 0..255, campos independientes, garantías de lectura/escritura, datos históricos y falta de evidencia. |
@@ -664,5 +690,6 @@ Las revisiones siguientes se examinaron durante la elaboración del manual previ
 
 **Estado actualizado del registro:** A01–A18 consolidados; P01–P05 y D01–D08 abiertos en el alcance indicado;
 ARP-META-001 implementada localmente y pendiente de revisión, con los límites de la evidencia anterior.
-El objetivo inmediato no cambia: documentar y normalizar estructuras antes de definir por completo
-la comunicación ARP–frontend–AUR.
+ARP-META-002A aporta candidatos de conexión y descubrimiento pendientes de revisión, con evidencia estática
+registrada arriba. La ejecución PHP de META-002 y la gramática de META-003 continúan pendientes antes de
+cerrar la comunicación ARP–frontend–AUR.
