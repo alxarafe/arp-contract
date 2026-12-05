@@ -4,7 +4,10 @@ Estado: candidato interno sin publicar, pendiente de revisión. Alcance: contrat
 Referencia normativa de acuerdos: [registro maestro](../ARP-CRUD-decisiones-y-hoja-de-ruta.md), A04–A09.
 No acredita implementación ni conformidad PHP, Java o .NET.
 
-## Detalles nuevos propuestos para revisión de P01/D01
+La revisión correctiva sobre `7c81281` considera adecuados los tres contratos candidatos con los ajustes de
+opcionalidad, exclusión física y propagación de errores recogidos aquí. No cierra P01/D01 en sus alcances restantes.
+
+## Detalles de P01/D01 y pendientes de revisión
 
 1. **Envolturas versionadas.** Los esquemas candidatos son
    [databases](../../schemas/config/v1/databases.schema.json),
@@ -12,10 +15,13 @@ No acredita implementación ni conformidad PHP, Java o .NET.
    [metadata-discovery](../../schemas/config/v1/metadata-discovery.schema.json).
    Se propone `apiVersion` también en configuración, `databases` como mapa de conexiones y `bindings`
    como mapa por referencia física abstracta. `physical-bindings.yaml` es opcional: ausencia equivale a mapa vacío;
-   un archivo presente inválido falla. `databases.yaml` y la configuración explícita de raíces son obligatorios.
+   un archivo presente inválido falla. `databases.yaml` es obligatorio. `config/metadata-discovery.yaml` es
+   opcional: su ausencia equivale a `roots: [metadata]`; un archivo presente inválido produce error.
    No se cambian las gramáticas lógica ni de proyección: su opcionalidad corresponde a META-003.
-2. **Configuración externa.** Cada conexión declara `driver` y `settingsRef`, clave opaca de un registro confiable
-   del backend que aporta factoría, credenciales y opciones del proveedor. ARP no interpola `${...}`, no interpreta
+2. **Configuración externa.** Cada conexión declara `driver` y puede declarar `settingsRef`, clave opaca de un
+   registro confiable del backend que aporta factoría, credenciales y opciones del proveedor. Si se omite
+   `settingsRef`, la referencia al registro es el identificador de la conexión; una referencia explícita prevalece.
+   ARP no interpola `${...}`, no interpreta
    la clave como ruta/URL ni admite credenciales en este contrato. El registro y su resolución no se implementan
    aquí; una clave o proveedor ausente debe causar error de configuración al integrar el runtime.
    Las claves deben ser referencias sin secretos; el esquema no puede detectar un secreto escrito dentro de una cadena.
@@ -32,6 +38,9 @@ No acredita implementación ni conformidad PHP, Java o .NET.
    de aplicación fijado por el servidor, sin segmentos `..` ni rutas absolutas. Se exploran recursivamente solo
    `.yaml`, `.yml` y `.json` (minúsculas); otros archivos se ignoran. No se infieren raíces de módulos ni de peticiones.
    Raíces ausentes, ilegibles o que no sean directorios fallan. Raíces solapadas cuentan cada archivo una sola vez.
+   Cualquier error de acceso al enumerar directorios, consultar entradas o leer fuentes rechaza la carga completa;
+   nunca se acepta un catálogo parcial omitiendo subdirectorios inaccesibles. Lo mismo rige al leer la configuración:
+   solo la ausencia del archivo opcional activa el valor predeterminado; un error de acceso se propaga.
    Se rechazan todos los enlaces simbólicos en raíces, sus componentes internos y entradas descubiertas,
    incluidos enlaces rotos o a archivos de otra extensión. El directorio base de aplicación es confiable y canónico.
    El oráculo presupone un árbol estable durante la lectura; un runtime debe garantizar esa condición al arrancar.
@@ -44,6 +53,8 @@ No acredita implementación ni conformidad PHP, Java o .NET.
    visibilidad. Se admiten referencias entre módulos y al diccionario común con las mismas reglas.
    Indexar una proyección no crea ningún registro de publicación. La caché física generada queda fuera de las
    raíces de autoría; no se altera su clave ni se interpreta un fixture como observación vigente.
+   `arp.physical/v1` se rechaza dentro del descubrimiento de autoría: las observaciones físicas proceden
+   exclusivamente del proveedor y su almacenamiento generado.
 
 ## Evidencia y límites
 

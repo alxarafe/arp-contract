@@ -59,15 +59,25 @@ conexiones, defaults, opcionalidad, cinco estados, presentación ni HTTP en esta
 
 **E — Contratos candidatos:** [ARP-META-002A](features/arp-meta-002a.md) concreta P01/D01 para el CRUD
 básico con tres esquemas de configuración, ejemplos y fixtures estáticos de resolución y descubrimiento.
-Los detalles nuevos de sintaxis, referencias externas, raíces y atomicidad siguen pendientes de revisión;
-A04–A09 se conservan. P01/D01 no se declaran aprobados ni cerrados globalmente.
+La revisión correctiva sobre `7c81281` considera adecuados los tres contratos candidatos con estos ajustes:
+`settingsRef` opcional con el ID de conexión como referencia predeterminada al registro externo;
+`config/metadata-discovery.yaml` opcional con `roots: [metadata]` si falta, error si está presente e inválido;
+exclusión de `arp.physical/v1` de la autoría y rechazo completo ante errores de acceso durante el recorrido.
+A04–A09 se conservan. P01/D01 mantienen sus pendientes restantes y no se cierran globalmente.
 No se modifica la gramática lógica/proyección (META-003), ni se implementan runtimes, recarga o publicación.
 
 **Estado:** implementada localmente en `feature/arp-meta-002a`, pendiente de revisión y sin publicación.
-**E — Verificación:** Docker/Python 3.12: 8 pruebas nuevas, 15 del perfil de entrada y 2 documentales correctas;
+**E — Verificación inicial (`7c81281`):** Docker/Python 3.12: 8 pruebas nuevas, 15 del perfil de entrada
+y 2 documentales correctas;
 10 fixtures de resolución y 4 entradas del catálogo de demo comprobadas por el oráculo estático.
 Verificador documental correcto: 346 referencias locales y 25 documentos históricos íntegros.
 `git diff --check` correcto. Sin acceso a bases ni ejecución de runtimes; ninguna conformidad nativa acreditada.
+La corrección mantiene las tres estructuras candidatas y la gramática lógica/proyección. Normaliza únicamente
+los README en inglés/español, con enlaces recíprocos y sincronización futura exigida en `AGENTS.md`.
+**E — Verificación correctiva:** Docker/Python 3.12: 12 pruebas de `test_connection_discovery_draft.py` correctas;
+11 fixtures de resolución y 4 entradas del catálogo comprobadas por el oráculo estático. Verificador documental
+correcto: 374 referencias locales y 25 documentos históricos íntegros. `git diff --check` correcto.
+No se repiten otras pruebas ni se acredita conformidad nativa.
 ARP-META-002 continúa pendiente para la ejecución de conexiones y descubrimiento en PHP.
 
 ## 1. Objetivo y límites del primer CRUD

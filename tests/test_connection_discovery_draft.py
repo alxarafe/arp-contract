@@ -6,6 +6,9 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+
+from yaml import YAMLError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -19,7 +22,7 @@ class ConnectionDiscoveryTests(unittest.TestCase):
         self.documents = [draft.read(path) for path in sorted(base.rglob('*.yaml'))]
 
     def test_versioned_resolution_fixtures_and_demo(self):
-        self.assertEqual(draft.check(), (10, 4))
+        self.assertEqual(draft.check(), (11, 4))
 
     def test_every_read_order_has_same_catalog(self):
         expected = draft.index_documents(self.documents)
@@ -98,7 +101,7 @@ class ConnectionDiscoveryTests(unittest.TestCase):
             self.assertEqual(expected, draft.index_documents(self.documents))
             broken.unlink()
             for relative in ('missing', '../outside', str(metadata)):
-                with self.subTest(root=relative), self.assertRaises(ValueError):
+                with self.subTest(root=relative), self.assertRaises((ValueError, OSError)):
                     draft.discover(app, {**config, 'roots': [relative]})
             link = metadata / 'link'
             link.symlink_to(app, target_is_directory=True)
@@ -106,6 +109,79 @@ class ConnectionDiscoveryTests(unittest.TestCase):
                 draft.discover(app, config)
             with self.assertRaisesRegex(ValueError, 'SYMLINK_FORBIDDEN'):
                 draft.discover(app, {**config, 'roots': ['metadata/link']})
+
+    def test_settings_reference_is_optional_but_present_value_must_be_valid(self):
+        config = draft.read(ROOT / 'examples/demo/config/databases.yaml')
+        self.assertEqual(draft.settings_reference('primary', config), 'primary')
+        self.assertEqual(draft.settings_reference('warehouse', config), 'demo-warehouse')
+        for value in ('', None, 42):
+            invalid = copy.deepcopy(config)
+            invalid['databases']['primary']['settingsRef'] = value
+            with self.assertRaisesRegex(ValueError, 'DOCUMENT_INVALID'):
+                draft.settings_reference('primary', invalid)
+
+    def test_optional_discovery_file_and_invalid_present_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory)
+            (app / 'metadata').mkdir()
+            (app / 'metadata/model.json').write_text(json.dumps(self.documents[0]), encoding='utf-8')
+            expected = draft.index_documents([self.documents[0]])
+            self.assertEqual(draft.discover(app), expected)
+            (app / 'config').mkdir()
+            path = app / 'config/metadata-discovery.yaml'
+            path.write_text('apiVersion: arp.metadata-discovery/v1\nroots: [metadata]', encoding='utf-8')
+            self.assertEqual(draft.discover(app), expected)
+            (app / 'custom').mkdir()
+            path.write_text('apiVersion: arp.metadata-discovery/v1\nroots: [custom]', encoding='utf-8')
+            self.assertEqual(draft.discover(app), {})
+            for invalid in ('{}', 'null', 'apiVersion: arp.metadata-discovery/v1\nroots: []', 'roots: ['):
+                path.write_text(invalid, encoding='utf-8')
+                with self.subTest(source=invalid), self.assertRaises((ValueError, YAMLError)):
+                    draft.discover(app)
+
+    def test_physical_observations_are_rejected_as_authoring_documents(self):
+        observation = draft.read(ROOT / 'fixtures/metadata/v1/observations/mariadb.yaml')
+        with self.assertRaisesRegex(ValueError, 'UNKNOWN_FORMAT'):
+            draft.index_documents([observation])
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory)
+            (app / 'metadata').mkdir()
+            (app / 'metadata/physical.json').write_text(json.dumps(observation), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'UNKNOWN_FORMAT'):
+                draft.discover(app)
+            (app / 'metadata/physical.json').unlink()
+            generated = app / 'var/cache/arp/physical'
+            generated.mkdir(parents=True)
+            (generated / 'observation.json').write_text(json.dumps(observation), encoding='utf-8')
+            self.assertEqual(draft.discover(app), {})
+
+    def test_access_errors_abort_instead_of_accepting_partial_catalog(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = Path(directory)
+            metadata = app / 'metadata'
+            metadata.mkdir()
+            (metadata / 'valid.json').write_text(json.dumps(self.documents[0]), encoding='utf-8')
+            blocked = metadata / 'blocked'
+            blocked.mkdir()
+            original = draft.os.scandir
+
+            def scan(path):
+                if Path(path) == blocked:
+                    raise PermissionError('denied subtree')
+                return original(path)
+
+            with patch.object(draft.os, 'scandir', side_effect=scan):
+                with self.assertRaisesRegex(PermissionError, 'denied subtree'):
+                    draft.discover(app)
+            with patch.object(draft, 'read', side_effect=PermissionError('denied source')):
+                with self.assertRaisesRegex(PermissionError, 'denied source'):
+                    draft.discover(app)
+            (app / 'config').mkdir()
+            path = app / 'config/metadata-discovery.yaml'
+            path.write_text('{}', encoding='utf-8')
+            with patch.object(draft, 'read', side_effect=PermissionError('denied config')):
+                with self.assertRaisesRegex(PermissionError, 'denied config'):
+                    draft.discover(app)
 
     def test_intake_never_hides_duplicate_keys(self):
         with tempfile.TemporaryDirectory() as directory:

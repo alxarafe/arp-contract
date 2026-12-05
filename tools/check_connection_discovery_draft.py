@@ -1,6 +1,8 @@
 """Static META-002A candidate oracle, not a runtime, provider or SQL observer."""
 import json
+import os
 import re
+import stat
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -11,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMAS = {
     'arp.dictionary/v1': 'schemas/dictionary/v1/dictionary.schema.json',
     **{f'arp.{kind}/v1': f'schemas/metadata/v1/{kind}.schema.json'
-       for kind in ('logical', 'projection', 'physical')},
+       for kind in ('logical', 'projection')},
     **{f'arp.{kind}/v1': f'schemas/config/v1/{kind}.schema.json'
        for kind in ('databases', 'physical-bindings', 'metadata-discovery')},
 }
@@ -33,6 +35,13 @@ def validate(document):
 
 def read(path):
     return parse_bytes(path.read_bytes(), 'json' if path.suffix == '.json' else 'yaml')
+
+
+def settings_reference(connection, databases):
+    """Resolve a trusted registry key without accessing the registry or any secret."""
+    validate(databases)
+    require(connection in databases['databases'], 'UNKNOWN_CONNECTION')
+    return databases['databases'][connection].get('settingsRef', connection)
 
 
 def physical_target(reference, databases, bindings):
@@ -61,7 +70,7 @@ def index_documents(documents):
     for document in documents:
         validate(document)
         kind = document['apiVersion']
-        require(kind in ('arp.dictionary/v1', 'arp.logical/v1', 'arp.projection/v1', 'arp.physical/v1'),
+        require(kind in ('arp.dictionary/v1', 'arp.logical/v1', 'arp.projection/v1'),
                 'NOT_METADATA')
         entries = document['elements'] if kind == 'arp.dictionary/v1' else [document]
         for entry in entries:
@@ -98,9 +107,36 @@ def index_documents(documents):
     return index
 
 
-def discover(application, config):
+def discovery_config(application):
+    path = application / 'config/metadata-discovery.yaml'
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return {'apiVersion': 'arp.metadata-discovery/v1', 'roots': ['metadata']}
+    require(not stat.S_ISLNK(mode), 'SYMLINK_FORBIDDEN')
+    config = read(path)
     validate(config)
+    return config
+
+
+def authored_files(directory):
+    """Explicit scandir/stat: traversal errors must propagate, never skip a subtree."""
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            mode = entry.stat(follow_symlinks=False).st_mode
+            require(not stat.S_ISLNK(mode), 'SYMLINK_FORBIDDEN')
+            path = Path(entry.path)
+            if stat.S_ISDIR(mode):
+                yield from authored_files(path)
+            elif stat.S_ISREG(mode) and path.suffix in ('.yaml', '.yml', '.json'):
+                yield path
+
+
+def discover(application, config=None):
     application = application.resolve(strict=True)
+    if config is None:
+        config = discovery_config(application)
+    validate(config)
     files = set()
     for relative in config['roots']:
         path = Path(relative)
@@ -108,12 +144,10 @@ def discover(application, config):
         current = application
         for part in path.parts:
             current = current / part
-            require(not current.is_symlink(), 'SYMLINK_FORBIDDEN')
-        require(current.is_dir(), 'ROOT_UNAVAILABLE')
-        for candidate in current.rglob('*'):
-            require(not candidate.is_symlink(), 'SYMLINK_FORBIDDEN')
-            if candidate.is_file() and candidate.suffix in ('.yaml', '.yml', '.json'):
-                files.add(candidate)
+            mode = current.lstat().st_mode
+            require(not stat.S_ISLNK(mode), 'SYMLINK_FORBIDDEN')
+        require(stat.S_ISDIR(current.stat().st_mode), 'ROOT_UNAVAILABLE')
+        files.update(authored_files(current))
     return index_documents([read(path) for path in sorted(files)])
 
 
@@ -131,7 +165,10 @@ def check():
             require(str(error) == case.get('error'), f"wrong error: {case['id']}: {error}")
         else:
             require(result == case.get('expected'), f"wrong result: {case['id']}")
-    catalog = discover(ROOT / 'examples/demo', read(base / 'metadata-discovery.yaml'))
+            if 'expectedSettingsRef' in case:
+                require(settings_reference(result['connection'], db) == case['expectedSettingsRef'],
+                        f"wrong registry reference: {case['id']}")
+    catalog = discover(ROOT / 'examples/demo')
     for (kind, _), entry in catalog.items():
         if kind == 'arp.logical/v1':
             physical_target(entry['physical'], databases, bindings)
