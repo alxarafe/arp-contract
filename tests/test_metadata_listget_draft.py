@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-import check_cds_listget_draft as c
+import check_metadata_listget_draft as c
 
 
 class ListGetDraftTests(unittest.TestCase):
@@ -15,7 +15,7 @@ class ListGetDraftTests(unittest.TestCase):
         cls.assets = c.load(c.FOLDER / 'products.json')
         cls.vectors = c.load(c.FOLDER / 'cases.json')
         cls.cases = {case['id']: case for case in cls.vectors['cases']}
-        cls.schema = c.contract_validator(c.load(c.ROOT / 'schemas/cds/v1/listget-result.schema.json'))
+        cls.schema = c.contract_validator(c.load(c.ROOT / 'schemas/metadata/v1/listget-result.schema.json'))
 
     def run_case(self, identity, host=None, assets=None):
         case = deepcopy(self.cases[identity])

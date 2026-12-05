@@ -1,16 +1,16 @@
-"""Focused draft CDS static checks; not native runtime conformance."""
+"""Focused draft metadata static checks; not native runtime conformance."""
 import sys
 import unittest
 from copy import deepcopy
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
-import check_cds_draft as c
+import check_metadata_draft as c
 
-class CdsDraftTests(unittest.TestCase):
+class MetadataDraftTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.manifest=c.load_json(ROOT/'fixtures/cds/v1/manifest.json')
+        cls.manifest=c.load_json(ROOT/'fixtures/metadata/v1/manifest.json')
         cls.schemas={k:c.load_json(ROOT/v) for k,v in cls.manifest['schemas'].items()}
         cls.docs={k:c.source(ROOT/v) for k,v in cls.manifest['examples'].items()}
         cls.pg=c.source(ROOT/cls.manifest['physicalObservations']['postgresql'])

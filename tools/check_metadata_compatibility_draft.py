@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CDS draft shared-fixture checker: bounded integer semantics, not a runtime.
+"""ARP metadata draft shared-fixture checker: bounded integer semantics, not a runtime.
 
 This is a development-only oracle for proposed JSON test vectors. It does not
 query databases, implement the dictionary's native validator, or guarantee CRUD.
@@ -167,9 +167,9 @@ def create_client_outcome(case):
 
 
 def check(root=ROOT):
-    manifest = load(root / 'fixtures/cds/v1/manifest.json')
-    assert manifest['compatibilityFixtures'] == 'fixtures/cds/v1/compatibility.json'
-    assert manifest['historicalUpdateFixtures'] == 'fixtures/cds/v1/historical-updates.json'
+    manifest = load(root / 'fixtures/metadata/v1/manifest.json')
+    assert manifest['compatibilityFixtures'] == 'fixtures/metadata/v1/compatibility.json'
+    assert manifest['historicalUpdateFixtures'] == 'fixtures/metadata/v1/historical-updates.json'
     comp = load(root / manifest['compatibilityFixtures'])
     history = load(root / manifest['historicalUpdateFixtures'])
     assert comp['feature'] == history['feature'] == 'ARP-CDS-001'
@@ -209,5 +209,5 @@ def check(root=ROOT):
 
 if __name__ == '__main__':
     c = check()
-    print('PASS: CDS compatibility/historical draft fixtures:',
+    print('PASS: metadata compatibility/historical draft fixtures:',
           ', '.join(f'{k}={v}' for k, v in c.items()), '(STATIC ONLY)')

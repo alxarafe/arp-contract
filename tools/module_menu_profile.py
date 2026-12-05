@@ -3,7 +3,7 @@ from copy import deepcopy
 import hashlib
 from pathlib import Path
 
-import check_cds_read_draft as cds
+import check_metadata_read_draft as cds
 from check_contract import contract_validator, descriptor_projection, load
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -120,13 +120,13 @@ Los incumplimientos numéricos se acumulan como `DICTIONARY_VALUE_CONSTRAINT`, e
 restricciones declaradas, incluidas exclusiones. Nunca se devuelve `normalizedValue` si hay errores.
 Los límites de recursos tienen prioridad sobre la evaluación aritmética.
 
-## Descriptores, CDS e identidad
+## Descriptores, metadatos e identidad
 
 El descriptor del diccionario conserva restricciones y metadatos declarados y materializa `bits` y `signed`
-resueltos. CDS conserva además las restricciones intrínsecas y contextuales por separado; su descriptor efectivo
-materializa capacidad y límites inclusivos efectivos. Aplicar un contexto más restrictivo no vuelve a inferir
+resueltos. La Logical Definition conserva además las restricciones intrínsecas y contextuales por separado;
+su descriptor efectivo materializa capacidad y límites inclusivos efectivos. Aplicar un contexto más restrictivo no vuelve a inferir
 capacidad ni signo. Un contexto no puede ampliarlos ni debilitar las restricciones intrínsecas.
-El oráculo CDS mantiene su perfil acotado: restricciones contextuales de intervalo, sin convertirlo en un
+El oráculo de metadatos mantiene su perfil acotado: restricciones contextuales de intervalo, sin convertirlo en un
 resolutor general de `multipleOf` ni afirmar compatibilidad cuando no la ha demostrado.
 
 El escalar físico normalizado es `INTEGER`; `nativeType` sigue siendo texto opaco del adaptador.

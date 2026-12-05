@@ -52,6 +52,10 @@ The first feature candidate is **ARP-DICT-001: reusable scalar dictionary elemen
 
 ## Contract checks and candidate assets
 
+[ARP-META-001 — Metadata structure and terminology](docs/metadata.md) documents Data Dictionary,
+Physical Definition, Logical Definition and Projection, the recommended optional application layout,
+active asset paths and migration references. File locations change; declared identities and formats remain intact.
+
 ARP-DICT-001, including portability consolidation 002, provides `schemas/dictionary/v1/`, portable fixtures in
 `fixtures/dictionary/v1/`, and development-only checks in `tools/` and `tests/`.
 See [execution and coverage](docs/dictionary-checks.md)

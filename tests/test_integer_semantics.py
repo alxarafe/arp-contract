@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import integer_semantics as integer
 import check_contract as dictionary
-import check_cds_read_draft as cds
-import check_cds_listget_draft as reads
+import check_metadata_read_draft as cds
+import check_metadata_listget_draft as reads
 
 
 class IntegerSemanticsTests(unittest.TestCase):

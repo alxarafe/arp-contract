@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Candidate CDS read fixture oracle. No SQL, row reads, services or native conformance.
+"""Candidate metadata read fixture oracle. No SQL, row reads, services or native conformance.
 
 The dictionary argument is an already validated DICT-001 descriptor snapshot.
 This bounded oracle does not reimplement scalar value validation.
@@ -13,14 +13,14 @@ import re
 from referencing import Registry, Resource
 
 import integer_semantics as integers
-from check_cds_draft import physical_integer_domain
+from check_metadata_draft import physical_integer_domain
 from check_contract import contract_validator, descriptor_projection, load as load_json
 from source_profile import IntakeInvalid, IntakeLimit, parse_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 INTEGER = re.compile(r'-?(?:0|[1-9][0-9]*)\Z', re.ASCII)
 ORDER = ('physical', 'logical', 'projections')
-SCHEMAS = {kind: json.loads((ROOT / 'schemas/cds/v1' / (name + '.schema.json')).read_text())
+SCHEMAS = {kind: json.loads((ROOT / 'schemas/metadata/v1' / (name + '.schema.json')).read_text())
            for kind, name in zip(ORDER, ('physical', 'logical', 'projection'))}
 REGISTRY = Registry().with_resources((schema['$id'], Resource.from_contents(schema)) for schema in SCHEMAS.values())
 Validator = type(contract_validator({}))
@@ -255,9 +255,9 @@ def canonical(value):
     raise AssertionError(f'Nonportable fixture number/value: {type(value).__name__}')
 
 
-def check(path=ROOT / 'fixtures/cds/read/v1/cases.json'):
+def check(path=ROOT / 'fixtures/metadata/read/v1/cases.json'):
     suite = load_json(path)
-    schema = json.loads((ROOT / 'schemas/cds/v1/read-result.schema.json').read_text())
+    schema = json.loads((ROOT / 'schemas/metadata/v1/read-result.schema.json').read_text())
     registry = REGISTRY.with_resource(schema['$id'], Resource.from_contents(schema))
     validator = Validator(schema, registry=registry)
     ids = set()
@@ -268,7 +268,7 @@ def check(path=ROOT / 'fixtures/cds/read/v1/cases.json'):
         validator.validate(case['expected'])
         assert canonical(actual) == canonical(case['expected']), (case['id'], actual, case['expected'])
         validator.validate(actual)
-    source_suite = load_json(ROOT / 'fixtures/cds/read/v1/source-cases.json')
+    source_suite = load_json(ROOT / 'fixtures/metadata/read/v1/source-cases.json')
     for case in source_suite['cases']:
         try:
             data = bytes.fromhex(case['bytesHex']) if 'bytesHex' in case else case['text'].encode('utf-8')
@@ -281,5 +281,5 @@ def check(path=ROOT / 'fixtures/cds/read/v1/cases.json'):
 
 
 if __name__ == '__main__':
-    count = len(json.loads((ROOT / 'fixtures/cds/read/v1/source-cases.json').read_text())['cases'])
-    print(f'PASS: {check()} CDS read resolution + {count} intake cases (PURE ONLY; no DB/native execution)')
+    count = len(json.loads((ROOT / 'fixtures/metadata/read/v1/source-cases.json').read_text())['cases'])
+    print(f'PASS: {check()} metadata read resolution + {count} intake cases (PURE ONLY; no DB/native execution)')

@@ -4,10 +4,10 @@ from copy import deepcopy
 import hashlib
 from pathlib import Path
 
-import check_cds_draft as demo
-import check_cds_read_draft as cds
+import check_metadata_draft as demo
+import check_metadata_read_draft as cds
 import integer_semantics as integers
-import check_cds_listget_draft as reads
+import check_metadata_listget_draft as reads
 import check_services_draft as updates
 import check_service_invocation_draft as services
 from check_contract import contract_validator, load
@@ -20,7 +20,7 @@ FOLDER = ROOT / 'fixtures/crud/write/v1'
 def assets(engine='mariadb', host=None):
     """Reuse demo definitions and existing resolvers; no second authoring format."""
     host = host or {}
-    manifest = load(ROOT / 'fixtures/cds/v1/manifest.json')
+    manifest = load(ROOT / 'fixtures/metadata/v1/manifest.json')
     docs = {name: demo.source(ROOT / path) for name, path in manifest['examples'].items()}
     physical = demo.source(ROOT / manifest['physicalObservations'][engine])
     for column in physical['columns']:

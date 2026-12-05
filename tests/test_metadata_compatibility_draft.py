@@ -6,14 +6,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-import check_cds_compatibility_draft as c
+import check_metadata_compatibility_draft as c
 
 
 class CdsCompatibilityDraftTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.compatibility = c.load(ROOT/'fixtures/cds/v1/compatibility.json')
-        cls.history = c.load(ROOT/'fixtures/cds/v1/historical-updates.json')
+        cls.compatibility = c.load(ROOT/'fixtures/metadata/v1/compatibility.json')
+        cls.history = c.load(ROOT/'fixtures/metadata/v1/historical-updates.json')
 
     def by_id(self, bucket, identity):
         return next(x for x in bucket if x['id'] == identity)

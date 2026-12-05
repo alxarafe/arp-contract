@@ -86,14 +86,14 @@ Ejecución desde la raíz del repositorio, sin instalar dependencias generales n
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
 PYTHONDONTWRITEBYTECODE=1 python3 tools/check_documentation.py
 PYTHONDONTWRITEBYTECODE=1 python3 tools/check_contract.py
-PYTHONDONTWRITEBYTECODE=1 python3 tools/check_cds_draft.py
-PYTHONDONTWRITEBYTECODE=1 python3 tools/check_cds_compatibility_draft.py
+PYTHONDONTWRITEBYTECODE=1 python3 tools/check_metadata_draft.py
+PYTHONDONTWRITEBYTECODE=1 python3 tools/check_metadata_compatibility_draft.py
 PYTHONDONTWRITEBYTECODE=1 python3 tools/check_services_draft.py
 PYTHONDONTWRITEBYTECODE=1 python3 tools/check_service_invocation_draft.py
-PYTHONDONTWRITEBYTECODE=1 python3 tools/check_cds_read_draft.py
+PYTHONDONTWRITEBYTECODE=1 python3 tools/check_metadata_read_draft.py
 PYTHONDONTWRITEBYTECODE=1 python3 tools/check_modules_draft.py
 PYTHONDONTWRITEBYTECODE=1 python3 tools/check_menus_draft.py
-PYTHONDONTWRITEBYTECODE=1 python3 tools/check_cds_listget_draft.py
+PYTHONDONTWRITEBYTECODE=1 python3 tools/check_metadata_listget_draft.py
 git diff --check
 ```
 

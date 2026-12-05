@@ -11046,7 +11046,7 @@
     },
     {
       "id": "intrinsic-and-contextual-narrowing",
-      "dictionary": "fixtures/cds/read/v1/dictionary.json",
+      "dictionary": "fixtures/metadata/read/v1/dictionary.json",
       "input": {
         "physical": {
           "storage": {
@@ -11357,7 +11357,7 @@
     },
     {
       "id": "omitted-context-bound-inherits-intrinsic",
-      "dictionary": "fixtures/cds/read/v1/dictionary.json",
+      "dictionary": "fixtures/metadata/read/v1/dictionary.json",
       "input": {
         "physical": {
           "storage": {
@@ -11666,7 +11666,7 @@
     },
     {
       "id": "cannot-weaken-intrinsic-maximum",
-      "dictionary": "fixtures/cds/read/v1/dictionary.json",
+      "dictionary": "fixtures/metadata/read/v1/dictionary.json",
       "input": {
         "physical": {
           "storage": {
@@ -11777,7 +11777,7 @@
     },
     {
       "id": "complex-intrinsic-retained-no-false-proof",
-      "dictionary": "fixtures/cds/read/v1/dictionary.json",
+      "dictionary": "fixtures/metadata/read/v1/dictionary.json",
       "input": {
         "physical": {
           "storage": {
@@ -12083,7 +12083,7 @@
     },
     {
       "id": "complex-intrinsic-context-composition-deferred",
-      "dictionary": "fixtures/cds/read/v1/dictionary.json",
+      "dictionary": "fixtures/metadata/read/v1/dictionary.json",
       "input": {
         "physical": {
           "storage": {
