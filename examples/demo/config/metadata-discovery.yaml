@@ -1,0 +1,3 @@
+apiVersion: arp.metadata-discovery/v1
+roots:
+  - metadata

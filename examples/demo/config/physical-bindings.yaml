@@ -1,0 +1,5 @@
+apiVersion: arp.physical-bindings/v1
+bindings:
+  demo.items:
+    connection: warehouse
+    table: products

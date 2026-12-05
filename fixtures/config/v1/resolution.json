@@ -1,0 +1,142 @@
+[
+    {
+        "id": "primary-defaults",
+        "physical": "sales.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {}
+        },
+        "expected": {
+            "connection": "primary",
+            "table": "items",
+            "database": "demo"
+        }
+    },
+    {
+        "id": "explicit-alternative",
+        "physical": "demo.items",
+        "expected": {
+            "connection": "warehouse",
+            "table": "products",
+            "database": "inventory",
+            "schema": "public"
+        }
+    },
+    {
+        "id": "homonym-no-search",
+        "physical": "other.items",
+        "expected": {
+            "connection": "primary",
+            "table": "items",
+            "database": "demo"
+        }
+    },
+    {
+        "id": "explicit-all-parts",
+        "physical": "demo.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {
+                "demo.items": {
+                    "connection": "warehouse",
+                    "database": "archive",
+                    "schema": "legacy",
+                    "table": "old_items"
+                }
+            }
+        },
+        "expected": {
+            "connection": "warehouse",
+            "database": "archive",
+            "schema": "legacy",
+            "table": "old_items"
+        }
+    },
+    {
+        "id": "missing-primary",
+        "physical": "demo.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {}
+        },
+        "databases": {
+            "apiVersion": "arp.databases/v1",
+            "databases": {
+                "other": {
+                    "driver": "opaque",
+                    "settingsRef": "external"
+                }
+            }
+        },
+        "error": "UNKNOWN_CONNECTION"
+    },
+    {
+        "id": "missing-explicit-no-fallback",
+        "physical": "demo.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {
+                "demo.items": {
+                    "connection": "absent"
+                }
+            }
+        },
+        "error": "UNKNOWN_CONNECTION"
+    },
+    {
+        "id": "unused-invalid-binding",
+        "physical": "demo.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {
+                "other.items": {
+                    "connection": "absent"
+                }
+            }
+        },
+        "error": "UNKNOWN_CONNECTION"
+    },
+    {
+        "id": "adapter-defaults-not-guessed",
+        "physical": "demo.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {}
+        },
+        "databases": {
+            "apiVersion": "arp.databases/v1",
+            "databases": {
+                "primary": {
+                    "driver": "opaque",
+                    "settingsRef": "external"
+                }
+            }
+        },
+        "expected": {
+            "connection": "primary",
+            "table": "items"
+        }
+    },
+    {
+        "id": "invalid-physical-reference",
+        "physical": "items",
+        "error": "INVALID_PHYSICAL_ID"
+    },
+    {
+        "id": "partial-binding-uses-primary",
+        "physical": "demo.items",
+        "bindings": {
+            "apiVersion": "arp.physical-bindings/v1",
+            "bindings": {
+                "demo.items": {
+                    "table": "renamed"
+                }
+            }
+        },
+        "expected": {
+            "connection": "primary",
+            "table": "renamed",
+            "database": "demo"
+        }
+    }
+]

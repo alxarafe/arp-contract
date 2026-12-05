@@ -1,0 +1,11 @@
+apiVersion: arp.databases/v1
+databases:
+  primary:
+    driver: mariadb
+    settingsRef: demo-primary
+    database: demo
+  warehouse:
+    driver: postgresql
+    settingsRef: demo-warehouse
+    database: inventory
+    schema: public
