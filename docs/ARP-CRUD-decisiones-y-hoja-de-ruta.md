@@ -102,6 +102,19 @@ Verificadores: 10 escenarios anteriores más 27 mínimos CRUD; 80 casos de resol
 Verificador documental: 380 referencias locales y 25 documentos históricos íntegros.
 `git diff --check` correcto. Sin acceso a bases ni ejecución de runtimes; no es conformidad nativa.
 
+## Cierre de ARP-META-003B y estado de ARP-META-006A
+
+**E — META-003B:** cerrado en `arp-php`, revisión
+`7e796568c2133c5e6e883136b4bc8ef6b99c23db`,
+[PR #22](https://github.com/alxarafe/arp-php/pull/22).
+Se registra el cierre comunicado de adopción de contratos mínimos CRUD; no representa una nueva
+ejecución PHP desde este repositorio ni acredita conformidad de otros runtimes.
+
+**E — META-006A:** [publicación declarativa mínima](features/arp-meta-006a.md) formalizada como
+contrato candidato, ejemplos y fixtures estáticos. Cierra la sintaxis mínima de P02; D04 conserva
+registro, interfaz de políticas y capacidades por fila/campo. No cierra META-006 completo.
+No cambia HTTP ni implementa PHP, autenticación, RBAC o publicación automática.
+
 ## 1. Objetivo y límites del primer CRUD
 
 ### A01 — Neutralidad y separación de responsabilidades
@@ -417,18 +430,17 @@ El conjunto efectivo es la intersección de los cuatro. Descubrir una definició
 
 Publicación explícita como comportamiento de referencia. Puede contemplarse un modo automático expresamente seleccionado y limitado a un ámbito confiable; nunca elimina autorización ni habilitación. En ausencia de autorización configurada no se concede acceso, salvo política pública explícita de la aplicación. No imponer RBAC ni un modelo específico de autenticación.
 
-**P02 — Configuración de publicación:** ejemplo todavía no normativo:
+**P02 — Configuración de publicación:** el contrato candidato mínimo queda concretado en
+[ARP-META-006A](features/arp-meta-006a.md), mediante `config/publications.yaml` y
+`apiVersion: arp.publications/v1`. `publications` es un mapa por identificador público;
+`projection` omitida usa ese identificador y `operations` omitidas heredan las de la proyección resuelta.
+Una lista explícita solo puede reducirlas; `[]` no publica ninguna operación. Los campos proceden de la
+proyección sin repetirse. Archivo ausente significa ningún destino publicado declarativamente.
+Se rechazan referencias inexistentes, duplicados, null y ampliaciones indebidas.
 
-```yaml
-# config/publications.yaml
-publications:
-  inventory.items.crud: {}
-  sales.orders.crud: {}
-  accounting.invoices.crud:
-    operations: [LIST, GET]
-```
-
-Puede plantearse `publication.mode: explicit|automatic`, pero la sintaxis, el registro de destinos y los límites de ámbitos no están cerrados. No confundir este ejemplo con un cargador existente. No permitir que el frontend elija libremente proyecciones, rutas de archivo, clases ejecutables, nombres SQL o conexiones.
+No se introduce publicación automática ni cargador de runtime. El registro de ejecutores, habilitación
+y autorización siguen siendo controles independientes. No permitir que el frontend elija libremente
+proyecciones, rutas de archivo, clases ejecutables, nombres SQL o conexiones.
 
 ### A15 — Exposición mínima al frontend
 

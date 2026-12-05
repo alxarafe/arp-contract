@@ -173,6 +173,63 @@ def resolve(model, logical, dictionary, public, summary):
             'summaryFields':summary['fields'],'capacityStatuses':capacity_statuses,
             'publicOperations': public['operations'], 'summaryOperations': summary['operations']}
 
+def resolve_publications(document, projections):
+    """Static publication oracle over already resolved trusted projections; grants no access."""
+    result = {}
+    for target, entry in document['publications'].items():
+        identity = entry.get('projection', target)
+        expect(identity in projections, 'projection unresolved')
+        projection = projections[identity]
+        operations = entry.get('operations', projection['operations'])
+        expect(set(operations) <= set(projection['operations']), 'operation expansion')
+        result[target] = {'projection': identity, 'operations': deepcopy(operations),
+                          'fields': deepcopy(projection['fields'])}
+    return result
+
+
+def check_publications(root=ROOT):
+    fixture = load_json(root / 'fixtures/metadata/v1/publications.json')
+    expect(fixture['feature'] == 'ARP-META-006A'
+           and fixture['status'] == 'unreleased-draft', 'publication manifest not draft')
+    schema = load_json(root / fixture['schema'])
+    minimal = load_json(root / 'fixtures/metadata/v1/minimal-crud.json')
+    public = projection_defaults(source(root / minimal['examples']['public']))
+    summary = projection_defaults(source(root / minimal['examples']['summary']), public)
+    projections = {doc['id']: doc for doc in (public, summary)}
+    example = source(root / fixture['example'])
+    validate_document(schema, example)
+    resolved = resolve_publications(example, projections)
+    expect(resolved == fixture['exampleExpected'], 'publication example mismatch')
+    ids = set()
+    for case in fixture['cases']:
+        expect(case['id'] not in ids, 'duplicate publication case')
+        ids.add(case['id'])
+        sources = deepcopy(projections)
+        if 'projectionOperations' in case:
+            sources[public['id']]['operations'] = case['projectionOperations']
+        try:
+            if case['document'] is None and not case.get('present', False):
+                result = {}  # Missing file, never a parsed null document.
+            else:
+                validate_document(schema, case['document'])
+                result = resolve_publications(case['document'], sources)
+        except ValidationError:
+            expect(case.get('error') == 'schema', case['id'] + ': unexpected schema rejection')
+        except DraftInvalid as error:
+            expect(case.get('error') == str(error), case['id'] + ': wrong semantic rejection')
+        else:
+            expect('error' not in case, case['id'] + ': expected rejection')
+            expect(result == case['expected'], case['id'] + ': incorrect publication')
+    for path in fixture['rejectedSources']:
+        try:
+            source(root / path)
+        except DraftInvalid as error:
+            expect('duplicate YAML key' in str(error), 'incorrect intake rejection')
+        else:
+            raise DraftInvalid('duplicate publication source accepted')
+    return len(ids) + len(fixture['rejectedSources'])
+
+
 def check(root=ROOT):
     m=load_json(root/'fixtures/metadata/v1/manifest.json')
     expect(m['feature']=='ARP-CDS-001' and m['status']=='unreleased-draft', 'manifest not draft')
@@ -262,6 +319,7 @@ def check(root=ROOT):
                     rating = next(x for x in physical['columns'] if x['name'] == 'rating')
                     expect(rating['integerRange'] == val, 'rating range mismatch')
                 else:expect(outcome[prop]==val, f'{cid}: {prop} mismatch')
+    check_publications(root)
     check_minimal(root, schema, observations['mariadb'], docs['dictionary'])
     expect(len(ids)==len(set(ids)), 'duplicate scenario ID')
     return len(ids)
@@ -295,5 +353,7 @@ def check_minimal(root, schemas, physical, dictionary):
     return len(fixture['cases'])
 
 
-if __name__=='__main__':
-    n=check();print(f'PASS: 3 draft schemas, 2 physical observations, {n} legacy + 27 minimal CRUD fixture scenarios (STATIC ONLY; no runtime conformance)')
+if __name__ == '__main__':
+    n = check()
+    print(f'PASS: 4 draft schemas, 2 physical observations, {n} legacy + 27 minimal CRUD '
+          '+ 27 publication fixture scenarios (STATIC ONLY; no runtime conformance)')

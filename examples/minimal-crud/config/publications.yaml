@@ -1,0 +1,9 @@
+apiVersion: arp.publications/v1
+publications:
+  demo.items.crud: {}
+  demo.items.read:
+    projection: demo.items.summary
+    operations: [LIST, GET]
+  demo.items.closed:
+    projection: demo.items.crud
+    operations: []
