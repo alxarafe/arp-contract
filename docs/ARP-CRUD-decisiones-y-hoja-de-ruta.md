@@ -78,7 +78,29 @@ los README en inglés/español, con enlaces recíprocos y sincronización futura
 11 fixtures de resolución y 4 entradas del catálogo comprobadas por el oráculo estático. Verificador documental
 correcto: 374 referencias locales y 25 documentos históricos íntegros. `git diff --check` correcto.
 No se repiten otras pruebas ni se acredita conformidad nativa.
-ARP-META-002 continúa pendiente para la ejecución de conexiones y descubrimiento en PHP.
+La ejecución PHP que entonces estaba pendiente queda registrada en el cierre siguiente.
+
+## Cierre de ARP-META-002 y estado de ARP-META-003A
+
+**E — META-002:** cerrado el incremento mínimo de conexiones y descubrimiento en
+`arp-contract` `4e15c64`, PR #28, y `arp-php` `bd2ffc65d6fc0b987ca9afb1fdafe3881de834f1`, PR #21.
+Las evidencias PHP están documentadas en `docs/conformance.md` de dicha revisión.
+Esta referencia registra el cierre comunicado; no representa una nueva ejecución desde este repositorio.
+No acredita conformidad Java/.NET ni CRUD multibase; P01/D01 conservan los pendientes restantes.
+
+**E — META-003A:** [contratos mínimos](features/arp-meta-003a.md) aplica A07, A09 y A12–A13:
+`physical` y especializaciones `fields` lógicos opcionales; operaciones directas predeterminadas,
+herencia derivada y reducción monotónica. La lista de campos sigue siendo explícita y ordenada.
+Los documentos anteriores siguen siendo válidos. Ninguna declaración concede autorización ni habilitación.
+Es un cambio de contrato candidato y oráculos estáticos, sin implementación PHP ni conformidad nativa.
+META-003 continúa con la adopción y evidencia del runtime; sin publicación de versión.
+
+**E — Verificación META-003A:** Docker/Python 3.13.5, 81 pruebas focalizadas correctas
+(14 de metadatos base, 25 de resolución de lectura, 29 de LIST/GET y 13 de conexiones/descubrimiento).
+Verificadores: 10 escenarios anteriores más 27 mínimos CRUD; 80 casos de resolución y 11 de entrada;
+93 vectores LIST/GET; 11 fixtures de conexión y 4 entradas de catálogo de demo.
+Verificador documental: 380 referencias locales y 25 documentos históricos íntegros.
+`git diff --check` correcto. Sin acceso a bases ni ejecución de runtimes; no es conformidad nativa.
 
 ## 1. Objetivo y límites del primer CRUD
 
@@ -374,7 +396,9 @@ La identidad de la fila procede de la definición física y el registro confiabl
 
 Un CRUD básico se obtiene sin YAML adicional de presentación. Angular puede generar un listado y formulario elementales a partir de la proyección efectiva y de los metadatos. El diccionario, los overlays lógicos y la personalización del layout son progresivos. La aplicación sigue teniendo que registrar/publicar el destino y aportar sus políticas.
 
-**E:** el esquema actual exige `operations`, `physical` y `fields` en los documentos correspondientes; los cambios de opcionalidad acordados aún deben implementarse. El escritor de la demo MariaDB usa una PK explícita; autogeneración y defaults generales siguen pendientes.
+**E:** META-003A incorpora la opcionalidad acordada en los esquemas candidatos y verificadores estáticos;
+la adopción del runtime sigue pendiente. El escritor de la demo MariaDB usa una PK explícita; autogeneración y defaults
+generales siguen pendientes.
 
 ## 7. Seguridad, registro y publicación
 
@@ -600,13 +624,27 @@ Los cinco temas oficiales deben funcionar con exactamente los mismos datos, inte
 
 ## 11. Inventario de pendientes y secuencia de tareas
 
-La prioridad inmediata es la estructura. Los identificadores de tarea siguientes consolidan la secuencia propuesta en la conversación; no constituyen una orden de implementar todas las fases. Se podrá dividir una tarea en incrementos más pequeños, especialmente cuando un contrato común deba propagarse a distintos runtimes. Primero se revisa el contrato y luego la implementación que lo consume.
+La prioridad de desarrollo del MVP es:
+
+1. `META-003`: contrato mínimo y adopción PHP.
+2. `META-006` mínimo: registro, publicación, habilitación y autorización.
+3. `API-001/002` mínimo, reutilizando el transporte existente.
+4. `AUR-001`.
+5. Validación del MVP mediante una segunda entidad sin código específico.
+
+`META-004` y `META-005` se aplazan hasta después del MVP. Se conservan todos sus acuerdos,
+pendientes, motivaciones y criterios de activación; el aplazamiento no reduce las garantías actuales.
+
+La prioridad inmediata es completar el modelo mínimo. Los identificadores de tarea siguientes consolidan la secuencia
+propuesta en la conversación; no constituyen una orden de implementar todas las fases. Se podrá dividir una tarea en
+incrementos más pequeños, especialmente cuando un contrato común deba propagarse a distintos runtimes. Primero se revisa
+el contrato y luego la implementación que lo consume.
 
 | Tarea | Alcance acotado y dependencia | Cierre verificable |
 |---|---|---|
 | `ARP-META-001` | Organización y terminología en `arp-contract` (A01–A05); registrar las demás decisiones, no implementarlas. | Documento maestro versionado, estructura de referencia, rutas y referencias coherentes; contratos existentes intactos o incompatibilidad explícitamente aplazada. Comprobaciones contractuales y documentales pertinentes. |
-| `ARP-META-002A` | Contratos mínimos de conexión y descubrimiento, subconjunto de META-002. | Candidatos y fixtures implementados localmente; revisión pendiente. Evidencia y límites en la sección de estado de ARP-META-002A. |
-| `ARP-META-002` | Conexiones, vinculación y descubrimiento (A04–A09; P01/D01). | Contrato y fixtures de resolución, después implementación PHP: `primary`, conexión alternativa, referencia explícita, duplicado, recurso inexistente, sin búsqueda alternativa. Una tabla existente, ninguna creación DDL. |
+| `ARP-META-002A` | Contratos mínimos de conexión y descubrimiento, subconjunto de META-002. | Integrado en `4e15c64`, PR #28. Evidencia y límites en la sección de estado de ARP-META-002A. |
+| `ARP-META-002` | Conexiones, vinculación y descubrimiento (A04–A09; P01/D01). | Incremento mínimo cerrado en las revisiones registradas arriba; evidencia PHP en `docs/conformance.md`: `primary`, conexión alternativa, referencia explícita, duplicado, recurso inexistente, sin búsqueda alternativa. Una tabla existente, ninguna creación DDL. |
 | `ARP-META-003` | Opcionalidad lógica y proyecciones (A07, A09, A12–A13). | Actualizar esquemas y resolución: omitir `physical`/`fields`, cinco operaciones directas, lista vacía, herencia derivada, prohibición de ampliar capacidades y exposición de nuevas columnas. Mantener ejemplos previos compatibles. |
 | `ARP-META-004` | Cinco estados y dominios efectivos (A10–A11; D03). | Definir semántica y vectores antes de implementar. Probar 100 aceptable y 500 rechazado en dominio 0..1000 sobre capacidad 0..255, campos independientes, garantías de lectura/escritura, datos históricos y falta de evidencia. |
 | `ARP-META-005` | Definición CRUD opcional (P03–P04/D05), solo cuando se apruebe su gramática. | CRUD básico sin archivo visual y personalización elemental de lista/formulario, pestañas y paneles si se requieren. No cerrar aún todo el contrato ARP–AUR. |
@@ -615,7 +653,12 @@ La prioridad inmediata es la estructura. Los identificadores de tarea siguientes
 | `ARP-API-002` | Invocaciones, resultados y diagnósticos (A16–A17/D07). | Peticiones y respuestas verificadas para las cinco operaciones; conservar garantías de concurrencia, confirmación y recuperación. Elegir transporte conscientemente, reutilizando lo que funciona. |
 | `ARP-AUR-001` | Integración Angular/AUR (A18/D08). | Reutilizar APF y API pública; recorrido real de alta, consulta, edición y baja en los cinco temas. Verificar una segunda entidad sin otra plantilla ni controlador específicos. |
 
-**Dependencias y control de alcance:** la seguridad existente se mantiene desde el primer cambio; `META-006` generaliza registro y autorización, no significa que se puedan ofrecer operaciones inseguras durante las fases anteriores. Si el primer CRUD no necesita layout personalizado, `META-005` puede aplazarse hasta disponer de una necesidad concreta. Esta posibilidad no elimina P03/P04 del registro ni reabre sus principios. De igual modo, `META-004` puede subdividirse en decisión contractual y ejecución PHP. No invertir esfuerzo en completar portabilidad Java/.NET, publicación npm ni reorganización interna de AUR como condición de la primera prueba PHP.
+**Dependencias y control de alcance:** la seguridad existente se mantiene desde el primer cambio; `META-006` generaliza
+registro y autorización, no significa que se puedan ofrecer operaciones inseguras durante las fases anteriores.
+`META-005` queda aplazado hasta después del MVP y hasta disponer de una necesidad concreta de presentación. Esta
+posibilidad no elimina P03/P04 del registro ni reabre sus principios. `META-004` también queda después del MVP y podrá
+subdividirse en decisión contractual y ejecución PHP. No invertir esfuerzo en completar portabilidad Java/.NET,
+publicación npm ni reorganización interna de AUR como condición de la primera prueba PHP.
 
 ### 11.1. Pendientes explícitamente fuera del incremento básico
 
@@ -690,6 +733,6 @@ Las revisiones siguientes se examinaron durante la elaboración del manual previ
 
 **Estado actualizado del registro:** A01–A18 consolidados; P01–P05 y D01–D08 abiertos en el alcance indicado;
 ARP-META-001 implementada localmente y pendiente de revisión, con los límites de la evidencia anterior.
-ARP-META-002A aporta candidatos de conexión y descubrimiento pendientes de revisión, con evidencia estática
-registrada arriba. La ejecución PHP de META-002 y la gramática de META-003 continúan pendientes antes de
-cerrar la comunicación ARP–frontend–AUR.
+META-002 mínimo cerrado en las revisiones contract/PHP registradas arriba; P01/D01 conservan su alcance abierto.
+META-003A incorpora gramática mínima compatible y evidencia estática; adopción PHP pendiente.
+La prioridad del MVP y el aplazamiento de META-004/005 se registran en la sección 11.

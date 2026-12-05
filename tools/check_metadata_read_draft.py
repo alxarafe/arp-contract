@@ -13,7 +13,7 @@ import re
 from referencing import Registry, Resource
 
 import integer_semantics as integers
-from check_metadata_draft import physical_integer_domain
+from check_metadata_draft import physical_integer_domain, logical_defaults, projection_defaults
 from check_contract import contract_validator, descriptor_projection, load as load_json
 from source_profile import IntakeInvalid, IntakeLimit, parse_bytes
 
@@ -183,6 +183,7 @@ def _resolve(bundle, dictionary):
         physical_check(doc, at)
     models = {}
     for identity, (logical, at) in sorted(indexes['logical'].items()):
+        logical = logical_defaults(logical)
         require(logical['physical'] in indexes['physical'], 'CDS_READ_REFERENCE_NOT_FOUND', at + '/physical')
         physical = indexes['physical'][logical['physical']][0]
         columns = {col['name']: col for col in physical['columns']}
@@ -196,19 +197,21 @@ def _resolve(bundle, dictionary):
         doc, at = indexes['projections'][identity]
         require(identity not in stack, 'CDS_READ_REFERENCE_CYCLE', at + '/source')
         require(len(stack) < 64, 'CDS_READ_LIMIT', at + '/source')
-        require(set(doc['operations']) <= {'LIST', 'GET'}, 'CDS_READ_OPERATION_UNSUPPORTED',
-                at + '/operations', 'operation-not-allowed')
         source = doc['source']
         if 'entity' in source:
             require(source['entity'] in models, 'CDS_READ_REFERENCE_NOT_FOUND', at + '/source')
+            doc = projection_defaults(doc)
             entity = source['entity']
             fields = models[entity]['fields']
         else:
             require(source['projection'] in indexes['projections'], 'CDS_READ_REFERENCE_NOT_FOUND', at + '/source')
             parent = projection(source['projection'], stack + [identity])
+            doc = projection_defaults(doc, parent)
             entity, fields = parent['entity'], parent['fields']
             require(set(doc['operations']) <= set(parent['operations']), 'CDS_READ_OPERATION_EXPANSION',
                     at + '/operations')
+        require(set(doc['operations']) <= {'LIST', 'GET'}, 'CDS_READ_OPERATION_UNSUPPORTED',
+                at + '/operations', 'operation-not-allowed')
         available = {item['name']: item for item in fields}
         require(set(doc['fields']) <= set(available), 'CDS_READ_FIELD_NOT_EXPOSED', at + '/fields')
         selected = []

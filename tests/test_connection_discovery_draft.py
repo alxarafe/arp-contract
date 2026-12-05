@@ -24,6 +24,12 @@ class ConnectionDiscoveryTests(unittest.TestCase):
     def test_versioned_resolution_fixtures_and_demo(self):
         self.assertEqual(draft.check(), (11, 4))
 
+    def test_minimal_documents_are_discovered(self):
+        catalog = draft.discover(ROOT / 'examples/minimal-crud')
+        self.assertEqual(len(catalog), 3)
+        self.assertEqual(catalog[('arp.logical/v1', 'demo.items')],
+                         {'apiVersion': 'arp.logical/v1', 'id': 'demo.items'})
+
     def test_every_read_order_has_same_catalog(self):
         expected = draft.index_documents(self.documents)
         for documents in itertools.permutations(self.documents):
