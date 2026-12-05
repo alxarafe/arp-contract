@@ -22,20 +22,25 @@ export const CAPABILITIES = [
         id: 'entities', label: 'entities.label', mark: '02',
         status: 'entities.status',
         detail: 'entities.detail',
-        files: ['docs/features/arp-res-001-borrador-especificacion.md', 'examples/demo/cds/logical.yaml'],
+        files: [
+            'docs/features/arp-res-001-borrador-especificacion.md',
+            'examples/demo/metadata/modules/demo/logical/items.yaml',
+        ],
     },
     {
         id: 'projections', label: 'projections.label', mark: '03',
         status: 'projections.status',
         detail: 'projections.detail',
         files: [
-            'examples/demo/cds/public.yaml', 'examples/demo/cds/summary.yaml', 'fixtures/cds/v1/manifest.json',
+            'examples/demo/metadata/modules/demo/projections/items-public.yaml',
+            'examples/demo/metadata/modules/demo/projections/items-summary.yaml',
+            'fixtures/metadata/v1/manifest.json',
         ],
     },
     {
         id: 'crud', label: 'crud.label', mark: '04', status: 'crud.status',
         detail: 'crud.detail',
-        files: ['fixtures/cds/v1/historical-updates.json', 'fixtures/services/v1/cases.json'],
+        files: ['fixtures/metadata/v1/historical-updates.json', 'fixtures/services/v1/cases.json'],
     },
     {
         id: 'services', label: 'services.label', mark: '05',

@@ -5,13 +5,13 @@ from decimal import Decimal
 import json
 from pathlib import Path
 
-import check_cds_read_draft as cds
+import check_metadata_read_draft as cds
 import integer_semantics as integers
 import module_menu_profile as modules
 from check_contract import contract_validator, descriptor_projection, load
 
 ROOT = Path(__file__).resolve().parents[1]
-FOLDER = ROOT / 'fixtures/cds/listget/v1'
+FOLDER = ROOT / 'fixtures/metadata/listget/v1'
 FAMILIES = {'definition-invalid', 'physical-incompatible', 'invalid-data',
             'operation-not-allowed', 'execution-failure'}
 
@@ -290,7 +290,7 @@ def invoke(case, assets, defaults):
 
 def check():
     assets, vectors = load(FOLDER / 'products.json'), load(FOLDER / 'cases.json')
-    schema = load(ROOT / 'schemas/cds/v1/listget-result.schema.json')
+    schema = load(ROOT / 'schemas/metadata/v1/listget-result.schema.json')
     validator = contract_validator(schema)
     validator.check_schema(schema)
     assert assets['feature'] == vectors['feature'] == 'ARP-CDS-LISTGET-001'

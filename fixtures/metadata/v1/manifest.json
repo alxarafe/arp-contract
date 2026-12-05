@@ -8,19 +8,19 @@
     "projection": "arp.projection/v1"
   },
   "schemas": {
-    "physical": "schemas/cds/v1/physical.schema.json",
-    "logical": "schemas/cds/v1/logical.schema.json",
-    "projection": "schemas/cds/v1/projection.schema.json"
+    "physical": "schemas/metadata/v1/physical.schema.json",
+    "logical": "schemas/metadata/v1/logical.schema.json",
+    "projection": "schemas/metadata/v1/projection.schema.json"
   },
   "examples": {
-    "dictionary": "examples/demo/cds/dictionary.yaml",
-    "logical": "examples/demo/cds/logical.yaml",
-    "public": "examples/demo/cds/public.yaml",
-    "summary": "examples/demo/cds/summary.yaml"
+    "dictionary": "examples/demo/metadata/dictionary/demo.yaml",
+    "logical": "examples/demo/metadata/modules/demo/logical/items.yaml",
+    "public": "examples/demo/metadata/modules/demo/projections/items-public.yaml",
+    "summary": "examples/demo/metadata/modules/demo/projections/items-summary.yaml"
   },
   "physicalObservations": {
-    "postgresql": "fixtures/cds/v1/observations/postgresql.yaml",
-    "mariadb": "fixtures/cds/v1/observations/mariadb.yaml"
+    "postgresql": "fixtures/metadata/v1/observations/postgresql.yaml",
+    "mariadb": "fixtures/metadata/v1/observations/mariadb.yaml"
   },
   "scenarios": [
     {
@@ -182,6 +182,6 @@
     }
   ],
   "executionNote": "These scenarios are static draft integrity checks; no native runtime conformance or DB access is asserted. The unknown-capacity case is a synthetic opaque-adapter observation, NOT a valid MariaDB column type.",
-  "compatibilityFixtures": "fixtures/cds/v1/compatibility.json",
-  "historicalUpdateFixtures": "fixtures/cds/v1/historical-updates.json"
+  "compatibilityFixtures": "fixtures/metadata/v1/compatibility.json",
+  "historicalUpdateFixtures": "fixtures/metadata/v1/historical-updates.json"
 }

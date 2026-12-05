@@ -8,14 +8,14 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-import check_cds_read_draft as read
-import check_cds_draft as previous
+import check_metadata_read_draft as read
+import check_metadata_draft as previous
 
 
 class CdsReadCandidateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.suite = json.loads((ROOT / 'fixtures/cds/read/v1/cases.json').read_text())
+        cls.suite = json.loads((ROOT / 'fixtures/metadata/read/v1/cases.json').read_text())
         cls.cases = {case['id']: case for case in cls.suite['cases']}
         cls.base = cls.cases['mariadb-independent-identities']['input']
         cls.dictionary = read.load_dictionary('fixtures/dictionary/v1/catalog.json')
@@ -225,10 +225,10 @@ class CdsReadCandidateTests(unittest.TestCase):
         self.assertEqual(read.canonical({'a': 1, 'b': 2}), read.canonical({'b': 2, 'a': 1}))
 
     def test_database_plan_is_separate_and_its_failures_match_result_schema(self):
-        plan = json.loads((ROOT / 'fixtures/cds/read/v1/database-cases.json').read_text())
+        plan = json.loads((ROOT / 'fixtures/metadata/read/v1/database-cases.json').read_text())
         self.assertEqual(plan['execution'], 'REQUIRES_REAL_DB_NOT_EXECUTED')
         self.assertEqual({engine['engine'] for engine in plan['engines']}, {'postgresql', 'mariadb'})
-        schema = json.loads((ROOT / 'schemas/cds/v1/read-result.schema.json').read_text())
+        schema = json.loads((ROOT / 'schemas/metadata/v1/read-result.schema.json').read_text())
         validator = read.Validator(schema, registry=read.REGISTRY)
         for engine in plan['engines']:
             self.assertTrue((ROOT / engine['setupSql']).is_file())
@@ -237,7 +237,7 @@ class CdsReadCandidateTests(unittest.TestCase):
                     validator.validate(case['expected'])
 
     def test_result_schema_rejects_partial_failure_or_wrong_error_family(self):
-        schema = json.loads((ROOT / 'schemas/cds/v1/read-result.schema.json').read_text())
+        schema = json.loads((ROOT / 'schemas/metadata/v1/read-result.schema.json').read_text())
         validator = read.Validator(schema, registry=read.REGISTRY)
         result = {'valid': False, 'issues': [{'family': 'physical-incompatible',
                   'code': 'CDS_READ_DOMAIN_NOT_REPRESENTABLE', 'at': '/logical/model/fields/rating'}]}

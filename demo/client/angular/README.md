@@ -122,8 +122,8 @@ Desde la raíz de arp-contract, las comprobaciones contractuales siguen siendo i
 ```sh
 python3 -m unittest discover -s tests
 python3 tools/check_contract.py
-python3 tools/check_cds_draft.py
-python3 tools/check_cds_compatibility_draft.py
+python3 tools/check_metadata_draft.py
+python3 tools/check_metadata_compatibility_draft.py
 python3 tools/check_services_draft.py
 python3 tools/check_service_invocation_draft.py
 git diff --check

@@ -36,6 +36,8 @@ def check(root=ROOT):
     errors = []
     local_links = 0
     external = set()
+    manifest = json.loads((root / 'docs/history/manifest.json').read_text(encoding='utf-8'))
+    archived_paths = {entry['archivePath'] for entry in manifest['files']}
     paths = subprocess.check_output(
         ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'], cwd=root
     ).decode().split('\0')
@@ -71,13 +73,22 @@ def check(root=ROOT):
                 continue
             destination = (path.parent / unquote(url.path)).resolve() if url.path else path
             if not destination.exists():
-                errors.append(f'{relative}: missing local target {target}')
+                # Immutable archived prose may refer to assets subsequently moved.
+                # Check that exact target in the archive's recorded source revision.
+                historical = False
+                if relative in archived_paths and destination.is_relative_to(root):
+                    historical = subprocess.run(
+                        ['git', 'cat-file', '-e', manifest['sourceRevision'] + ':' +
+                         destination.relative_to(root).as_posix()], cwd=root,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                    ).returncode == 0
+                if not historical:
+                    errors.append(f'{relative}: missing local target {target}')
             elif url.fragment and destination.suffix == '.md':
                 anchors = markdown_anchors(destination.read_text(encoding='utf-8'))
                 if unquote(url.fragment) not in anchors:
                     errors.append(f'{relative}: missing Markdown fragment {target}')
             local_links += 1
-    manifest = json.loads((root / 'docs/history/manifest.json').read_text(encoding='utf-8'))
     for entry in manifest['files']:
         archived = (root / entry['archivePath']).read_bytes()
         original = subprocess.check_output(

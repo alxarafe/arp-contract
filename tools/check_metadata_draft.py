@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ARP-CDS-001 DRAFT fixture/schema integrity checker; NOT a production ARP runtime.
+"""ARP metadata DRAFT fixture/schema integrity checker; NOT a production ARP runtime.
 
 This checks only draft examples, source shapes and a deliberately small subset of
 semantic invariants. It neither implements the portable YAML profile nor queries DBs.
@@ -117,7 +117,7 @@ def resolve(model, logical, dictionary, public, summary):
             # A logical integer may be safely narrower than a differently sized
             # verified physical integer. Exact name equality is not necessary.
             if element['type'] == 'INTEGER':
-                from check_cds_compatibility_draft import structural_status
+                from check_metadata_compatibility_draft import structural_status
                 status = structural_status({
                     'dictionaryConstraints':element.get('constraints', {}),
                     'contextualConstraints':overlay.get('constraints', {}),
@@ -147,7 +147,7 @@ def resolve(model, logical, dictionary, public, summary):
             'summaryFields':summary['fields'],'capacityStatuses':capacity_statuses}
 
 def check(root=ROOT):
-    m=load_json(root/'fixtures/cds/v1/manifest.json')
+    m=load_json(root/'fixtures/metadata/v1/manifest.json')
     expect(m['feature']=='ARP-CDS-001' and m['status']=='unreleased-draft', 'manifest not draft')
     schema={key:load_json(root/path) for key,path in m['schemas'].items()}
     docs={key:source(root/path) for key,path in m['examples'].items()}

@@ -64,11 +64,11 @@ JSON Schema verifica estructura; el oráculo exacto comprueba capacidades, contr
   `null`, desbordamientos, normalización y errores ordenados.
 - [Valores del diccionario](../../fixtures/dictionary/v1/values.json): 136 vectores; capacidades anteriores
   expresadas explícitamente y cobertura del máximo sin signo de 64 bits.
-- [Compatibilidad](../../fixtures/cds/v1/compatibility.json): 21 casos estructurales, incluida evidencia ausente
+- [Compatibilidad](../../fixtures/metadata/v1/compatibility.json): 21 casos estructurales, incluida evidencia ausente
   o parcial, capacidades lógicas distintas de la observación y restricciones contextuales.
-- [Lectura CDS](../../fixtures/cds/read/v1/cases.json): 80 resoluciones y 11 casos de intake conservados;
+- [Lectura CDS](../../fixtures/metadata/read/v1/cases.json): 80 resoluciones y 11 casos de intake conservados;
   descriptores efectivos y observaciones migrados, sin reinterpretar un nombre nativo como capacidad.
-- [LIST/GET](../../fixtures/cds/listget/v1/cases.json): 93 vectores, incluidos GET del máximo sin signo de 64 bits,
+- [LIST/GET](../../fixtures/metadata/listget/v1/cases.json): 93 vectores, incluidos GET del máximo sin signo de 64 bits,
   rechazo de su sucesor antes de leer y ordenación exacta de sus dos valores superiores adyacentes.
 - [Escritura](../../fixtures/crud/write/v1/cases.json): 117 vectores, incluidos CREATE, UPDATE y DELETE con PK
   sin signo de 64 bits, overflow, evidencia ligada a una clave adyacente y conflicto entre estados adyacentes.
@@ -87,14 +87,14 @@ Comandos ejecutados desde la raíz:
 python3 -m unittest discover -s tests -q
 python3 tools/check_documentation.py
 python3 tools/check_contract.py
-python3 tools/check_cds_draft.py
-python3 tools/check_cds_compatibility_draft.py
+python3 tools/check_metadata_draft.py
+python3 tools/check_metadata_compatibility_draft.py
 python3 tools/check_services_draft.py
 python3 tools/check_service_invocation_draft.py
-python3 tools/check_cds_read_draft.py
+python3 tools/check_metadata_read_draft.py
 python3 tools/check_modules_draft.py
 python3 tools/check_menus_draft.py
-python3 tools/check_cds_listget_draft.py
+python3 tools/check_metadata_listget_draft.py
 python3 tools/check_crud_write_draft.py
 git diff --check
 ```

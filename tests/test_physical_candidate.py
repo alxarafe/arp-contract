@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'fixtures/physical/v1'
-SCHEMA = ROOT / 'schemas/cds/v1/physical.schema.json'
+SCHEMA = ROOT / 'schemas/metadata/v1/physical.schema.json'
 
 
 def local_semantic_issues(doc):
@@ -53,7 +53,7 @@ class PhysicalContractCandidateChecks(unittest.TestCase):
 
     def test_exactly_one_physical_schema_for_v1(self):
         self.assertFalse((ROOT / 'schemas/physical/v1/physical.schema.json').exists())
-        manifest = json.loads((ROOT / 'fixtures/cds/v1/manifest.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'fixtures/metadata/v1/manifest.json').read_text(encoding='utf-8'))
         self.assertEqual(manifest['schemas']['physical'], str(SCHEMA.relative_to(ROOT)))
 
     def test_empty_pk_means_verified_absence_not_unknown(self):
@@ -66,7 +66,7 @@ class PhysicalContractCandidateChecks(unittest.TestCase):
 
     def test_physical_cds_observations_validate_against_same_schema(self):
         for engine in ('mariadb', 'postgresql'):
-            path = ROOT / f'fixtures/cds/v1/observations/{engine}.yaml'
+            path = ROOT / f'fixtures/metadata/v1/observations/{engine}.yaml'
             model = yaml.safe_load(path.read_text(encoding='utf-8'))
             self.assertFalse(list(self.validator.iter_errors(model)), engine)
             self.assertEqual(model['primaryKey'], ['id'])

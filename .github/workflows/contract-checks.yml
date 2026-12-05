@@ -35,11 +35,11 @@ jobs:
           python3 tools/check_documentation.py
           python3 tools/check_crud_write_draft.py
           python3 tools/check_contract.py
-          python3 tools/check_cds_draft.py
-          python3 tools/check_cds_compatibility_draft.py
+          python3 tools/check_metadata_draft.py
+          python3 tools/check_metadata_compatibility_draft.py
           python3 tools/check_services_draft.py
           python3 tools/check_service_invocation_draft.py
-          python3 tools/check_cds_read_draft.py
+          python3 tools/check_metadata_read_draft.py
           python3 tools/check_modules_draft.py
           python3 tools/check_menus_draft.py
-          python3 tools/check_cds_listget_draft.py
+          python3 tools/check_metadata_listget_draft.py

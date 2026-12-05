@@ -67,7 +67,8 @@ test('capabilities display evidence and never offer unavailable execution', asyn
 test('assets preserve original fixture bytes including exact numeric metadata', async ({ request }) => {
     for (const path of [
         'fixtures/dictionary/v1/catalog.json', 'fixtures/dictionary/v1/values.json',
-        'fixtures/services/v1/invocation-cases.json', 'examples/demo/cds/public.yaml',
+        'fixtures/services/v1/invocation-cases.json',
+        'examples/demo/metadata/modules/demo/projections/items-public.yaml',
     ]) {
         const response = await request.get(`/contract/${path}`);
         expect(response.ok()).toBeTruthy();

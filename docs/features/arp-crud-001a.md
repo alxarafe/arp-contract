@@ -42,12 +42,12 @@ La disponibilidad en menús o metadatos de cliente nunca acredita autorización 
 
 Se reutilizan sin editar:
 
-- [Data Dictionary](../../examples/demo/cds/dictionary.yaml) y
-  [Logical Definition](../../examples/demo/cds/logical.yaml).
-- [Projection pública](../../examples/demo/cds/public.yaml): `id`, `code`, `rating`, cinco operaciones declaradas.
-- [Projection derivada](../../examples/demo/cds/summary.yaml): `id`, `code`, únicamente LIST y GET.
+- [Data Dictionary](../../examples/demo/metadata/dictionary/demo.yaml) y
+  [Logical Definition](../../examples/demo/metadata/modules/demo/logical/items.yaml).
+- [Projection pública](../../examples/demo/metadata/modules/demo/projections/items-public.yaml): `id`, `code`, `rating`, cinco operaciones declaradas.
+- [Projection derivada](../../examples/demo/metadata/modules/demo/projections/items-summary.yaml): `id`, `code`, únicamente LIST y GET.
 - [SQL MariaDB](../../examples/demo/sql/mariadb.sql) y [SQL PostgreSQL](../../examples/demo/sql/postgresql.sql).
-- [Manifiesto de definiciones y observaciones ilustrativas](../../fixtures/cds/v1/manifest.json).
+- [Manifiesto de definiciones y observaciones ilustrativas](../../fixtures/metadata/v1/manifest.json).
 
 Las observaciones no acreditan el esquema de una base real. Cada adaptador debe observarlo y demostrar sus
 capacidades: tabla persistente única, PK inequívoca, nulabilidad, codec exacto, restricciones e identidad verificadas.

@@ -4,7 +4,7 @@
   "baseRevision": "95d72dcd9c9e4ba7fc78efa4150224fa1d61ff5d",
   "cases": "cases.json",
   "codec": "codec-cases.json",
-  "demoManifest": "fixtures/cds/v1/manifest.json",
+  "demoManifest": "fixtures/metadata/v1/manifest.json",
   "providerObligations": "provider-obligations.json",
   "reuse": [
     {
