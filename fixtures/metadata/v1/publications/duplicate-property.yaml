@@ -1,0 +1,5 @@
+apiVersion: arp.publications/v1
+publications:
+  demo.items.crud:
+    operations: []
+    operations: [GET]

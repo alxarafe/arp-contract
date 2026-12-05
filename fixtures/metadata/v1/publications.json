@@ -1,0 +1,401 @@
+{
+  "feature": "ARP-META-006A",
+  "status": "unreleased-draft",
+  "schema": "schemas/config/v1/publications.schema.json",
+  "example": "examples/minimal-crud/config/publications.yaml",
+  "cases": [
+    {
+      "id": "absent-file",
+      "document": null,
+      "expected": {}
+    },
+    {
+      "id": "empty-map",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {}
+      },
+      "expected": {}
+    },
+    {
+      "id": "identity-and-operation-defaults",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {}
+        }
+      },
+      "expected": {
+        "demo.items.crud": {
+          "projection": "demo.items.crud",
+          "operations": [
+            "LIST",
+            "GET",
+            "CREATE",
+            "UPDATE",
+            "DELETE"
+          ],
+          "fields": [
+            "id",
+            "code",
+            "rating"
+          ]
+        }
+      }
+    },
+    {
+      "id": "alias-subset",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.alias": {
+            "projection": "demo.items.summary",
+            "operations": [
+              "GET"
+            ]
+          }
+        }
+      },
+      "expected": {
+        "demo.alias": {
+          "projection": "demo.items.summary",
+          "operations": [
+            "GET"
+          ],
+          "fields": [
+            "code",
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "id": "empty-operations",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "operations": []
+          }
+        }
+      },
+      "expected": {
+        "demo.items.crud": {
+          "projection": "demo.items.crud",
+          "operations": [],
+          "fields": [
+            "id",
+            "code",
+            "rating"
+          ]
+        }
+      }
+    },
+    {
+      "id": "derived-defaults",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.summary": {}
+        }
+      },
+      "expected": {
+        "demo.items.summary": {
+          "projection": "demo.items.summary",
+          "operations": [
+            "LIST",
+            "GET",
+            "CREATE",
+            "UPDATE",
+            "DELETE"
+          ],
+          "fields": [
+            "code",
+            "id"
+          ]
+        }
+      }
+    },
+    {
+      "id": "missing-reference",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "projection": "demo.missing"
+          }
+        }
+      },
+      "error": "projection unresolved"
+    },
+    {
+      "id": "missing-default-reference",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.missing": {}
+        }
+      },
+      "error": "projection unresolved"
+    },
+    {
+      "id": "null-entry",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": null
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "null-projection",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "projection": null
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "null-operations",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "operations": null
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "duplicate-operations",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "operations": [
+              "GET",
+              "GET"
+            ]
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "unknown-operation",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "operations": [
+              "EXECUTE"
+            ]
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "repeated-fields",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "fields": [
+              "id"
+            ]
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "automatic-mode",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "mode": "automatic"
+          }
+        }
+      },
+      "error": "schema"
+    },
+    {
+      "id": "null-document",
+      "document": null,
+      "error": "schema",
+      "present": true
+    },
+    {
+      "id": "null-map",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": null
+      },
+      "error": "schema",
+      "present": true
+    },
+    {
+      "id": "missing-map",
+      "document": {
+        "apiVersion": "arp.publications/v1"
+      },
+      "error": "schema",
+      "present": true
+    },
+    {
+      "id": "missing-version",
+      "document": {
+        "publications": {}
+      },
+      "error": "schema",
+      "present": true
+    },
+    {
+      "id": "wrong-version",
+      "document": {
+        "apiVersion": "arp.publications/v2",
+        "publications": {}
+      },
+      "error": "schema",
+      "present": true
+    },
+    {
+      "id": "invalid-target",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "invalid": {}
+        }
+      },
+      "error": "schema",
+      "present": true
+    },
+    {
+      "id": "operation-expansion",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "operations": [
+              "DELETE"
+            ]
+          }
+        }
+      },
+      "error": "operation expansion",
+      "projectionOperations": [
+        "GET"
+      ]
+    },
+    {
+      "id": "empty-projection-cannot-expand",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {
+            "operations": [
+              "DELETE"
+            ]
+          }
+        }
+      },
+      "error": "operation expansion",
+      "projectionOperations": []
+    },
+    {
+      "id": "restricted-defaults",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {}
+        }
+      },
+      "expected": {
+        "demo.items.crud": {
+          "projection": "demo.items.crud",
+          "operations": [
+            "GET"
+          ],
+          "fields": [
+            "id",
+            "code",
+            "rating"
+          ]
+        }
+      },
+      "projectionOperations": [
+        "GET"
+      ]
+    },
+    {
+      "id": "empty-projection-defaults",
+      "document": {
+        "apiVersion": "arp.publications/v1",
+        "publications": {
+          "demo.items.crud": {}
+        }
+      },
+      "expected": {
+        "demo.items.crud": {
+          "projection": "demo.items.crud",
+          "operations": [],
+          "fields": [
+            "id",
+            "code",
+            "rating"
+          ]
+        }
+      },
+      "projectionOperations": []
+    }
+  ],
+  "rejectedSources": [
+    "fixtures/metadata/v1/publications/duplicate-target.yaml",
+    "fixtures/metadata/v1/publications/duplicate-property.yaml"
+  ],
+  "exampleExpected": {
+    "demo.items.crud": {
+      "projection": "demo.items.crud",
+      "operations": [
+        "LIST",
+        "GET",
+        "CREATE",
+        "UPDATE",
+        "DELETE"
+      ],
+      "fields": [
+        "id",
+        "code",
+        "rating"
+      ]
+    },
+    "demo.items.read": {
+      "projection": "demo.items.summary",
+      "operations": [
+        "LIST",
+        "GET"
+      ],
+      "fields": [
+        "code",
+        "id"
+      ]
+    },
+    "demo.items.closed": {
+      "projection": "demo.items.crud",
+      "operations": [],
+      "fields": [
+        "id",
+        "code",
+        "rating"
+      ]
+    }
+  }
+}
