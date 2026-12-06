@@ -1,0 +1,80 @@
+{
+  "apiVersion": "arp.metadata/v1",
+  "target": "demo.lines",
+  "label": "Líneas",
+  "operations": [
+    "LIST",
+    "GET"
+  ],
+  "fields": [
+    {
+      "name": "id",
+      "label": "Identificador",
+      "type": "INTEGER",
+      "nullable": false,
+      "key": true,
+      "constraints": {},
+      "requiredOnCreate": false,
+      "operations": [
+        "LIST",
+        "GET"
+      ]
+    },
+    {
+      "name": "line",
+      "label": "Línea",
+      "type": "INTEGER",
+      "nullable": false,
+      "key": true,
+      "constraints": {},
+      "requiredOnCreate": false,
+      "operations": [
+        "LIST",
+        "GET"
+      ]
+    },
+    {
+      "name": "code",
+      "label": "Código",
+      "type": "STRING",
+      "nullable": false,
+      "key": false,
+      "constraints": {
+        "minimumLength": 1,
+        "maximumLength": 12
+      },
+      "requiredOnCreate": false,
+      "operations": [
+        "LIST",
+        "GET"
+      ]
+    },
+    {
+      "name": "rating",
+      "label": "Valoración",
+      "type": "INTEGER",
+      "nullable": false,
+      "key": false,
+      "constraints": {
+        "minimum": "0",
+        "maximum": "10"
+      },
+      "requiredOnCreate": false,
+      "operations": [
+        "LIST",
+        "GET"
+      ]
+    }
+  ],
+  "identity": {
+    "kind": "components",
+    "fields": [
+      "id",
+      "line"
+    ]
+  },
+  "pagination": {
+    "defaultLimit": 10,
+    "maxLimit": 100
+  }
+}

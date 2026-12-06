@@ -136,6 +136,19 @@ ARP proporciona diccionario, resolución de definiciones, validación, operacion
 
 El código específico de una regla de negocio puede depender del lenguaje; su eventual declaración y contrato funcional no deberían hacerlo. AUR no conoce SQL, conexiones, endpoints ARP ni permisos internos. ARP no devuelve HTML ni instancias de componentes Angular.
 
+### Objetivo fundamental de ARP — evolución posterior al MVP
+
+ARP tiene como objetivo obtener un CRUD desde una única definición lógica, con configuración adicional
+opcional y personalización progresiva. Cuando la aplicación lo habilite expresamente, podrá generar
+proyecciones predeterminadas. También se persigue generar estructuras físicas portables desde definiciones
+lógicas autónomas y garantizar sus restricciones lógicas aunque el motor no las implemente nativamente.
+
+La simplificación no elimina la autorización explícita: generar una proyección no concede publicación,
+habilitación ni acceso. La creación física requiere autorización expresa; cargar una definición no ejecuta
+DDL. Estas capacidades se conservan como objetivos posteriores al MVP, sin cerrar todavía la gramática del
+modelo autónomo, de la generación ni de las garantías entre motores, y sin implementarlas en esta tarea.
+Se mantienen A08/D02 y las demás decisiones pendientes aplicables.
+
 ### A02 — Incremento funcional mínimo
 
 PHP/MariaDB es el primer runtime. Reutilizar la tabla, los contratos y la demo existentes; no rehacer el CRUD desde cero. El primer perfil es una tabla persistente, una identidad inequívoca y LIST, GET, CREATE, UPDATE, DELETE. El cliente Angular será común para PHP, Java y .NET cuando estos acrediten las capacidades correspondientes. Java y .NET no son condición para desarrollar el primer incremento PHP.
@@ -493,7 +506,7 @@ ARP resuelve y sanea la descripción efectiva: elimina referencias no autorizada
 
 **E:** AUR ya admite `FormDefinition`, `FormLayout`, `LayoutTab`, `LayoutSection`, `LayoutGroup`, `ContextAction`, `ListGrid`, `DetailGrid` y composición determinista. Showcase demuestra pestañas, secciones y colecciones usando estructuras TypeScript. `panels` en el boceto neutral puede mapearse a `LayoutSection`, con grupos generados cuando se requiera; no es una obligación de que ARP use los nombres internos de AUR. La integración con el CRUD real aún no existe.
 
-## 9. Comunicación ARP–frontend: conservar la propuesta, no formalizar aún
+## 9. Comunicación ARP–frontend: propuesta y candidato mínimo
 
 ### A16 — Separación de responsabilidades de comunicación
 
@@ -502,6 +515,14 @@ La dirección de diseño es mantener metadatos, solicitudes de lectura, solicitu
 El JSON normativo completo, su versionado, las reglas de evolución y el transporte se cierran **después** de estabilizar las definiciones. No establecer ahora propiedades nuevas en los parsers ni añadir una API por el mero hecho de haber mostrado un ejemplo.
 
 ### P05 — Metadata neutral
+
+**Candidato mínimo API-001/002A:** [especificación](features/arp-api-001-002a.md),
+[esquemas](../schemas/api/v1/metadata.schema.json) y fixtures compartidos concretan catálogo autorizado,
+`arp.metadata/v1`, operaciones de campo, `requiredOnCreate`, identidad compuesta/opaca y paginación.
+El ejemplo de discusión siguiente se conserva como antecedente: `projection`, layouts y miembros omitidos
+no describen la respuesta candidata. El formato neutral se distingue del perfil HTTP provisional de tres
+operaciones, sin implementar runtimes ni publicar versión. D06/D07 se acotan en la especificación; sus
+aspectos avanzados y la adopción PHP/Angular siguen pendientes.
 
 Ejemplo de discusión, no JSON Schema definitivo:
 
@@ -559,6 +580,10 @@ Ejemplo de discusión, no JSON Schema definitivo:
 No enviar motor de BD, conexión, SQL, nombres físicos internos no necesarios, credenciales, reglas internas ni componentes AUR. Utilizar tipos abstractos, restricciones autorizadas y valores exactos. El frontend debe poder construir una interfaz funcional sin conocer el motor. El backend conserva autoridad de validación.
 
 ### E01 — Transporte de demostración que ya existe
+
+API-001/002A añade el candidato `GET /demo/crud/targets` y selección pública explícita en metadata,
+conservando POST invoke. El estado observado descrito a continuación es anterior a su adopción; no se
+atribuye a PHP ni a Angular implementación de las nuevas rutas o del formato neutral.
 
 El ejemplo PHP ofrece `GET /demo/crud/metadata` y `POST /demo/crud/invoke`, con identificador `arp-demo-php-crud/1`. El `target` registrado es `demo.items` y la proyección real `demo.items.public`. Los campos incluyen `name`, `label`, `type`, `constraints`, `nullable` y `key`. El endpoint de metadatos de la demo usa una composición local fija, no un resolutor general de permisos efectivos de producción.
 
@@ -748,3 +773,32 @@ ARP-META-001 implementada localmente y pendiente de revisión, con los límites 
 META-002 mínimo cerrado en las revisiones contract/PHP registradas arriba; P01/D01 conservan su alcance abierto.
 META-003A incorpora gramática mínima compatible y evidencia estática; adopción PHP pendiente.
 La prioridad del MVP y el aplazamiento de META-004/005 se registran en la sección 11.
+
+### Cierre META-006B y candidato API-001/002A
+
+META-006B cerrado en `arp-php` según la referencia de cierre facilitada para esta tarea:
+[`d4c48db`](https://github.com/alxarafe/arp-php/commit/d4c48dbf5a6f5a408208528b91174adb59801296),
+[PR #23](https://github.com/alxarafe/arp-php/pull/23). No se reejecuta su evidencia PHP desde este repositorio.
+
+ARP-API-001/002A incorpora el [contrato candidato mínimo](features/arp-api-001-002a.md), tres esquemas,
+ejemplos neutrales y HTTP, y fixtures positivos/negativos sobre exposición, presencia e identidad.
+Conserva invocaciones, resultados, diagnósticos y garantías existentes. Se integra en el verificador CRUD
+sin dependencias nuevas. La habilitación/autorización real, adopción del productor/consumidor, negociación
+posterior al MVP y capacidades avanzadas siguen pendientes. No cierra META-004/005 ni implementa UI/RBAC.
+La verificación local Docker pasa 81 pruebas focalizadas y los verificadores API (38 vectores), CRUD (117),
+LIST/GET (93), SERVICES-002 (51), metadatos y documentación (401 referencias, 25 históricos íntegros).
+`git diff --check` correcto. Esta evidencia es estática; no acredita serialización ni autorización PHP.
+
+### Correcciones finales API-001/002A sobre `04a6b62`
+
+La revisión arquitectónica considera correcto el contrato y solicita correcciones acotadas: el nuevo perfil
+HTTP incompatible se identifica como `arp-demo-php-crud/2`, conservando las versiones neutrales y las
+referencias históricas a `/1`. Las operaciones de campo excluyen DELETE y no pueden estar vacías.
+Un fixture positivo representa identidad INTEGER generada con `key: true`, `requiredOnCreate: false` y
+sin CREATE/UPDATE en el campo, pero CREATE en el destino con evidencia privada de generación y devolución.
+El perfil CRUD MVP exige poder completar lectura, consentimiento y recuperación antes de ofrecer una
+operación; las capacidades no demostradas permanecen deshabilitadas. No se implementan runtimes ni los
+objetivos posteriores al MVP registrados arriba.
+Verificación correctiva en Docker: 5 pruebas API, 43 vectores de `check_api_draft.py` y verificador documental
+(401 referencias locales y 25 históricos íntegros), todos correctos; `git diff --check` correcto.
+La evidencia anterior de 81 pruebas se conserva como histórica y no se ha repetido en esta corrección.

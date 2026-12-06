@@ -1,0 +1,1226 @@
+{
+  "evidence": {
+    "target": "demo.items",
+    "label": "Artículos",
+    "declaration": [
+      "LIST",
+      "GET",
+      "CREATE",
+      "UPDATE",
+      "DELETE"
+    ],
+    "publication": [
+      "LIST",
+      "GET",
+      "CREATE",
+      "UPDATE",
+      "DELETE"
+    ],
+    "enabled": [
+      "LIST",
+      "GET",
+      "CREATE",
+      "UPDATE",
+      "DELETE"
+    ],
+    "authorized": [
+      "LIST",
+      "GET",
+      "CREATE",
+      "UPDATE",
+      "DELETE"
+    ],
+    "projectionOrder": [
+      "id",
+      "code",
+      "rating"
+    ],
+    "fields": {
+      "id": {
+        "operations": [
+          "LIST",
+          "GET",
+          "CREATE"
+        ],
+        "requiredOnCreate": true
+      },
+      "code": {
+        "operations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE"
+        ],
+        "requiredOnCreate": true
+      },
+      "rating": {
+        "operations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE"
+        ],
+        "requiredOnCreate": true
+      }
+    },
+    "createRequirements": {
+      "id": "input",
+      "code": "input",
+      "rating": "input"
+    },
+    "identity": {
+      "kind": "components",
+      "fields": [
+        "id"
+      ]
+    },
+    "pagination": {
+      "defaultLimit": 10,
+      "maxLimit": 100
+    },
+    "descriptors": {
+      "id": {
+        "name": "id",
+        "label": "Identificador",
+        "type": "INTEGER",
+        "nullable": false,
+        "constraints": {}
+      },
+      "code": {
+        "name": "code",
+        "label": "Código",
+        "type": "STRING",
+        "nullable": false,
+        "constraints": {
+          "minimumLength": 1,
+          "maximumLength": 12
+        }
+      },
+      "rating": {
+        "name": "rating",
+        "label": "Valoración",
+        "type": "INTEGER",
+        "nullable": false,
+        "constraints": {
+          "minimum": "0",
+          "maximum": "10"
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "minimal",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {},
+      "valid": true
+    },
+    {
+      "id": "internal-projection-leak",
+      "example": "metadata",
+      "patch": {
+        "projection": "demo.items.public"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "physical-locator-leak",
+      "example": "metadata",
+      "patch": {
+        "database": "primary"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "unknown-version",
+      "example": "metadata",
+      "patch": {
+        "apiVersion": "arp.metadata/v2"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "nullable-not-required-evidence",
+      "example": "metadata",
+      "patch": {
+        "fields.1.nullable": true
+      },
+      "evidence": {
+        "descriptors": {
+          "id": {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "code": {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": true,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            }
+          },
+          "rating": {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "nullable-does-not-remove-requirement",
+      "example": "metadata",
+      "patch": {
+        "fields.1.nullable": true,
+        "fields.1.requiredOnCreate": false
+      },
+      "evidence": {
+        "descriptors": {
+          "id": {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "code": {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": true,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            }
+          },
+          "rating": {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "required-null-invalid",
+      "example": "metadata",
+      "patch": {
+        "fields.1.requiredOnCreate": null
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "required-member-absent",
+      "example": "metadata",
+      "patch": {
+        "fields.1.requiredOnCreate": {
+          "$omit": true
+        }
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "nonnullable-verified-server-value",
+      "example": "metadata",
+      "patch": {
+        "fields.2.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "input",
+          "code": "input",
+          "rating": "server"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": false
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "unproven-create-requirement",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "createRequirements": {
+          "id": "input",
+          "code": "input",
+          "rating": "unknown"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hidden-required-field",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "createRequirements": {
+          "id": "input",
+          "code": "input",
+          "rating": "input",
+          "secret": "input"
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "hidden-verified-server-value",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "createRequirements": {
+          "id": "input",
+          "code": "input",
+          "rating": "input",
+          "secret": "server"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "missing-technical-create",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "enabled": [
+          "LIST",
+          "GET",
+          "UPDATE",
+          "DELETE"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "missing-policy",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "authorized": []
+      },
+      "valid": false
+    },
+    {
+      "id": "unpublished-target",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "publication": []
+      },
+      "valid": false
+    },
+    {
+      "id": "wrong-public-target",
+      "example": "metadata",
+      "patch": {
+        "target": "demo.internal"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "hidden-field-leak",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "projectionOrder": [
+          "id",
+          "code"
+        ]
+      },
+      "valid": false
+    },
+    {
+      "id": "field-order",
+      "example": "metadata",
+      "patch": {
+        "fields": [
+          {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ]
+          },
+          {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            },
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ]
+          },
+          {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": true,
+            "constraints": {},
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE"
+            ]
+          }
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "duplicate-field",
+      "example": "metadata",
+      "patch": {
+        "fields": [
+          {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": true,
+            "constraints": {},
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE"
+            ]
+          },
+          {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            },
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ]
+          },
+          {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ]
+          },
+          {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": true,
+            "constraints": {},
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE"
+            ]
+          }
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "duplicate-operation",
+      "example": "metadata",
+      "patch": {
+        "operations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE",
+          "DELETE",
+          "GET"
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "field-permission-leak",
+      "example": "metadata",
+      "patch": {},
+      "evidence": {
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": true
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "key-edit-forbidden",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE"
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "identity-missing-component",
+      "example": "metadata",
+      "patch": {
+        "identity.fields": [
+          "code"
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "page-default-over-max",
+      "example": "metadata",
+      "patch": {
+        "pagination.defaultLimit": 100,
+        "pagination.maxLimit": 10
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "numeric-bound-must-be-exact-text",
+      "example": "metadata",
+      "patch": {
+        "fields.2.constraints.maximum": 9007199254740993
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "unsupported-type",
+      "example": "metadata",
+      "patch": {
+        "fields.2.type": "DECIMAL"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "unknown-constraint",
+      "example": "metadata",
+      "patch": {
+        "fields.2.constraints.sqlCheck": "private"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "wrong-constraint-kind",
+      "example": "metadata",
+      "patch": {
+        "fields.2.constraints.maximumLength": 12
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "empty-capabilities",
+      "example": "metadata",
+      "patch": {
+        "operations": []
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "read-only-composite",
+      "example": "composite",
+      "patch": {},
+      "evidence": {
+        "target": "demo.lines",
+        "label": "Líneas",
+        "declaration": [
+          "LIST",
+          "GET"
+        ],
+        "publication": [
+          "LIST",
+          "GET"
+        ],
+        "enabled": [
+          "LIST",
+          "GET"
+        ],
+        "authorized": [
+          "LIST",
+          "GET"
+        ],
+        "projectionOrder": [
+          "id",
+          "line",
+          "code",
+          "rating"
+        ],
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "line": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          }
+        },
+        "identity": {
+          "kind": "components",
+          "fields": [
+            "id",
+            "line"
+          ]
+        },
+        "descriptors": {
+          "id": {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "line": {
+            "name": "line",
+            "label": "Línea",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "code": {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            }
+          },
+          "rating": {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "composite-component-dropped",
+      "example": "composite",
+      "patch": {
+        "identity.fields": [
+          "id"
+        ]
+      },
+      "evidence": {
+        "target": "demo.lines",
+        "label": "Líneas",
+        "declaration": [
+          "LIST",
+          "GET"
+        ],
+        "publication": [
+          "LIST",
+          "GET"
+        ],
+        "enabled": [
+          "LIST",
+          "GET"
+        ],
+        "authorized": [
+          "LIST",
+          "GET"
+        ],
+        "projectionOrder": [
+          "id",
+          "line",
+          "code",
+          "rating"
+        ],
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "line": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          }
+        },
+        "identity": {
+          "kind": "components",
+          "fields": [
+            "id",
+            "line"
+          ]
+        },
+        "descriptors": {
+          "id": {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "line": {
+            "name": "line",
+            "label": "Línea",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "code": {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            }
+          },
+          "rating": {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            }
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "opaque-identity-no-hidden-names",
+      "example": "metadata",
+      "patch": {
+        "identity": {
+          "kind": "reference"
+        },
+        "fields.0.key": false
+      },
+      "evidence": {
+        "identity": {
+          "kind": "reference"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "opaque-identity-leaks-key-name",
+      "example": "metadata",
+      "patch": {
+        "identity": {
+          "kind": "reference",
+          "fields": [
+            "secret"
+          ]
+        }
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "unproven-create-omitted",
+      "example": "metadata",
+      "patch": {
+        "operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": true,
+            "constraints": {},
+            "requiredOnCreate": false,
+            "operations": [
+              "LIST",
+              "GET"
+            ]
+          },
+          {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            },
+            "requiredOnCreate": false,
+            "operations": [
+              "LIST",
+              "GET"
+            ]
+          },
+          {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "requiredOnCreate": false,
+            "operations": [
+              "LIST",
+              "GET"
+            ]
+          }
+        ]
+      },
+      "evidence": {
+        "enabled": [
+          "LIST",
+          "GET"
+        ],
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          }
+        },
+        "createRequirements": {
+          "id": "unknown",
+          "code": "input",
+          "rating": "input"
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "wrong-authorized-label",
+      "example": "metadata",
+      "patch": {
+        "fields.1.label": "Internal label"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "wrong-authorized-domain",
+      "example": "metadata",
+      "patch": {
+        "fields.2.constraints.maximum": "100"
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "key-flag-removed",
+      "example": "metadata",
+      "patch": {
+        "fields.0.key": false
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "exact-large-bound-text",
+      "example": "metadata",
+      "patch": {
+        "fields.2.constraints.maximum": "9007199254740993"
+      },
+      "evidence": {
+        "descriptors": {
+          "id": {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {}
+          },
+          "code": {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            }
+          },
+          "rating": {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "9007199254740993"
+            }
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "empty-field-operations",
+      "example": "metadata",
+      "patch": {
+        "fields.1.operations": []
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "delete-field-operation",
+      "example": "metadata",
+      "patch": {
+        "fields.1.operations": [
+          "GET",
+          "DELETE"
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "server-generated-integer-identity",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields.0.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "server",
+          "code": "input",
+          "rating": "input"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          }
+        },
+        "identityGeneration": {
+          "id": {
+            "verified": true,
+            "returnAuthorized": true
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "generated-identity-unverified",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields.0.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "server",
+          "code": "input",
+          "rating": "input"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          }
+        },
+        "identityGeneration": {
+          "id": {
+            "verified": false,
+            "returnAuthorized": true
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "generated-identity-return-unproven",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields.0.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "server",
+          "code": "input",
+          "rating": "input"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          }
+        },
+        "identityGeneration": {
+          "id": {
+            "verified": true,
+            "returnAuthorized": false
+          }
+        }
+      },
+      "valid": false
+    }
+  ]
+}

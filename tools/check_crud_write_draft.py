@@ -428,6 +428,8 @@ def check():
             case = cases[identity]
             oracle = services.invoke if reuse['feature'] == 'ARP-SERVICES-002' else updates.outcome
             assert oracle(case) == case['expected'], identity
+    from check_api_draft import check as check_api
+    check_api()
     return len(ids)
 
 
