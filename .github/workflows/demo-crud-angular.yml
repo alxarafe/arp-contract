@@ -23,13 +23,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: alxarafe/angular-ui-runtime
-          ref: ee60123d03f095a14c4004632c214dbd822332c2
+          ref: 61c02f85b083c1bd4f13641a48d147957ef71639
           path: .references/angular-ui-runtime
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: alxarafe/arp-php
-          ref: 51c57cfbbe3953d460896d1a2e30b196329b5f58
+          ref: 7037199928cac5202041212935fcb31368a769be
           path: .references/arp-php
           persist-credentials: false
       - name: Real browser and database integration
