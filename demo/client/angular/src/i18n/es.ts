@@ -1,6 +1,7 @@
 import type { TranslationCatalogue } from './types.js';
 
 export const ES = {
+    "crud.targetSelection": "Seleccionar recurso",
     "crud.heading": "CRUD en vivo",
     "crud.scope": "API de demostración local PHP/MariaDB. Conecta para negociar las operaciones disponibles.",
     "crud.token": "Token Bearer de la sesión",

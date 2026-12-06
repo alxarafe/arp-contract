@@ -1,6 +1,8 @@
 # ARP-API-001/002A — Contrato mínimo para un cliente CRUD genérico
 
-Estado: candidato no publicado, sin implementación PHP ni Angular. Concreta el MVP de A14–A18, P05,
+Estado: candidato no publicado. Su adopción PHP/Angular mínima se registra en el
+[cierre API-001/002B y AUR-001](../ARP-CRUD-decisiones-y-hoja-de-ruta.md#cierre-api-001002b-y-arp-aur-001).
+Concreta el MVP de A14–A18, P05,
 D06/D07 y E01 del [documento maestro](../ARP-CRUD-decisiones-y-hoja-de-ruta.md).
 Los esquemas validan estructura; las condiciones de exposición requieren comprobación semántica y evidencia
 confiable del anfitrión. Los fixtures no demuestran capacidades de ningún backend.
@@ -188,3 +190,14 @@ focalizadas, 38 vectores API, verificadores CRUD (117), LIST/GET (93), SERVICES-
 Verificación correctiva sobre `04a6b62`: únicamente las 5 pruebas API afectadas, `check_api_draft.py`
 (43 vectores) y el verificador documental (401 referencias locales y 25 históricos íntegros), en Docker.
 `git diff --check` correcto. Las 81 pruebas y los otros verificadores anteriores no se repitieron.
+
+## Adopción mínima API-001/002B y ARP-AUR-001
+
+PHP `7037199928cac5202041212935fcb31368a769be` produce el perfil HTTP `/2` y el cliente existente
+`demo/client/angular` lo consume mediante catálogo y selección explícita de destino, metadatos neutrales e
+invocaciones genéricas. La [documentación operativa](../../demo/client/angular/CRUD-PHP.md) describe la
+adaptación a la API pública AUR `61c02f85b083c1bd4f13641a48d147957ef71639` y la evidencia real PHP/MariaDB.
+Los párrafos anteriores que describen «demo histórica», «pendiente de adopción» o ejecuciones estáticas
+conservan el contexto de la revisión A; no invalidan esta adopción posterior ni amplían sus garantías.
+El contrato sigue sin publicarse; tipos adicionales, layouts avanzados y demás pendientes fuera del MVP
+siguen abiertos. No se repiten aquí las baterías internas del productor ni de AUR.

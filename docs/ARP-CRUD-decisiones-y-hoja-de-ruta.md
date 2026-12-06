@@ -802,3 +802,44 @@ objetivos posteriores al MVP registrados arriba.
 Verificación correctiva en Docker: 5 pruebas API, 43 vectores de `check_api_draft.py` y verificador documental
 (401 referencias locales y 25 históricos íntegros), todos correctos; `git diff --check` correcto.
 La evidencia anterior de 81 pruebas se conserva como histórica y no se ha repetido en esta corrección.
+
+### Cierre API-001/002B y ARP-AUR-001
+
+API-001/002B queda cerrado para el perfil HTTP mínimo de demostración en PHP
+`7037199928cac5202041212935fcb31368a769be` y su consumidor `demo/client/angular`.
+La adopción conserva `arp.targets/v1`, `arp.metadata/v1`, invocaciones y garantías anteriores:
+catálogo autorizado, selección pública explícita y perfil incompatible `arp-demo-php-crud/2`.
+El contrato continúa siendo candidato no publicado. Esta integración no repite las baterías internas PHP.
+
+ARP-AUR-001 integra AUR `61c02f85b083c1bd4f13641a48d147957ef71639` por API pública APF,
+incluida la fachada `@alxarafe/aur`: `ListGrid`, `FormComposition`, layout elemental generado,
+`DocumentSession` y sus mecanismos de enlace, edición y validación. El adaptador genérico no contiene
+nombres de entidades ni campos de negocio. Respeta capacidades del recurso/campo, presencia en CREATE,
+nulabilidad, identidad y restricciones; conserva valores exactos y UPDATE parcial con baseline de cambios.
+Los valores históricos intactos no se reenvían ni validan como entradas nuevas.
+
+CREATE/UPDATE pasan a `committed` y recuperan el documento autorizado por GET antes de aceptarlo.
+Si la recuperación falla, conservan borrador y bloqueo; una lectura explícita puede reconciliar una identidad
+conocida. Las escrituras inciertas usan `uncertain` y no se reintentan automáticamente.
+DELETE conserva lectura, snapshot completo mostrado, consentimiento explícito y comparación del host.
+Un conflicto exige lectura y nueva decisión, sin sobrescritura forzada ni evidencia privada fabricada.
+
+Evidencia Docker de esta integración: 20 pruebas unitarias del consumidor y 108 pruebas Chromium,
+escritorio/móvil. Incluyen ES/EN, CRUD real completo en los cinco temas, conflictos UPDATE/DELETE,
+CREATE realmente confirmado por PHP con pérdida de respuesta al navegador, recuperación GET obligatoria,
+validación local, permisos, presencia y respuestas tardías. Se comparan las 30 filas semilla completas
+antes/después, sin cambios. Se conservan las pruebas existentes de exploración y diccionario.
+El empaquetado oficial verifica los siete APF sin modificar lockfile ni dependencias previas del consumidor.
+No se ejecuta la batería general interna AUR ni se modifican PHP, AUR o Showcase.
+
+Límites de evidencia: la demo PHP publica un único recurso real. El segundo conjunto de metadatos con
+otros nombres/campos y las variantes de presencia/identidad se prueban en frontera y con el adaptador,
+sin atribuirles persistencia SQL. No se identifica una carencia AUR que impida esta integración.
+D08 queda resuelto para este mapeo mínimo; tipos distintos de INTEGER/STRING/TEXT, layouts avanzados,
+META-004/005, multibase, DDL, permisos avanzados y demás decisiones fuera del MVP permanecen abiertos.
+No se amplía la comparación de estado para detectar historial A→B→A ni se introduce idempotencia general.
+
+Procedimiento, revisiones y límites: [manual operativo del consumidor](../demo/client/angular/CRUD-PHP.md).
+Los informes reproducibles quedan en `demo/client/angular/artifacts/crud-integration.json`,
+`artifacts/browser/results.json` y `artifacts/packages.json` (salidas locales ignoradas por Git).
+Los estados anteriores del registro conservan su contexto histórico y quedan actualizados por este cierre.
