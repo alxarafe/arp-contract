@@ -493,7 +493,7 @@ ARP resuelve y sanea la descripción efectiva: elimina referencias no autorizada
 
 **E:** AUR ya admite `FormDefinition`, `FormLayout`, `LayoutTab`, `LayoutSection`, `LayoutGroup`, `ContextAction`, `ListGrid`, `DetailGrid` y composición determinista. Showcase demuestra pestañas, secciones y colecciones usando estructuras TypeScript. `panels` en el boceto neutral puede mapearse a `LayoutSection`, con grupos generados cuando se requiera; no es una obligación de que ARP use los nombres internos de AUR. La integración con el CRUD real aún no existe.
 
-## 9. Comunicación ARP–frontend: conservar la propuesta, no formalizar aún
+## 9. Comunicación ARP–frontend: propuesta y candidato mínimo
 
 ### A16 — Separación de responsabilidades de comunicación
 
@@ -502,6 +502,14 @@ La dirección de diseño es mantener metadatos, solicitudes de lectura, solicitu
 El JSON normativo completo, su versionado, las reglas de evolución y el transporte se cierran **después** de estabilizar las definiciones. No establecer ahora propiedades nuevas en los parsers ni añadir una API por el mero hecho de haber mostrado un ejemplo.
 
 ### P05 — Metadata neutral
+
+**Candidato mínimo API-001/002A:** [especificación](features/arp-api-001-002a.md),
+[esquemas](../schemas/api/v1/metadata.schema.json) y fixtures compartidos concretan catálogo autorizado,
+`arp.metadata/v1`, operaciones de campo, `requiredOnCreate`, identidad compuesta/opaca y paginación.
+El ejemplo de discusión siguiente se conserva como antecedente: `projection`, layouts y miembros omitidos
+no describen la respuesta candidata. El formato neutral se distingue del perfil HTTP provisional de tres
+operaciones, sin implementar runtimes ni publicar versión. D06/D07 se acotan en la especificación; sus
+aspectos avanzados y la adopción PHP/Angular siguen pendientes.
 
 Ejemplo de discusión, no JSON Schema definitivo:
 
@@ -559,6 +567,10 @@ Ejemplo de discusión, no JSON Schema definitivo:
 No enviar motor de BD, conexión, SQL, nombres físicos internos no necesarios, credenciales, reglas internas ni componentes AUR. Utilizar tipos abstractos, restricciones autorizadas y valores exactos. El frontend debe poder construir una interfaz funcional sin conocer el motor. El backend conserva autoridad de validación.
 
 ### E01 — Transporte de demostración que ya existe
+
+API-001/002A añade el candidato `GET /demo/crud/targets` y selección pública explícita en metadata,
+conservando POST invoke. El estado observado descrito a continuación es anterior a su adopción; no se
+atribuye a PHP ni a Angular implementación de las nuevas rutas o del formato neutral.
 
 El ejemplo PHP ofrece `GET /demo/crud/metadata` y `POST /demo/crud/invoke`, con identificador `arp-demo-php-crud/1`. El `target` registrado es `demo.items` y la proyección real `demo.items.public`. Los campos incluyen `name`, `label`, `type`, `constraints`, `nullable` y `key`. El endpoint de metadatos de la demo usa una composición local fija, no un resolutor general de permisos efectivos de producción.
 
@@ -748,3 +760,18 @@ ARP-META-001 implementada localmente y pendiente de revisión, con los límites 
 META-002 mínimo cerrado en las revisiones contract/PHP registradas arriba; P01/D01 conservan su alcance abierto.
 META-003A incorpora gramática mínima compatible y evidencia estática; adopción PHP pendiente.
 La prioridad del MVP y el aplazamiento de META-004/005 se registran en la sección 11.
+
+### Cierre META-006B y candidato API-001/002A
+
+META-006B cerrado en `arp-php` según la referencia de cierre facilitada para esta tarea:
+[`d4c48db`](https://github.com/alxarafe/arp-php/commit/d4c48dbf5a6f5a408208528b91174adb59801296),
+[PR #23](https://github.com/alxarafe/arp-php/pull/23). No se reejecuta su evidencia PHP desde este repositorio.
+
+ARP-API-001/002A incorpora el [contrato candidato mínimo](features/arp-api-001-002a.md), tres esquemas,
+ejemplos neutrales y HTTP, y fixtures positivos/negativos sobre exposición, presencia e identidad.
+Conserva invocaciones, resultados, diagnósticos y garantías existentes. Se integra en el verificador CRUD
+sin dependencias nuevas. La habilitación/autorización real, adopción del productor/consumidor, negociación
+posterior al MVP y capacidades avanzadas siguen pendientes. No cierra META-004/005 ni implementa UI/RBAC.
+La verificación local Docker pasa 81 pruebas focalizadas y los verificadores API (38 vectores), CRUD (117),
+LIST/GET (93), SERVICES-002 (51), metadatos y documentación (401 referencias, 25 históricos íntegros).
+`git diff --check` correcto. Esta evidencia es estática; no acredita serialización ni autorización PHP.

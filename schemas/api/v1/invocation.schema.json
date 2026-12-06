@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alxarafe.org/arp/drafts/api/v1/invocation.schema.json",
+  "title": "Unreleased ARP-API-001/002A invocation",
+  "type": "object",
+  "required": [
+    "target",
+    "operation",
+    "inputs"
+  ],
+  "properties": {
+    "target": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)+$(?![\\s\\S])"
+    },
+    "operation": {
+      "enum": [
+        "LIST",
+        "GET",
+        "CREATE",
+        "UPDATE",
+        "DELETE"
+      ]
+    },
+    "inputs": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

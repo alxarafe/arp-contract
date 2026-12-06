@@ -1,0 +1,298 @@
+{
+  "status": "illustrative-not-runtime-evidence",
+  "discovery": [
+    {
+      "method": "GET",
+      "path": "/demo/crud/targets",
+      "response": {
+        "apiVersion": "arp.targets/v1",
+        "targets": [
+          {
+            "target": "demo.items",
+            "label": "Artículos"
+          }
+        ],
+        "demoProtocol": "arp-demo-php-crud/1"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/demo/crud/metadata?target=demo.items",
+      "response": {
+        "apiVersion": "arp.metadata/v1",
+        "target": "demo.items",
+        "label": "Artículos",
+        "operations": [
+          "LIST",
+          "GET",
+          "CREATE",
+          "UPDATE",
+          "DELETE"
+        ],
+        "fields": [
+          {
+            "name": "id",
+            "label": "Identificador",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": true,
+            "constraints": {},
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE"
+            ]
+          },
+          {
+            "name": "code",
+            "label": "Código",
+            "type": "STRING",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimumLength": 1,
+              "maximumLength": 12
+            },
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ]
+          },
+          {
+            "name": "rating",
+            "label": "Valoración",
+            "type": "INTEGER",
+            "nullable": false,
+            "key": false,
+            "constraints": {
+              "minimum": "0",
+              "maximum": "10"
+            },
+            "requiredOnCreate": true,
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ]
+          }
+        ],
+        "identity": {
+          "kind": "components",
+          "fields": [
+            "id"
+          ]
+        },
+        "pagination": {
+          "defaultLimit": 10,
+          "maxLimit": 100,
+          "maxPage": 100
+        },
+        "demoProtocol": "arp-demo-php-crud/1",
+        "update": {
+          "baseline": "changed fields",
+          "onConflict": "reload"
+        },
+        "delete": {
+          "confirmation": "complete displayed values",
+          "privateEvidence": false
+        }
+      }
+    }
+  ],
+  "invocations": [
+    {
+      "method": "POST",
+      "path": "/demo/crud/invoke",
+      "request": {
+        "target": "demo.items",
+        "operation": "LIST",
+        "inputs": {
+          "limit": 10,
+          "page": 1
+        }
+      },
+      "response": {
+        "status": "success",
+        "diagnostics": [],
+        "output": {
+          "records": [
+            {
+              "key": {
+                "components": [
+                  {
+                    "field": "id",
+                    "type": "INTEGER",
+                    "value": "90001"
+                  }
+                ]
+              },
+              "values": {
+                "id": "90001",
+                "code": "WEB",
+                "rating": "5"
+              }
+            }
+          ],
+          "page": {
+            "limit": 10,
+            "hasMore": false,
+            "next": null
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/demo/crud/invoke",
+      "request": {
+        "target": "demo.items",
+        "operation": "GET",
+        "inputs": {
+          "key": {
+            "components": [
+              {
+                "field": "id",
+                "type": "INTEGER",
+                "value": "90001"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": "success",
+        "diagnostics": [],
+        "output": {
+          "found": true,
+          "record": {
+            "key": {
+              "components": [
+                {
+                  "field": "id",
+                  "type": "INTEGER",
+                  "value": "90001"
+                }
+              ]
+            },
+            "values": {
+              "id": "90001",
+              "code": "WEB",
+              "rating": "5"
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/demo/crud/invoke",
+      "request": {
+        "target": "demo.items",
+        "operation": "CREATE",
+        "inputs": {
+          "values": {
+            "id": "8",
+            "code": "A-008",
+            "rating": "5"
+          }
+        }
+      },
+      "response": {
+        "status": "success",
+        "diagnostics": [],
+        "output": {
+          "created": true,
+          "key": {
+            "components": [
+              {
+                "field": "id",
+                "type": "INTEGER",
+                "value": "8"
+              }
+            ]
+          }
+        }
+      },
+      "reuse": {
+        "path": "fixtures/crud/write/v1/cases.json",
+        "case": "create-valid"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/demo/crud/invoke",
+      "request": {
+        "target": "demo.items",
+        "operation": "UPDATE",
+        "inputs": {
+          "key": {
+            "components": [
+              {
+                "field": "id",
+                "type": "INTEGER",
+                "value": "7"
+              }
+            ]
+          },
+          "changes": {
+            "rating": "6"
+          },
+          "baseline": {
+            "rating": "5"
+          }
+        }
+      },
+      "response": {
+        "status": "success",
+        "diagnostics": [],
+        "output": {
+          "changed": true
+        }
+      },
+      "reuse": {
+        "path": "fixtures/crud/write/v1/cases.json",
+        "case": "update-demo-partial"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/demo/crud/invoke",
+      "request": {
+        "target": "demo.items",
+        "operation": "DELETE",
+        "inputs": {
+          "key": {
+            "components": [
+              {
+                "field": "id",
+                "type": "INTEGER",
+                "value": "7"
+              }
+            ]
+          },
+          "confirmedValues": {
+            "id": "7",
+            "code": "A-007",
+            "rating": "5"
+          }
+        }
+      },
+      "response": {
+        "status": "success",
+        "diagnostics": [],
+        "output": {
+          "deleted": true
+        }
+      },
+      "reuse": {
+        "path": "fixtures/crud/write/v1/cases.json",
+        "case": "delete-valid"
+      }
+    }
+  ]
+}

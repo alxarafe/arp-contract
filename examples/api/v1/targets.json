@@ -1,0 +1,9 @@
+{
+  "apiVersion": "arp.targets/v1",
+  "targets": [
+    {
+      "target": "demo.items",
+      "label": "Artículos"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "feature": "ARP-API-001/002A",
+  "status": "unreleased-draft",
+  "examples": {
+    "metadata": "examples/api/v1/metadata.json",
+    "composite": "examples/api/v1/composite.json"
+  },
+  "reuse": [
+    "fixtures/crud/write/v1/manifest.json",
+    "fixtures/metadata/listget/v1/cases.json",
+    "fixtures/services/v1/invocation-cases.json"
+  ],
+  "providerObligations": [
+    "Prove effective target/field/row authorization on every request and before publishing output",
+    "Prove CREATE requirements including hidden fields, server values and identity",
+    "Prove native atomic UPDATE/DELETE and preserve uncertain write outcomes",
+    "Prove exact codec, compound identity and HTTP adaptation without leaking private evidence"
+  ],
+  "executedAgainstRuntime": false
+}
