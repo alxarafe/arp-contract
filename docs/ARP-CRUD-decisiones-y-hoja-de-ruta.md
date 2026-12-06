@@ -843,3 +843,41 @@ Procedimiento, revisiones y límites: [manual operativo del consumidor](../demo/
 Los informes reproducibles quedan en `demo/client/angular/artifacts/crud-integration.json`,
 `artifacts/browser/results.json` y `artifacts/packages.json` (salidas locales ignoradas por Git).
 Los estados anteriores del registro conservan su contexto histórico y quedan actualizados por este cierre.
+
+### ARP-MVP-001B — Cierre funcional del MVP condicionado a CI
+
+Base de esta validación: `fefb4bcd55c0d1b007283366041079c66cd2f143` (PR #34, que recupera las
+correcciones de PR #33). PHP se fija en `f740954e173d1e313f7baa03abb05649906df194` tanto en el lanzador
+como en GitHub Actions y en el inventario del consumidor. AUR conserva
+`61c02f85b083c1bd4f13641a48d147957ef71639`; no se repiten ni modifican las correcciones anteriores.
+
+El mismo cliente Angular genera mediante `ListGrid`, `FormComposition` y `DocumentSession` los CRUD
+reales de `demo.items` y `demo.customers`, a partir del catálogo autorizado y los metadatos de cada destino.
+No se modifica el adaptador genérico ni se añade código de entidad al cliente de producción.
+Las pruebas contienen únicamente los valores y nombres necesarios para verificar la aceptación.
+La evidencia de un único recurso del cierre ARP-AUR-001 queda ampliada por esta validación de dos recursos SQL.
+
+Se demuestran selección de ambos destinos y las cinco operaciones LIST, GET, CREATE, UPDATE y DELETE
+sobre customers con PHP/MariaDB real. La restricción `maximumLength: 100` acepta 100 caracteres Unicode;
+101 se rechazan localmente por AUR sin petición de escritura, y también por PHP en CREATE y UPDATE.
+Cambiar de destino descarta el borrador sin escribir, elimina las filas y metadatos anteriores antes de
+recibir la nueva respuesta, reinicia paginación y genera el formulario correspondiente. Se verifica el cambio
+en ambos sentidos, incluida la identidad `id=1` compartida por registros de recursos distintos.
+El lanzador compara claves y valores completos antes/después de los 30 items y 3 customers originales,
+además de eliminar exclusivamente los registros temporales de sus pruebas.
+
+Evidencia local Docker: compilación Angular estricta y siete APF oficiales, 20 unitarias del consumidor,
+112 pruebas Chromium en escritorio/móvil (24 CRUD reales), 235 pruebas contractuales y todos los
+verificadores de `contract-checks` correctos. Las semillas completas permanecen intactas.
+`git diff --check` correcto. Resultados y distinción entre pruebas reales y estáticas:
+[registro de validación](../demo/client/angular/VALIDATION.md).
+
+El cierre funcional del MVP queda condicionado a CI satisfactorio de esta revisión: `contract-checks` y
+`angular-http-mariadb`. El CI satisfactorio de la base no sustituye al de este cambio. No se publica el
+contrato candidato ni se atribuye conformidad normativa general o a otros runtimes a esta evidencia.
+
+Límites pendientes: tipos distintos de INTEGER/STRING/TEXT, layouts avanzados, META-004/005, multibase,
+DDL y permisos avanzados continúan fuera del MVP. La paginación no ofrece snapshot; comparar valores
+no detecta historial A→B→A y no añade idempotencia general. Las variantes adicionales de presencia,
+identidad y permisos mantienen su evidencia de frontera/adaptador, sin ampliar su demostración SQL.
+Procedimiento, pins y salidas reproducibles: [manual del consumidor](../demo/client/angular/CRUD-PHP.md).

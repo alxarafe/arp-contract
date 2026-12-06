@@ -38,7 +38,11 @@ El primer build descarga imágenes fijadas por digest y dependencias de lockfile
 
 Usar un checkout limpio AUR en `61c02f85b083c1bd4f13641a48d147957ef71639`, normalmente el directorio hermano
 `angular-ui-runtime`. Para otra ruta absoluta, configurar `ARP_UI_RUNTIME_PATH`.
-Para CRUD usar PHP limpio `7037199928cac5202041212935fcb31368a769be`, seleccionado mediante `ARP_PHP_PATH`.
+Para CRUD usar PHP limpio `f740954e173d1e313f7baa03abb05649906df194`, seleccionado mediante `ARP_PHP_PATH`.
+
+El mismo cliente genera listados y formularios AUR para `demo.items` y `demo.customers` desde metadatos.
+La integración Docker comprueba las cinco operaciones de customers, el límite de 100 caracteres, el aislamiento
+entre destinos y la conservación de los 30 items y los 3 customers originales.
 
 Desde este directorio:
 
@@ -75,7 +79,8 @@ python3 ./bin/integration-crud
 
 `check` construye paquetes APF y Angular estricto, ejecuta unitarias del consumidor y pruebas Chromium a
 1440×1000 y 390×844 sin backend real. La integración CRUD añade PHP/MariaDB efímeros, escrituras reales,
-conflictos y pérdida de respuesta, recuperación GET, ambos idiomas y cinco temas, preservando las 30 filas semilla.
+conflictos y pérdida de respuesta, recuperación GET, ambos idiomas y cinco temas,
+preservando los 30 items y los 3 customers originales.
 Informes y capturas por tema/idioma quedan en `artifacts/`; las capturas no sustituyen revisión de accesibilidad.
 Las comprobaciones de empaquetado pertenecen a AUR y no certifican ARP.
 

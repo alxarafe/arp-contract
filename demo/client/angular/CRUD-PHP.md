@@ -1,11 +1,11 @@
-# ARP-AUR-001 — CRUD genérico Angular, AUR y PHP/MariaDB
+# ARP-MVP-001B — CRUD genéricos Angular, AUR y PHP/MariaDB
 
 El cliente existente consume `arp-demo-php-crud/2`, `arp.targets/v1` y `arp.metadata/v1`.
 Utiliza exclusivamente la API pública APF de AUR. No cambia contratos, runtimes ni Showcase y no publica paquetes.
 
 ## Revisiones y arranque
 
-- PHP: `7037199928cac5202041212935fcb31368a769be`, checkout limpio indicado por `ARP_PHP_PATH`.
+- PHP: `f740954e173d1e313f7baa03abb05649906df194`, checkout limpio indicado por `ARP_PHP_PATH`.
 - AUR: `61c02f85b083c1bd4f13641a48d147957ef71639`, checkout limpio indicado por `ARP_UI_RUNTIME_PATH`.
 - Ambos se buscan por defecto como hermanos de `arp-contract`.
 - Node, Angular, PHP, MariaDB y Chromium se ejecutan en Docker. Los lanzadores Git/Python/Bash orquestan Docker.
@@ -92,8 +92,8 @@ y adaptadores Java/.NET existentes.
 ## Verificación y límites
 
 `bin/integration-crud` exporta el PHP fijado, usa su pin de contrato y arranca MariaDB efímero propio con las
-30 filas CSV. Construye el consumidor, ejecuta unitarias y Playwright en escritorio y móvil. Comprueba
-validación, capacidades, idiomas, temas, conflictos, pérdida real de respuesta después de un commit y
+30 items y 3 customers originales. Construye el consumidor, ejecuta unitarias y Playwright en escritorio y móvil.
+Comprueba validación, capacidades, idiomas, temas, conflictos, pérdida real de respuesta después de un commit y
 GET obligatorio tras escrituras. Al terminar compara todos los registros con el snapshot inicial.
 Solo elimina recursos propios; no usa bases existentes. El backend escucha en `127.0.0.1:5398` y el cliente
 en `127.0.0.1:4175`, configurables con `ARP_DEMO_PORT` y `ARP_DEMO_CLIENT_PORT`.
@@ -104,7 +104,12 @@ Las pruebas reales desactivan trazas, vídeo y capturas automáticas para no reg
 se reutiliza su empaquetado oficial con las comprobaciones necesarias de paquetes.
 
 El perfil habilita INTEGER, STRING y TEXT. No añade tipos, DDL, multibase ni layouts avanzados.
-La demo PHP publica un único recurso real. Los metadatos con otros nombres, campos, presencia, permisos y claves
-se verifican mediante fixtures de frontera y pruebas del adaptador, sin atribuirles persistencia SQL real.
+La demo PHP publica `demo.items` y `demo.customers`. El mismo cliente genera sus listados y formularios
+mediante AUR, sin código específico de entidad. Las cinco operaciones de customers se comprueban contra SQL
+real; `maximumLength: 100` acepta CREATE con 100 caracteres Unicode; CREATE y UPDATE rechazan 101
+tanto en AUR como en PHP. Cambiar de destino borra filas, borrador y metadatos anteriores antes de recibir los nuevos,
+reinicia paginación y no escribe los borradores descartados. La comparación final incluye los valores
+y claves completos de los 30 items y los 3 customers, no solo sus cantidades. Las variantes adicionales
+de presencia, permisos y claves siguen cubiertas por fixtures y pruebas del adaptador.
 La paginación no es un snapshot; comparar valores no detecta A→B→A. No se ha identificado una carencia de AUR
 que requiera sustituir sus componentes.
