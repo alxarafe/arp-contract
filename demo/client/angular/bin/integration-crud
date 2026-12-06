@@ -36,8 +36,9 @@ def records(host, token, origin):
 
 
 def main():
-    if subprocess.check_output(['git', '-C', str(PHP), 'status', '--porcelain'], text=True).strip():
-        raise RuntimeError('Use a clean PHP checkout containing merged ARP-DEMO-CRUD-001A')
+    if revision(PHP) != '7037199928cac5202041212935fcb31368a769be' or subprocess.check_output(
+            ['git', '-C', str(PHP), 'status', '--porcelain'], text=True).strip():
+        raise RuntimeError('Use the clean pinned PHP checkout 7037199928cac5202041212935fcb31368a769be')
     if not (PHP / 'demo/crud-run').is_file():
         raise RuntimeError('PHP must contain demo/crud-run')
     os.environ['ARP_DEMO_CLIENT_PORT'] = os.environ.get('ARP_DEMO_CLIENT_PORT', '4175')
@@ -90,7 +91,21 @@ def main():
                  'npm ci --no-audit --no-fund; npx playwright test'])
             if records(host, state['token'], origin) != initial:
                 raise RuntimeError('Original CSV records changed')
-            report = {'phpRevision': revision(PHP), 'contractPin': pin, 'seedRecordsUnchanged': 30,
+            browser = json.loads((ARTIFACTS / 'browser/results.json').read_text())
+
+            def real_tests(suite):
+                tests = [test for spec in suite.get('specs', []) if spec.get('file', '').endswith('crud.spec.mjs')
+                         for test in spec.get('tests', [])]
+                return tests + [test for child in suite.get('suites', []) for test in real_tests(child)]
+
+            real = [test for suite in browser['suites'] for test in real_tests(suite)]
+            if len(real) < 20 or any(not test.get('results') or test['results'][-1]['status'] != 'passed'
+                                     for test in real):
+                raise RuntimeError('Real CRUD browser acceptance was skipped or incomplete')
+            packages = json.loads((ARTIFACTS / 'packages.json').read_text())
+            report = {'phpRevision': revision(PHP), 'aurRevision': packages['sourceCommit'],
+                      'demoProtocol': 'arp-demo-php-crud/2', 'realCrudTests': len(real),
+                      'contractPin': pin, 'seedRecordsUnchanged': 30,
                       'browserReport': 'browser/results.json'}
             (ARTIFACTS / 'crud-integration.json').write_text(json.dumps(report, indent=2))
             print('PASS Angular–HTTP–MariaDB; all 30 CSV records unchanged')

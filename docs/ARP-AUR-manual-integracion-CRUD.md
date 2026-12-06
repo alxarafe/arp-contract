@@ -33,6 +33,16 @@ la aceptación de PHP, Java, .NET, AUR o Chromium. Las evidencias de implementac
 siguen limitadas a las revisiones y ejecuciones identificadas; no acreditan adopción de ARP-META-001
 por los runtimes ni finalización del futuro adaptador ARP–AUR.
 
+## Actualización ARP-AUR-001 (2026-12-06)
+
+La integración del cliente existente adopta el perfil `/2` de PHP
+`7037199928cac5202041212935fcb31368a769be` y la API pública de AUR
+`61c02f85b083c1bd4f13641a48d147957ef71639`. Sustituye el listado y formulario propios por `ListGrid`
+y `FormComposition`, con `DocumentSession`, validación y recuperación GET tras CREATE/UPDATE.
+El [manual operativo actualizado](../demo/client/angular/CRUD-PHP.md) describe capacidades, pruebas y límites.
+Las secciones siguientes conservan el análisis histórico: sus estados «pendiente» no sustituyen este cierre
+ni acreditan capacidades adicionales del runtime. El registro maestro recoge la evidencia actual.
+
 ## 1. Resumen: qué tenemos y cuál es el objetivo
 
 El recorrido propuesto es correcto, con tres precisiones:

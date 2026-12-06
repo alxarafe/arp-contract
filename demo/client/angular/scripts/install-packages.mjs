@@ -9,6 +9,7 @@ const lock = readFileSync('package-lock.json', 'utf8');
 const before = JSON.parse(readFileSync('node_modules/.package-lock.json', 'utf8')).packages;
 const packages = [
     ['ui-runtime', '0.3.0-alpha.3'],
+    ['aur', '0.1.0-alpha.1'],
     ...['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'].map(id => [
         `ui-theme-${id}`, '0.1.0-alpha.3',
     ]),

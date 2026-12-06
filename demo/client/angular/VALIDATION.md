@@ -188,3 +188,20 @@ Procedimiento reproducible: [CRUD-PHP.md](CRUD-PHP.md), `bin/integration-crud`.
 Se conserva la paginación sin snapshot del host PHP. No hay sobrescritura forzada ni almacenamiento persistente
 del token. Tras conflicto se exige recargar; ante resultado de escritura incierto se bloquea el reintento hasta
 revisar el estado. Los límites de concurrencia y precisión se documentan en `CRUD-PHP.md`.
+
+
+## ARP-AUR-001 — Actualización 2026-12-06
+
+Pins actuales: PHP `7037199928cac5202041212935fcb31368a769be`,
+AUR `61c02f85b083c1bd4f13641a48d147957ef71639`. Perfil `arp-demo-php-crud/2`.
+`python3 demo/client/angular/bin/integration-crud` ejecuta Docker exclusivamente para compilación,
+unitarias y navegador con PHP/MariaDB efímeros. Resultado: 20 unitarias y 108 pruebas Chromium,
+escritorio/móvil, con los 30 registros semilla íntegros al terminar.
+Se verifica CRUD completo en los cinco temas, ES/EN, conflictos, respuesta CREATE perdida tras commit,
+GET obligatorio, rechazo/autorización, presencia, exactitud y conservación de borradores.
+El adaptador reutiliza `ListGrid`, `FormComposition`, `DocumentSession` y los enlaces públicos AUR.
+Los siete APF incluyen la fachada, sin cambios del lockfile ni de las dependencias previas.
+Los informes generados registran commits, hashes de paquetes, perfil y número de pruebas CRUD reales.
+El [manual actualizado](CRUD-PHP.md) acota la evidencia sintética de un segundo conjunto de metadatos;
+no se afirma una segunda entidad SQL, tipos nuevos ni conformidad normativa general.
+Las secciones anteriores y sus pins son evidencia histórica y no describen el consumidor actual.

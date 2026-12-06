@@ -1,4 +1,6 @@
 import { Injectable, effect, isDevMode, signal } from '@angular/core';
+import { AurI18n } from '@alxarafe/aur';
+import { inject } from '@angular/core';
 import { translate } from './translate.js';
 import type { Language, TranslationKey } from './types.js';
 
@@ -14,6 +16,7 @@ function initialLanguage(): Language {
 
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
+    private readonly aur = inject(AurI18n);
     private readonly selection = signal<Language>(initialLanguage());
     private readonly reported = new Set<TranslationKey>();
     readonly current = this.selection.asReadonly();
@@ -26,6 +29,8 @@ export class LanguageService {
 
     constructor() {
         effect(() => {
+            this.aur.setLanguage(this.current());
+            this.aur.setLocale(this.current());
             document.documentElement.lang = this.current();
             document.title = this.t('app.title');
         });

@@ -1,5 +1,6 @@
 /** Complete reference catalogue. Technical identifiers and fixture content are never translated. */
 export const EN = {
+    "crud.targetSelection": "Select resource",
     "crud.heading": "Live CRUD",
     "crud.scope": "Local PHP/MariaDB demo API. Connect to negotiate the available operations.",
     "crud.token": "Session Bearer token",

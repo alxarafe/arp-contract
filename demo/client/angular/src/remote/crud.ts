@@ -1,11 +1,16 @@
-import { Component, DestroyRef, effect, inject, input, signal } from "@angular/core";
+import { Component, DestroyRef, computed, effect, inject, input, signal } from "@angular/core";
 import { LanguageService } from "../i18n/language.service";
 import type { TranslationKey } from "../i18n/types";
 import type { RuntimeId } from "../catalog";
-import { changes, metadata, object, parseExact, record, supportsCrud } from "./crud-protocol";
-import type { Envelope, Field, Metadata, Operation, RecordValue, Scalar, Values } from "./crud-protocol";
+import { changes, metadata, object, parseExact, record, supportsCrud, targets } from "./crud-protocol";
+import type { Envelope, Metadata, Operation, RecordValue, Scalar, Target } from "./crud-protocol";
 
-@Component({ selector: "arp-remote-crud", templateUrl: "./crud.html" })
+import { ListGrid, FormComposition, applyDocumentFieldIntent, bindDocumentEditor,
+    presentDocumentEditor, updateFormInteraction } from "@alxarafe/aur";
+import type { FormFieldChange, FormFieldEdit, FormFieldTouch, FormViewState } from "@alxarafe/aur";
+import { document, editor, grid, values } from "./crud-aur";
+
+@Component({ selector: "arp-remote-crud", imports: [ListGrid, FormComposition], templateUrl: "./crud.html" })
 export class RemoteCrud {
     readonly baseUrl = input.required<string>();
     readonly runtimeId = input.required<RuntimeId>();
@@ -15,13 +20,25 @@ export class RemoteCrud {
     readonly rows = signal<RecordValue[]>([]);
     readonly selected = signal<RecordValue | undefined>(undefined);
     readonly mode = signal<"create" | "view" | "edit" | "delete" | undefined>(undefined);
-    readonly draft = signal<Values>({});
+    readonly catalogue = signal<Target[]>([]);
+    readonly publicTarget = signal("");
+    readonly editing = signal<ReturnType<typeof editor> | undefined>(undefined);
+    readonly revision = signal(0);
+    readonly viewState = signal<FormViewState>({});
+    readonly grid = computed(() => this.meta() ? grid(this.meta()!, this.rows(), this.t("crud.records")) : undefined);
+    readonly snapshot = computed(() => {
+        this.revision();
+        const editing = this.editing();
+        return editing ? presentDocumentEditor(bindDocumentEditor(editing.session, editing.bindings()),
+            editing.definition, { localErrors: "touched-or-submitted", viewState: this.viewState() }) : undefined;
+    });
     readonly page = signal(1);
     readonly limit = signal(10);
     readonly next = signal<number | null>(null);
     readonly busy = signal(false);
     readonly blocked = signal(false);
     readonly consent = signal(false);
+    readonly readbackKey = signal<object | undefined>(undefined);
     readonly status = signal<TranslationKey>("remote.idle");
     readonly issue = signal<TranslationKey | undefined>(undefined);
     readonly result = signal("");
@@ -43,6 +60,8 @@ export class RemoteCrud {
         this.credential = "";
         this.token.set("");
         this.meta.set(undefined);
+        this.catalogue.set([]);
+        this.publicTarget.set("");
         this.rows.set([]);
         this.close();
         this.page.set(1);
@@ -106,7 +125,7 @@ export class RemoteCrud {
                 this.credential = "";
                 return;
             }
-            const reply = await this.request("/demo/crud/metadata");
+            const reply = await this.request("/demo/crud/targets");
             if (sequence !== this.sequence) return;
             if (!reply.response.ok) {
                 this.result.set(reply.text);
@@ -115,16 +134,59 @@ export class RemoteCrud {
                 this.credential = "";
                 return;
             }
-            const meta = metadata(reply.data);
-            this.meta.set(meta);
-            this.limit.set(meta.pagination.defaultLimit);
+            this.catalogue.set(targets(reply.data));
             this.status.set("remote.connected");
-            if (this.can("LIST")) await this.list(1, sequence);
         });
-        if (session === this.sequence && !this.meta()) {
+        if (session === this.sequence && this.status() !== "remote.connected") {
             this.credential = "";
             this.status.set("remote.failed");
         }
+    }
+
+    async selectTarget(name: string): Promise<void> {
+        if (this.busy() || !this.catalogue().some(item => item.target === name)) return;
+        await this.task(async sequence => {
+            this.close();
+            this.meta.set(undefined);
+            this.rows.set([]);
+            this.publicTarget.set(name);
+            const reply = await this.request(`/demo/crud/metadata?target=${encodeURIComponent(name)}`);
+            if (sequence !== this.sequence) return;
+            if (!reply.response.ok) {
+                this.result.set(reply.text);
+                if (reply.response.status === 403) {
+                    this.credential = "";
+                    this.catalogue.set([]);
+                    this.status.set("remote.failed");
+                    this.issue.set("crud.unauthorized");
+                    return;
+                }
+                throw new Error("Metadata unavailable");
+            }
+            const meta = metadata(reply.data);
+            if (meta.target !== name) throw new Error("Mismatched target");
+            this.meta.set(meta);
+            this.limit.set(meta.pagination.defaultLimit);
+            this.page.set(1);
+            this.next.set(null);
+            if (this.can("LIST")) await this.list(1, sequence);
+        });
+    }
+
+    selectRow(key: string): void {
+        const row = this.rows().find(row => JSON.stringify(row.key) === key);
+        if (row) void this.open(row);
+    }
+
+    fieldEdit(intent: FormFieldChange | FormFieldEdit): void {
+        const editing = this.editing();
+        if (!editing || this.busy() || this.blocked()) return;
+        applyDocumentFieldIntent(editing.session, intent);
+        this.revision.update(value => value + 1);
+    }
+
+    touched(intent: FormFieldTouch): void {
+        this.viewState.update(state => updateFormInteraction(state, { kind: "touch", path: intent.path }));
     }
 
     private async invoke(operation: Operation, inputs: object, sequence: number): Promise<Envelope | undefined> {
@@ -135,10 +197,16 @@ export class RemoteCrud {
         if (reply.response.status === 403) {
             this.result.set(reply.text);
             this.credential = "";
-            this.meta.set(undefined);
             this.rows.set([]);
-            this.close();
-            this.status.set("remote.failed");
+            this.catalogue.set([]);
+            if (this.editing()) {
+                this.meta.update(meta => meta ? { ...meta, operations: [] } : undefined);
+                this.blocked.set(true);
+            } else {
+                this.meta.set(undefined);
+                this.close();
+                this.status.set("remote.failed");
+            }
             this.issue.set("crud.unauthorized");
             return undefined;
         }
@@ -151,7 +219,20 @@ export class RemoteCrud {
             this.result.set(reply.text);
             this.issue.set(reply.response.status === 403 ? "crud.unauthorized"
                 : envelope.status === "conflict" ? "crud.conflict" : "remote.httpError");
-            if (envelope.status === "conflict" || reply.response.status >= 500) this.blocked.set(true);
+            if (envelope.status === "conflict" || envelope.status === "failed" || reply.response.status >= 500
+                || /OUTCOME_UNKNOWN/.test(reply.text)) this.blocked.set(true);
+            if (/operation-not-allowed|not-authorized|generation|UNAVAILABLE/.test(reply.text)) {
+                this.blocked.set(true);
+                const catalogue = await this.request("/demo/crud/targets");
+                if (sequence !== this.sequence) return undefined;
+                this.catalogue.set(catalogue.response.ok ? targets(catalogue.data) : []);
+                const selected = this.meta()!.target;
+                if (this.catalogue().some(item => item.target === selected)) {
+                    const refreshed = await this.request(`/demo/crud/metadata?target=${encodeURIComponent(selected)}`);
+                    if (sequence !== this.sequence) return undefined;
+                    if (refreshed.response.ok) this.meta.set(metadata(refreshed.data));
+                } else this.meta.update(meta => meta ? { ...meta, operations: [] } : undefined);
+            }
             return undefined;
         }
         if (operation !== "LIST" && operation !== "GET") this.result.set(reply.text);
@@ -165,7 +246,8 @@ export class RemoteCrud {
         const output = reply.output;
         if (!output || !Array.isArray(output.records) || !object(output.page)
             || !(output.page.next === null || Number.isSafeInteger(output.page.next))) throw new Error("Invalid page");
-        this.rows.set(output.records.map(row => record(row, meta.fields)));
+        this.rows.set(output.records.map(row => record(row,
+            meta.fields.filter(field => field.operations.includes("LIST")), meta.identity)));
         this.page.set(page);
         const next = output.page.next as number | null;
         this.next.set(next !== null && next <= meta.pagination.maxPage ? next : null);
@@ -186,9 +268,12 @@ export class RemoteCrud {
                 this.issue.set("crud.missing");
                 return;
             }
-            const current = record(reply.output.record, this.meta()!.fields);
+            const current = record(reply.output.record,
+                this.meta()!.fields.filter(field => field.operations.includes("GET")),
+                this.meta()!.identity);
+            if (JSON.stringify(current.key) !== JSON.stringify(row.key)) throw new Error("Mismatched GET identity");
             this.selected.set(current);
-            this.draft.set({ ...current.values });
+            this.editing.set(undefined);
             this.mode.set(mode);
             this.blocked.set(false);
             this.consent.set(false);
@@ -198,61 +283,108 @@ export class RemoteCrud {
     create(): void {
         if (!this.can("CREATE") || this.busy()) return;
         this.close();
-        this.draft.set(Object.fromEntries(this.meta()!.fields.map(field =>
-            [field.name, field.nullable ? null : field.type === "BOOLEAN" ? false : ""])));
+        this.editing.set(editor(this.meta()!, true, {}));
+        this.viewState.set({});
         this.mode.set("create");
         this.result.set("");
     }
 
     edit(): void {
-        if (this.can("UPDATE") && this.selected() && !this.blocked() && !this.busy()) this.mode.set("edit");
+        if (this.can("UPDATE") && this.selected() && !this.blocked() && !this.busy()) {
+            this.editing.set(editor(this.meta()!, false, this.selected()!.values));
+            this.viewState.set({});
+            this.mode.set("edit");
+        }
     }
 
     close(): void {
         this.selected.set(undefined);
         this.mode.set(undefined);
-        this.draft.set({});
+        this.editing.set(undefined);
+        this.readbackKey.set(undefined);
         this.blocked.set(false);
         this.consent.set(false);
-    }
-
-    value(field: Field, event: Event): void {
-        const value = field.type === "BOOLEAN" ? (event.target as HTMLInputElement).checked
-            : (event.target as HTMLInputElement).value;
-        this.draft.update(draft => ({ ...draft, [field.name]: value }));
-    }
-
-    nullable(field: Field, event: Event): void {
-        const value = (event.target as HTMLInputElement).checked ? null : field.type === "BOOLEAN" ? false : "";
-        this.draft.update(draft => ({ ...draft, [field.name]: value }));
     }
 
     display(value: Scalar | undefined): string {
         return value === null ? "null" : value === undefined ? "" : String(value);
     }
 
-    constraints(field: Field): string {
-        return JSON.stringify(field.constraints);
-    }
-
     async save(event: Event): Promise<void> {
         event.preventDefault();
-        if (this.blocked() || !["create", "edit"].includes(this.mode() ?? "")) return;
+        const editing = this.editing();
+        if (!editing || this.busy() || this.blocked() || editing.session.locked) return;
+        this.viewState.update(state => ({ ...state, submitted: true }));
+        const submitted = editing.session.submit(editing.plan());
+        this.revision.update(value => value + 1);
+        if (submitted.kind !== "ready") return;
+        const attempt = submitted.submission;
         await this.task(async sequence => {
             const creating = this.mode() === "create";
             const current = this.selected();
-            const changed = creating ? this.draft() : changes(this.meta()!.fields, current!.values, this.draft());
-            let reply: Envelope | undefined;
+            const draft = values(attempt.document);
+            const changed = creating ? Object.fromEntries(Object.entries(draft)
+                .filter(([name]) => editing.writable.includes(name)))
+                : changes(this.meta()!.fields, current!.values, draft);
+            const baseline = Object.fromEntries(Object.keys(changed).map(name => [name, current?.values[name]]));
             try {
-                reply = await this.invoke(creating ? "CREATE" : "UPDATE", creating ? { values: changed }
-                    : { key: current!.key, changes: changed, baseline: current!.values }, sequence);
+                const reply = await this.invoke(creating ? "CREATE" : "UPDATE", creating ? { values: changed }
+                    : { key: current!.key, changes: changed, baseline }, sequence);
+                if (sequence !== this.sequence) return;
+                if (!reply) {
+                    editing.session.resolve(attempt, this.blocked() ? { kind: "uncertain" }
+                        : { kind: "rejected", reason: "validation" });
+                    return;
+                }
+                editing.session.resolve(attempt, { kind: "committed" });
+                const key = creating ? reply.output?.key : current!.key;
+                if (!key || (creating ? reply.output?.created !== true : typeof reply.output?.changed !== "boolean")) {
+                    throw new Error("Incomplete write result");
+                }
+                this.readbackKey.set(key as object);
+                const readback = await this.invoke("GET", { key }, sequence);
+                if (sequence !== this.sequence) return;
+                if (!readback || readback.output?.found !== true) throw new Error("Readback unavailable");
+                const persisted = record(readback.output.record,
+                    this.meta()!.fields.filter(field => field.operations.includes("GET")), this.meta()!.identity);
+                if (JSON.stringify(persisted.key) !== JSON.stringify(key)) {
+                    throw new Error("Mismatched readback identity");
+                }
+                editing.session.recover(attempt, document(editing.fields, persisted.values, editing.writable), true);
+                if (editing.session.locked) throw new Error("Readback rejected");
+                this.close();
+                if (this.can("LIST")) await this.list(this.page(), sequence);
             } catch (error) {
-                if (sequence === this.sequence) this.blocked.set(true);
+                if (sequence === this.sequence) {
+                    editing.session.resolve(attempt, { kind: "uncertain" });
+                    this.blocked.set(true);
+                }
                 throw error;
+            } finally {
+                this.revision.update(value => value + 1);
             }
-            if (!reply) return;
-            this.close();
-            if (this.can("LIST")) await this.list(this.page(), sequence);
+        });
+    }
+
+    async reconcile(): Promise<void> {
+        const editing = this.editing();
+        const key = this.readbackKey();
+        if (!editing || !key || !this.can("GET") || editing.session.save.kind === "idle") return;
+        const attempt = editing.session.save.submission;
+        await this.task(async sequence => {
+            const reply = await this.invoke("GET", { key }, sequence);
+            if (!reply || reply.output?.found !== true) throw new Error("Readback unavailable");
+            const persisted = record(reply.output.record,
+                this.meta()!.fields.filter(field => field.operations.includes("GET")), this.meta()!.identity);
+            if (JSON.stringify(persisted.key) !== JSON.stringify(key)) {
+                throw new Error("Mismatched readback identity");
+            }
+            editing.session.recover(attempt, document(editing.fields, persisted.values, editing.writable), true);
+            this.revision.update(value => value + 1);
+            if (!editing.session.locked) {
+                this.close();
+                if (this.can("LIST")) await this.list(this.page(), sequence);
+            }
         });
     }
 
@@ -263,6 +395,7 @@ export class RemoteCrud {
             let reply: Envelope | undefined;
             try {
                 reply = await this.invoke("DELETE", { key: shown.key, confirmedValues: shown.values }, sequence);
+                if (reply && typeof reply.output?.deleted !== "boolean") throw new Error("Invalid DELETE result");
             } catch (error) {
                 if (sequence === this.sequence) this.blocked.set(true);
                 throw error;

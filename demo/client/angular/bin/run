@@ -3,7 +3,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 contract="$(cd "$here/../../.." && pwd -P)"
 aur="${ARP_UI_RUNTIME_PATH:-$(cd "$contract/../angular-ui-runtime" && pwd -P)}"
-expected=ee60123d03f095a14c4004632c214dbd822332c2
+expected=61c02f85b083c1bd4f13641a48d147957ef71639
 if [[ "$(git -C "$aur" rev-parse HEAD)" != "$expected" || -n "$(git -C "$aur" status --porcelain)" ]]; then
     echo "Use a clean angular-ui-runtime checkout at $expected (ARP_UI_RUNTIME_PATH)." >&2
     exit 1
