@@ -205,3 +205,35 @@ Los informes generados registran commits, hashes de paquetes, perfil y número d
 El [manual actualizado](CRUD-PHP.md) acota la evidencia sintética de un segundo conjunto de metadatos;
 no se afirma una segunda entidad SQL, tipos nuevos ni conformidad normativa general.
 Las secciones anteriores y sus pins son evidencia histórica y no describen el consumidor actual.
+
+## ARP-MVP-001B — Validación multirrecurso (2026-12-06)
+
+Pins actuales: PHP `f740954e173d1e313f7baa03abb05649906df194` y AUR
+`61c02f85b083c1bd4f13641a48d147957ef71639`; coinciden con `demo-crud-angular.yml` y los lanzadores.
+Base `fefb4bcd55c0d1b007283366041079c66cd2f143` (PR #34). Las referencias anteriores son históricas.
+El mismo cliente genera los CRUD de `demo.items` y `demo.customers` sin modificar el adaptador genérico.
+
+- Docker: build Angular estricto, siete APF oficiales y **20/20 unitarias** del consumidor aprobadas.
+- **112/112 pruebas Chromium** aprobadas, escritorio/móvil, con **24 pruebas CRUD reales**.
+  Las nuevas comprueban las cinco operaciones customers mediante AUR y PHP/MariaDB; CREATE con 100
+  caracteres Unicode se acepta y CREATE/UPDATE con 101 se rechazan localmente sin petición de escritura
+  y también mediante invocación directa al servidor.
+- El cambio de destino se prueba en ambos sentidos: elimina filas, formulario/borrador y metadatos antes
+  de recibir los nuevos, reinicia paginación y no escribe los borradores. La identidad compartida `id=1`
+  recupera el registro del destino seleccionado. Los listados y formularios presentan sus propios campos.
+- Se comparan claves y valores completos por HTTP: **30 items y 3 customers originales sin cambios**.
+  Los registros temporales se eliminan por su propia identidad; los contenedores efímeros se retiran al terminar.
+- **235/235 pruebas del contrato** y todos los verificadores de `contract-checks` aprobados en Docker.
+  La evidencia estática no se atribuye a SQL ni a otros runtimes. `git diff --check` correcto.
+
+Procedimiento: `python3 demo/client/angular/bin/integration-crud`. Informes locales ignorados por Git:
+`artifacts/crud-integration.json`, `artifacts/browser/results.json` y `artifacts/packages.json`.
+El primero registra ambos pins, el contrato PHP `e096085177d59b02a997e8a9528dc784cd2af823`, 24 pruebas
+reales y cantidades de semillas comparadas. Scripts, configuración, tests y lockfiles necesarios están
+versionados. La primera ejecución falló por una aserción que buscaba «100» en un mensaje de AUR que solo
+menciona longitud máxima; corregida la aserción, la integración completa pasó sin cambios del adaptador.
+
+Cierre funcional del MVP **condicionado a CI satisfactorio de esta revisión**, no al CI de su base.
+Capacidades y límites pendientes: [manual operativo](CRUD-PHP.md) y
+[documento maestro](../../../docs/ARP-CRUD-decisiones-y-hoja-de-ruta.md#arp-mvp-001b--cierre-funcional-del-mvp-condicionado-a-ci).
+No se han ejecutado baterías generales internas de PHP/AUR ni ampliado el alcance posterior al MVP.

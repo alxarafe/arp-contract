@@ -1,8 +1,8 @@
-# ARP-AUR-001 — Integración actual (2026-12-06)
+# ARP-MVP-001B — Integración actual (2026-12-06)
 
-PHP `7037199928cac5202041212935fcb31368a769be` y AUR
+PHP `f740954e173d1e313f7baa03abb05649906df194` y AUR
 `61c02f85b083c1bd4f13641a48d147957ef71639` son los pins actuales del consumidor.
-Perfil `arp-demo-php-crud/2`, catálogo autorizado y selección explícita de destino.
+Perfil `arp-demo-php-crud/2`, catálogo autorizado y selección explícita de `demo.items` y `demo.customers`.
 Listado `ListGrid`, formulario `FormComposition`, edición/validación `DocumentSession` y siete paquetes APF,
 incluida la fachada `@alxarafe/aur`. Véase [uso, verificación y límites](CRUD-PHP.md).
 Los inventarios siguientes conservan sus revisiones históricas y no cambian los pins actuales.

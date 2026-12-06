@@ -8,10 +8,10 @@ test.skip(!host || !token, "Requires the isolated PHP/MariaDB demo");
 test.use({ trace: "off", screenshot: "off", video: "off" });
 
 const key = id => ({ components: [{ field: "id", type: "INTEGER", value: String(id) }] });
-async function invoke(request, operation, inputs) {
+async function invoke(request, operation, inputs, target = "demo.items") {
     const response = await request.post(`${host}/demo/crud/invoke`, {
         headers: { Authorization: `Bearer ${token}`, Origin: origin },
-        data: { target: "demo.items", operation, inputs },
+        data: { target, operation, inputs },
     });
     return { status: response.status(), body: await response.json() };
 }
@@ -267,3 +267,133 @@ for (const theme of ["default", "alternative", "cyberpunk", "vintage", "high-con
         }
     });
 }
+
+test("generated customers CRUD enforces maximumLength 100 through AUR and PHP", async ({ page, request }, info) => {
+    const target = "demo.customers";
+    const customer = (operation, inputs) => invoke(request, operation, inputs, target);
+    const initial = (await customer("LIST", { limit: 100 })).body.output.records;
+    expect(initial.map(record => record.values)).toEqual([
+        { id: "1", name: "Ada" }, { id: "2", name: "José" }, { id: "3", name: "Lin" },
+    ]);
+    const id = info.project.name === "desktop" ? "90201" : "90202";
+    const calls = [];
+    page.on("request", request => {
+        if (request.url().endsWith("/demo/crud/invoke")) calls.push(request.postDataJSON());
+    });
+    try {
+        await enter(page);
+        await page.getByTestId("crud-target-select").selectOption(target);
+        await expect(page.getByTestId("crud-target")).toHaveText(target);
+        await expect(page.locator("aur-list-grid tbody tr")).toHaveCount(3);
+        await expect(page.locator("aur-list-grid")).toContainText("José");
+        await expect(page.locator("aur-list-grid")).not.toContainText("CÓDIGO-03");
+        await row(page, "1").getByRole("button").first().click();
+        await expect(page.locator('[data-detail="name"]')).toHaveText("Ada");
+        await expect(page.locator('[data-detail="code"]')).toHaveCount(0);
+        await page.getByTestId("crud-cancel").click();
+        await page.getByTestId("crud-create").click();
+        await expect(page.locator("aur-form")).toHaveCount(1);
+        await expect(page.locator("[data-aur-field]")).toHaveCount(2);
+        await page.locator('[data-aur-field="id"] input').fill(id);
+        await page.locator('[data-aur-field="name"] input').fill("Á".repeat(101));
+        const before = calls.length;
+        await page.getByTestId("crud-save").click();
+        await expect(page.locator('[data-aur-field="name"]')).toContainText(/longitud máxima|maximum length/i);
+        expect(calls).toHaveLength(before);
+        expect((await customer("CREATE", { values: { id, name: "Á".repeat(101) } })).status).toBe(422);
+        expect((await customer("GET", { key: key(id) })).body.output.found).toBe(false);
+        await page.locator('[data-aur-field="name"] input').fill("Á".repeat(100));
+        await page.getByTestId("crud-save").click();
+        await expect(page.getByTestId("crud-editor")).toHaveCount(0);
+        expect((await customer("GET", { key: key(id) })).body.output.record.values)
+            .toEqual({ id, name: "Á".repeat(100) });
+        await row(page, id).getByRole("button").first().click();
+        await page.getByTestId("crud-edit").click();
+        await expect(page.locator('[data-aur-field="id"] input')).toHaveAttribute("readonly");
+        await page.locator('[data-aur-field="name"] input').fill("X".repeat(101));
+        const beforeUpdate = calls.length;
+        await page.getByTestId("crud-save").click();
+        await expect(page.locator('[data-aur-field="name"]')).toContainText(/longitud máxima|maximum length/i);
+        expect(calls).toHaveLength(beforeUpdate);
+        expect((await customer("UPDATE", { key: key(id), changes: { name: "X".repeat(101) },
+            baseline: { name: "Á".repeat(100) } })).status).toBe(422);
+        await page.locator('[data-aur-field="name"] input').fill("Updated José");
+        await page.getByTestId("crud-save").click();
+        await expect(page.getByTestId("crud-editor")).toHaveCount(0);
+        const update = calls.find(call => call.target === target && call.operation === "UPDATE");
+        expect(update.inputs).toEqual({ key: key(id), changes: { name: "Updated José" },
+            baseline: { name: "Á".repeat(100) } });
+        await row(page, id).getByRole("button").first().click();
+        await expect(page.locator('[data-detail="name"]')).toHaveText("Updated José");
+        await page.getByTestId("crud-delete").click();
+        await expect(page.getByTestId("crud-confirm-delete")).toBeDisabled();
+        await page.getByTestId("crud-consent").check();
+        await page.getByTestId("crud-confirm-delete").click();
+        await expect(page.getByTestId("crud-editor")).toHaveCount(0);
+        expect((await customer("GET", { key: key(id) })).body.output.found).toBe(false);
+        expect(new Set(calls.filter(call => call.target === target).map(call => call.operation)))
+            .toEqual(new Set(["LIST", "GET", "CREATE", "UPDATE", "DELETE"]));
+        expect((await customer("LIST", { limit: 100 })).body.output.records).toEqual(initial);
+    } finally {
+        const found = (await customer("GET", { key: key(id) })).body.output;
+        if (found?.found) await customer("DELETE", { key: key(id), confirmedValues: found.record.values });
+    }
+});
+
+test("switching targets clears rows, drafts and metadata in both directions", async ({ page }) => {
+    await enter(page);
+    await expect(page.locator("aur-list-grid tbody tr")).toHaveCount(10);
+    await page.getByTestId("crud-next").click();
+    await page.getByTestId("crud-create").click();
+    await page.locator('[data-aur-field="id"] input').fill("90301");
+    await page.locator('[data-aur-field="code"] input').fill("ITEM-DRAFT");
+    const writes = [];
+    page.on("request", request => {
+        if (request.url().endsWith("/demo/crud/invoke")) {
+            const call = request.postDataJSON();
+            if (["CREATE", "UPDATE", "DELETE"].includes(call.operation)) writes.push(call);
+        }
+    });
+    for (const target of ["demo.customers", "demo.items", "demo.customers"]) {
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        let arrived;
+        const waiting = new Promise(resolve => { arrived = resolve; });
+        const pattern = `**/demo/crud/metadata?target=${target}`;
+        await page.route(pattern, async route => {
+            arrived();
+            await gate;
+            await route.continue();
+        });
+        await page.getByTestId("crud-target-select").selectOption(target);
+        await waiting;
+        try {
+            await expect(page.getByTestId("crud-editor")).toHaveCount(0);
+            await expect(page.locator("aur-list-grid")).toHaveCount(0);
+            await expect(page.getByTestId("crud-target")).toHaveCount(0);
+        } finally {
+            release();
+        }
+        await expect(page.getByTestId("crud-target")).toHaveText(target);
+        await expect(page.locator("aur-list-grid tbody tr")).toHaveCount(target === "demo.items" ? 10 : 3);
+        await expect(page.getByTestId("crud-page")).toContainText("1");
+        await row(page, "1").getByRole("button").first().click();
+        if (target === "demo.customers") {
+            await expect(page.locator('[data-detail="name"]')).toHaveText("Ada");
+            await expect(page.locator('[data-detail="code"]')).toHaveCount(0);
+        } else {
+            await expect(page.locator('[data-detail="code"]')).toBeVisible();
+            await expect(page.locator('[data-detail="name"]')).toHaveCount(0);
+        }
+        await page.getByTestId("crud-cancel").click();
+        await page.getByTestId("crud-create").click();
+        await expect(page.locator('[data-aur-field="id"] input')).toHaveValue("");
+        const field = target === "demo.items" ? "code" : "name";
+        const absent = target === "demo.items" ? "name" : "code";
+        await expect(page.locator(`[data-aur-field="${absent}"]`)).toHaveCount(0);
+        await expect(page.locator(`[data-aur-field="${field}"] input`)).toHaveValue("");
+        await page.locator(`[data-aur-field="${field}"] input`).fill("DISCARDED-DRAFT");
+        await page.unroute(pattern);
+    }
+    expect(writes).toEqual([]);
+});

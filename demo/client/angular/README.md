@@ -38,7 +38,11 @@ The first build downloads digest-pinned images and lockfile dependencies.
 
 Use a clean AUR checkout at `61c02f85b083c1bd4f13641a48d147957ef71639`, normally the sibling
 `angular-ui-runtime` directory. Set `ARP_UI_RUNTIME_PATH` to an alternative absolute path.
-For CRUD use clean PHP `7037199928cac5202041212935fcb31368a769be`, selected through `ARP_PHP_PATH`.
+For CRUD use clean PHP `f740954e173d1e313f7baa03abb05649906df194`, selected through `ARP_PHP_PATH`.
+
+The same client generates AUR lists and forms for `demo.items` and `demo.customers` from metadata.
+The Docker integration checks all five customer operations, the 100-character limit, target isolation
+and preservation of all 30 original items and 3 original customers.
 
 From this directory:
 
@@ -75,7 +79,8 @@ python3 ./bin/integration-crud
 
 `check` builds APF packages and the strict Angular application, runs consumer unit tests and Chromium tests at
 1440×1000 and 390×844 without a live backend. The CRUD integration adds disposable PHP/MariaDB, actual writes,
-conflicts and response-loss tests, GET readback, both languages and all five themes, preserving all 30 seed rows.
+conflicts and response-loss tests, GET readback, both languages and all five themes,
+preserving all 30 items and 3 customers.
 Reports and theme/language screenshots are under `artifacts/`; screenshots do not replace accessibility review.
 Packaging checks belong to AUR and do not certify ARP.
 

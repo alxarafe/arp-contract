@@ -24,8 +24,8 @@ def revision(root):
     return subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip()
 
 
-def records(host, token, origin):
-    body = json.dumps({'target': 'demo.items', 'operation': 'LIST', 'inputs': {'limit': 100}}).encode()
+def records(host, token, origin, target):
+    body = json.dumps({'target': target, 'operation': 'LIST', 'inputs': {'limit': 100}}).encode()
     request = urllib.request.Request(host + '/demo/crud/invoke', data=body, headers={
         'Authorization': 'Bearer ' + token, 'Origin': origin, 'Content-Type': 'application/json'})
     with urllib.request.urlopen(request, timeout=15) as response:
@@ -36,9 +36,9 @@ def records(host, token, origin):
 
 
 def main():
-    if revision(PHP) != '7037199928cac5202041212935fcb31368a769be' or subprocess.check_output(
+    if revision(PHP) != 'f740954e173d1e313f7baa03abb05649906df194' or subprocess.check_output(
             ['git', '-C', str(PHP), 'status', '--porcelain'], text=True).strip():
-        raise RuntimeError('Use the clean pinned PHP checkout 7037199928cac5202041212935fcb31368a769be')
+        raise RuntimeError('Use the clean pinned PHP checkout f740954e173d1e313f7baa03abb05649906df194')
     if not (PHP / 'demo/crud-run').is_file():
         raise RuntimeError('PHP must contain demo/crud-run')
     os.environ['ARP_DEMO_CLIENT_PORT'] = os.environ.get('ARP_DEMO_CLIENT_PORT', '4175')
@@ -69,14 +69,16 @@ def main():
             import time
             for attempt in range(50):
                 try:
-                    initial = records(host, state['token'], origin)
+                    initial = {target: records(host, state['token'], origin, target)
+                               for target in ('demo.items', 'demo.customers')}
                     break
                 except OSError:
                     time.sleep(.2)
             else:
                 raise RuntimeError('PHP HTTP readiness timeout')
-            if len(initial) != 30:
-                raise RuntimeError('Expected 30 CSV records in the isolated database')
+            if {target: len(rows) for target, rows in initial.items()} != {
+                    'demo.items': 30, 'demo.customers': 3}:
+                raise RuntimeError('Expected 30 items and 3 customers in the isolated database')
             image = ('mcr.microsoft.com/playwright:v1.58.2-noble@sha256:'
                      '65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0')
             run(['docker', 'run', '--rm', '--init', '--network', 'host', '--shm-size=1g',
@@ -89,8 +91,9 @@ def main():
                  '--mount', f'type=bind,src={ARTIFACTS},dst=/artifacts', image,
                  'sh', '-eu', '-c', 'mkdir /tmp/tests; cp -R /tests/. /tmp/tests/; cd /tmp/tests; '
                  'npm ci --no-audit --no-fund; npx playwright test'])
-            if records(host, state['token'], origin) != initial:
-                raise RuntimeError('Original CSV records changed')
+            for target, rows in initial.items():
+                if records(host, state['token'], origin, target) != rows:
+                    raise RuntimeError(f'Original records changed for {target}')
             browser = json.loads((ARTIFACTS / 'browser/results.json').read_text())
 
             def real_tests(suite):
@@ -99,16 +102,17 @@ def main():
                 return tests + [test for child in suite.get('suites', []) for test in real_tests(child)]
 
             real = [test for suite in browser['suites'] for test in real_tests(suite)]
-            if len(real) < 20 or any(not test.get('results') or test['results'][-1]['status'] != 'passed'
+            if len(real) < 24 or any(not test.get('results') or test['results'][-1]['status'] != 'passed'
                                      for test in real):
                 raise RuntimeError('Real CRUD browser acceptance was skipped or incomplete')
             packages = json.loads((ARTIFACTS / 'packages.json').read_text())
             report = {'phpRevision': revision(PHP), 'aurRevision': packages['sourceCommit'],
                       'demoProtocol': 'arp-demo-php-crud/2', 'realCrudTests': len(real),
-                      'contractPin': pin, 'seedRecordsUnchanged': 30,
+                      'contractPin': pin,
+                      'seedRecordsUnchanged': {target: len(rows) for target, rows in initial.items()},
                       'browserReport': 'browser/results.json'}
             (ARTIFACTS / 'crud-integration.json').write_text(json.dumps(report, indent=2))
-            print('PASS Angular–HTTP–MariaDB; all 30 CSV records unchanged')
+            print('PASS Angular–HTTP–MariaDB; all 30 items and 3 customers unchanged')
         finally:
             os.environ.pop('ARP_CRUD_TOKEN', None)
             runner['stop'](json.loads(runner['STATE'].read_text()))

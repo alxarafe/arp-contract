@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: alxarafe/arp-php
-          ref: 7037199928cac5202041212935fcb31368a769be
+          ref: f740954e173d1e313f7baa03abb05649906df194
           path: .references/arp-php
           persist-credentials: false
       - name: Real browser and database integration
