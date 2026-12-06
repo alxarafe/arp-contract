@@ -12,7 +12,7 @@
             "label": "Artículos"
           }
         ],
-        "demoProtocol": "arp-demo-php-crud/1"
+        "demoProtocol": "arp-demo-php-crud/2"
       }
     },
     {
@@ -92,7 +92,7 @@
           "maxLimit": 100,
           "maxPage": 100
         },
-        "demoProtocol": "arp-demo-php-crud/1",
+        "demoProtocol": "arp-demo-php-crud/2",
         "update": {
           "baseline": "changed fields",
           "onConflict": "reload"

@@ -10,6 +10,7 @@ from portable_pattern import parse as parse_pattern
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / 'fixtures/api/v1'
 OPS = {'LIST', 'GET', 'CREATE', 'UPDATE', 'DELETE'}
+FIELD_OPS = OPS - {'DELETE'}
 
 
 def validate_metadata(document, evidence):
@@ -25,11 +26,17 @@ def validate_metadata(document, evidence):
             name not in evidence['projectionOrder'] or name not in field_evidence
             or 'CREATE' not in field_evidence[name]['operations']) for name, source in requirements.items()):
         effective.discard('CREATE')
+    # Generated public key components require private proof of generation and safe identity return.
+    for name in evidence['identity'].get('fields', []):
+        if requirements.get(name) == 'server':
+            generation = evidence.get('identityGeneration', {}).get(name, {})
+            if generation.get('verified') is not True or generation.get('returnAuthorized') is not True:
+                effective.discard('CREATE')
     assert set(document['operations']) == effective
     fields = document['fields']
     names = [field['name'] for field in fields]
     expected_names = [name for name in evidence['projectionOrder'] if name in field_evidence
-                      and set(field_evidence[name]['operations']) & effective]
+                      and set(field_evidence[name]['operations']) & effective & FIELD_OPS]
     assert names == expected_names and len(names) == len(set(names))
     assert document['identity'] == evidence['identity']
     keys = document['identity'].get('fields', [])
@@ -38,8 +45,8 @@ def validate_metadata(document, evidence):
         name = field['name']
         assert {key:field[key] for key in ('name', 'label', 'type', 'nullable', 'constraints')} == (
             evidence['descriptors'][name])
-        allowed = set(field_evidence[name]['operations']) & effective - {'DELETE'}
-        assert set(field['operations']) == allowed
+        allowed = set(field_evidence[name]['operations']) & effective & FIELD_OPS
+        assert allowed and set(field['operations']) == allowed
         assert field['key'] == (name in keys)
         assert not field['key'] or 'UPDATE' not in allowed
         assert not field['key'] or set(document['operations']) & {'LIST', 'GET'} <= allowed
@@ -91,7 +98,7 @@ def check_http(evidence):
     catalog_body = deepcopy(catalog['response'])
     body = deepcopy(metadata['response'])
     for document in (catalog_body, body):
-        assert document.pop('demoProtocol') == 'arp-demo-php-crud/1'
+        assert document.pop('demoProtocol') == 'arp-demo-php-crud/2'
     assert body.pop('update') == {'baseline':'changed fields', 'onConflict':'reload'}
     assert body.pop('delete') == {'confirmation':'complete displayed values', 'privateEvidence':False}
     assert body['pagination'].pop('maxPage') == 100

@@ -1044,6 +1044,183 @@
         }
       },
       "valid": true
+    },
+    {
+      "id": "empty-field-operations",
+      "example": "metadata",
+      "patch": {
+        "fields.1.operations": []
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "delete-field-operation",
+      "example": "metadata",
+      "patch": {
+        "fields.1.operations": [
+          "GET",
+          "DELETE"
+        ]
+      },
+      "evidence": {},
+      "valid": false
+    },
+    {
+      "id": "server-generated-integer-identity",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields.0.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "server",
+          "code": "input",
+          "rating": "input"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          }
+        },
+        "identityGeneration": {
+          "id": {
+            "verified": true,
+            "returnAuthorized": true
+          }
+        }
+      },
+      "valid": true
+    },
+    {
+      "id": "generated-identity-unverified",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields.0.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "server",
+          "code": "input",
+          "rating": "input"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          }
+        },
+        "identityGeneration": {
+          "id": {
+            "verified": false,
+            "returnAuthorized": true
+          }
+        }
+      },
+      "valid": false
+    },
+    {
+      "id": "generated-identity-return-unproven",
+      "example": "metadata",
+      "patch": {
+        "fields.0.operations": [
+          "LIST",
+          "GET"
+        ],
+        "fields.0.requiredOnCreate": false
+      },
+      "evidence": {
+        "createRequirements": {
+          "id": "server",
+          "code": "input",
+          "rating": "input"
+        },
+        "fields": {
+          "id": {
+            "operations": [
+              "LIST",
+              "GET"
+            ],
+            "requiredOnCreate": false
+          },
+          "code": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          },
+          "rating": {
+            "operations": [
+              "LIST",
+              "GET",
+              "CREATE",
+              "UPDATE"
+            ],
+            "requiredOnCreate": true
+          }
+        },
+        "identityGeneration": {
+          "id": {
+            "verified": true,
+            "returnAuthorized": false
+          }
+        }
+      },
+      "valid": false
     }
   ]
 }

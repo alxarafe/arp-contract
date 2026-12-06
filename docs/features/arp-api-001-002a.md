@@ -26,9 +26,9 @@ versión y adopción explícita; un lector antiguo no debe interpretar silencios
 | `pagination` | `defaultLimit` y `maxLimit`, enteros de control entre 1 y 100; default ≤ máximo. |
 
 Cada campo tiene `name`, `label`, `type`, `nullable`, `key`, `constraints`, `requiredOnCreate` y `operations`.
-Los nombres son únicos. Las operaciones de campo son subconjunto de las del destino: LIST/GET autorizan
-lectura en esa operación, CREATE acepta un valor de alta y UPDATE un cambio. DELETE no es una operación de
-campo. Escribir no concede lectura. Los campos sin operaciones efectivas se omiten. `key` indica pertenencia
+Los nombres son únicos. Cada campo exige al menos una operación. Sus operaciones son subconjunto de las
+del destino: LIST/GET autorizan lectura en esa operación, CREATE acepta un valor de alta y UPDATE un cambio.
+DELETE no es una operación de campo. Escribir no concede lectura. Los campos sin operaciones efectivas se omiten. `key` indica pertenencia
 a la identidad pública por componentes, nunca una capacidad de edición; no se permite UPDATE de una clave.
 
 El MVP habilitable de estos ejemplos se limita a INTEGER, STRING y TEXT ya existentes. Otros tipos del
@@ -56,6 +56,11 @@ del resultado. Todo requisito de entrada debe tener un campo autorizado para CRE
 sin solución verificada, una generación desconocida o un default no demostrado eliminan CREATE, sin revelar
 el campo o la causa. Esta decisión no sustituye la validación del candidato concreto al invocar.
 
+El fixture positivo `server-generated-integer-identity` conserva `key: true`,
+`requiredOnCreate: false` y solo LIST/GET en la clave INTEGER. El destino ofrece CREATE con evidencia privada
+suficiente de generación y devolución autorizada de la identidad; el campo no acepta CREATE ni UPDATE.
+Esto verifica la descripción neutral, sin habilitar generación de identidad en un runtime no probado.
+
 ### Identidad y permisos
 
 `identity.fields` incluye todos los componentes, sin duplicados, y coincide con los campos `key: true`.
@@ -76,6 +81,12 @@ iniciales, nunca una concesión irrevocable ni permisos sobre todas las filas. E
 operación, campos, registro y publicación de resultados/diagnósticos en cada petición. El cliente refresca
 metadatos al cambiar destino, sesión o ante rechazo por permisos/generación; no comparte caché entre usuarios.
 Una restricción de fila puede rechazar una acción previamente ofrecida sin revelar datos de esa fila.
+
+El perfil CRUD del MVP solo ofrecerá operaciones si puede completar sus requisitos de lectura,
+consentimiento y recuperación. Esto incluye obtener los valores base autorizados para UPDATE, leer y
+confirmar el estado exigido por DELETE y consultar/reconciliar tras escrituras o resultados inciertos.
+Una autorización de escritura aislada no demuestra que ese recorrido sea posible. Las capacidades sin
+evidencia técnica suficiente permanecerán deshabilitadas y no se anunciarán como operaciones efectivas.
 
 ## Invocaciones, resultados y recuperación
 
@@ -117,8 +128,9 @@ qué petición causó el estado observado. No se añade idempotencia general.
 ## Perfil HTTP provisional de demostración
 
 Estas tres operaciones son una adaptación candidata de la demo, no una API REST nueva ni el transporte
-normativo del núcleo. Se conserva `demoProtocol: arp-demo-php-crud/1` como identificación del perfil local;
-la versión neutral se comprueba por separado. Su adopción requiere actualizar productor y consumidor:
+normativo del núcleo. El nuevo perfil incompatible se identifica como `demoProtocol: arp-demo-php-crud/2`.
+La demo histórica conserva `arp-demo-php-crud/1`; las versiones neutrales `arp.targets/v1` y `arp.metadata/v1`
+no cambian y se comprueban por separado. Su adopción requiere actualizar productor y consumidor:
 la demo histórica fija y su parser Angular actuales no implementan todavía este candidato.
 
 | Transporte | Petición y cuerpo de éxito |
@@ -168,7 +180,11 @@ autorización, presencia e identidad; demostración técnica de cada capacidad; 
 MVP y permisos por fila más expresivos. Permanecen abiertos layouts, localización avanzada, tipos adicionales,
 identidades generadas en demo, transporte REST, META-004/005 y restantes D04/D06/D07 fuera de este mínimo.
 
-Verificación local en Docker (Python 3.13 y dependencias de `tools/requirements.txt`): 81 pruebas
+Verificación inicial de `04a6b62` en Docker (Python 3.13 y dependencias de `tools/requirements.txt`): 81 pruebas
 focalizadas, 38 vectores API, verificadores CRUD (117), LIST/GET (93), SERVICES-002 (51) y metadatos
 (10 históricos, 27 CRUD mínimo y 27 publicaciones). Verificador documental: 401 referencias locales y
 25 documentos históricos íntegros. `git diff --check` correcto. No se ejecutó PHP, Angular, SQL ni HTTP real.
+
+Verificación correctiva sobre `04a6b62`: únicamente las 5 pruebas API afectadas, `check_api_draft.py`
+(43 vectores) y el verificador documental (401 referencias locales y 25 históricos íntegros), en Docker.
+`git diff --check` correcto. Las 81 pruebas y los otros verificadores anteriores no se repitieron.

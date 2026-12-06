@@ -136,6 +136,19 @@ ARP proporciona diccionario, resolución de definiciones, validación, operacion
 
 El código específico de una regla de negocio puede depender del lenguaje; su eventual declaración y contrato funcional no deberían hacerlo. AUR no conoce SQL, conexiones, endpoints ARP ni permisos internos. ARP no devuelve HTML ni instancias de componentes Angular.
 
+### Objetivo fundamental de ARP — evolución posterior al MVP
+
+ARP tiene como objetivo obtener un CRUD desde una única definición lógica, con configuración adicional
+opcional y personalización progresiva. Cuando la aplicación lo habilite expresamente, podrá generar
+proyecciones predeterminadas. También se persigue generar estructuras físicas portables desde definiciones
+lógicas autónomas y garantizar sus restricciones lógicas aunque el motor no las implemente nativamente.
+
+La simplificación no elimina la autorización explícita: generar una proyección no concede publicación,
+habilitación ni acceso. La creación física requiere autorización expresa; cargar una definición no ejecuta
+DDL. Estas capacidades se conservan como objetivos posteriores al MVP, sin cerrar todavía la gramática del
+modelo autónomo, de la generación ni de las garantías entre motores, y sin implementarlas en esta tarea.
+Se mantienen A08/D02 y las demás decisiones pendientes aplicables.
+
 ### A02 — Incremento funcional mínimo
 
 PHP/MariaDB es el primer runtime. Reutilizar la tabla, los contratos y la demo existentes; no rehacer el CRUD desde cero. El primer perfil es una tabla persistente, una identidad inequívoca y LIST, GET, CREATE, UPDATE, DELETE. El cliente Angular será común para PHP, Java y .NET cuando estos acrediten las capacidades correspondientes. Java y .NET no son condición para desarrollar el primer incremento PHP.
@@ -775,3 +788,17 @@ posterior al MVP y capacidades avanzadas siguen pendientes. No cierra META-004/0
 La verificación local Docker pasa 81 pruebas focalizadas y los verificadores API (38 vectores), CRUD (117),
 LIST/GET (93), SERVICES-002 (51), metadatos y documentación (401 referencias, 25 históricos íntegros).
 `git diff --check` correcto. Esta evidencia es estática; no acredita serialización ni autorización PHP.
+
+### Correcciones finales API-001/002A sobre `04a6b62`
+
+La revisión arquitectónica considera correcto el contrato y solicita correcciones acotadas: el nuevo perfil
+HTTP incompatible se identifica como `arp-demo-php-crud/2`, conservando las versiones neutrales y las
+referencias históricas a `/1`. Las operaciones de campo excluyen DELETE y no pueden estar vacías.
+Un fixture positivo representa identidad INTEGER generada con `key: true`, `requiredOnCreate: false` y
+sin CREATE/UPDATE en el campo, pero CREATE en el destino con evidencia privada de generación y devolución.
+El perfil CRUD MVP exige poder completar lectura, consentimiento y recuperación antes de ofrecer una
+operación; las capacidades no demostradas permanecen deshabilitadas. No se implementan runtimes ni los
+objetivos posteriores al MVP registrados arriba.
+Verificación correctiva en Docker: 5 pruebas API, 43 vectores de `check_api_draft.py` y verificador documental
+(401 referencias locales y 25 históricos íntegros), todos correctos; `git diff --check` correcto.
+La evidencia anterior de 81 pruebas se conserva como histórica y no se ha repetido en esta corrección.

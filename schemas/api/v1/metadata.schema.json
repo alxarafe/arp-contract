@@ -119,11 +119,11 @@
                 "LIST",
                 "GET",
                 "CREATE",
-                "UPDATE",
-                "DELETE"
+                "UPDATE"
               ]
             },
-            "uniqueItems": true
+            "uniqueItems": true,
+            "minItems": 1
           }
         },
         "additionalProperties": false

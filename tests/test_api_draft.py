@@ -15,6 +15,28 @@ class ApiDraftTests(unittest.TestCase):
         fixture = api.load(api.FOLDER / 'metadata-cases.json')
         self.assertEqual(api.check(), len(fixture['cases']))
 
+    def test_schema_rejects_empty_or_delete_field_operations(self):
+        document = api.load(ROOT / 'examples/api/v1/metadata.json')
+        validator = api.contract_validator(api.load(ROOT / 'schemas/api/v1/metadata.schema.json'))
+        for operations in ([], ['DELETE'], ['GET', 'DELETE']):
+            with self.subTest(operations=operations):
+                invalid = deepcopy(document)
+                invalid['fields'][0]['operations'] = operations
+                with self.assertRaises(ValidationError):
+                    validator.validate(invalid)
+
+    def test_server_generated_identity_is_readable_without_field_write_capabilities(self):
+        fixture = api.load(api.FOLDER / 'metadata-cases.json')
+        case = next(item for item in fixture['cases'] if item['id'] == 'server-generated-integer-identity')
+        document = api.patched(api.load(ROOT / 'examples/api/v1/metadata.json'), case['patch'])
+        api.validate_metadata(document, fixture['evidence'] | case['evidence'])
+        key = document['fields'][0]
+        self.assertEqual(key['type'], 'INTEGER')
+        self.assertTrue(key['key'])
+        self.assertFalse(key['requiredOnCreate'])
+        self.assertEqual(key['operations'], ['LIST', 'GET'])
+        self.assertIn('CREATE', document['operations'])
+
     def test_catalog_cannot_advertise_hidden_or_duplicate_targets(self):
         metadata = api.load(ROOT / 'examples/api/v1/metadata.json')
         catalog = api.load(ROOT / 'examples/api/v1/targets.json')
