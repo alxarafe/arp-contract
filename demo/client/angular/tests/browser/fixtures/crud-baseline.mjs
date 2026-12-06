@@ -1,5 +1,6 @@
 // Test-only boundary fixtures for the existing demo HTTP adapter, not a proposed ARP protocol.
 export const integer = "18446744073709551615";
+export const decimal = "12345678901234567890.123400000000000001";
 export const largeInteger = "12345678901234567890123400000000000001";
 export const fields = [
     { name: "serial", type: "INTEGER", label: "Serial", nullable: false, key: true,
