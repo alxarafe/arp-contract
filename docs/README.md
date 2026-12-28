@@ -4,6 +4,9 @@ Start with the [public index](public/README.md). This index does not establish n
 
 | Area | Entry point |
 | --- | --- |
+| Architecture and design | [Architecture index](architecture/README.md) |
+| Contract inventory | [Contract index](contracts/README.md) |
+| Quality and conformance | [Quality index](qa/README.md) |
 | Architecture baseline | [Architecture](architecture.md) (archive entry) |
 | Metadata terminology | [Metadata](metadata.md) (Spanish) |
 | CRUD decisions and open questions | [Master record](ARP-CRUD-decisiones-y-hoja-de-ruta.md) (Spanish) |
