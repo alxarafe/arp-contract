@@ -45,6 +45,7 @@ repositorios hermanos fijados a revisiones concretas.
 
 ## Documentación y contribución
 
+- [Guía de inicio](docs/public/es/getting-started/getting-started.md)
 - [Documentación pública (English)](docs/public/README.md)
 - [Documentación técnica y contractual (English)](docs/README.md)
 - [Versionado](docs/versioning.md), [publicación](docs/release-process.md) y [changelog (English)](CHANGELOG.md)

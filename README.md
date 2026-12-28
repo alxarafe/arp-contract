@@ -43,6 +43,7 @@ For the live demonstration, follow its [Docker setup](demo/client/angular/README
 
 ## Documentation and contribution
 
+- [Getting started guide](docs/public/en/getting-started/getting-started.md)
 - [Public documentation](docs/public/README.md)
 - [Engineering and contractual documentation](docs/README.md)
 - [Versioning](docs/versioning.md), [release process](docs/release-process.md) and [changelog](CHANGELOG.md)

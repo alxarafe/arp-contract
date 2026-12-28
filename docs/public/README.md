@@ -1,5 +1,8 @@
 # Public documentation
 
+- [Getting started guide](en/getting-started/getting-started.md)
+- [Guía de inicio](es/getting-started/getting-started.md)
+- [Contract reference guide](en/reference/contracts.md)
 - [Introduction and quick start](../../README.md)
 - [Introducción e inicio rápido](../../README_es.md)
 - [Dictionary candidate (Spanish)](../dictionary.md)

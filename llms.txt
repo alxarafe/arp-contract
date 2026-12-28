@@ -6,6 +6,9 @@
 - [Spanish README](README_es.md): equivalent introduction.
 - [Repository instructions](AGENTS.md): governance and contractual preservation.
 - [Documentation index](docs/README.md): status and source navigation.
+- [Getting started](docs/public/en/getting-started/getting-started.md): offline verification.
+- [Spanish getting started](docs/public/es/getting-started/getting-started.md): equivalent guide.
+- [Contract reference](docs/public/en/reference/contracts.md): navigation and evidence boundaries.
 - [Public documentation](docs/public/README.md): candidate assets and examples.
 - [Master CRUD decisions](docs/ARP-CRUD-decisiones-y-hoja-de-ruta.md): design agreements and open questions.
 - [Integer candidate](docs/dictionary.md): explicit integer precedence.
