@@ -16,6 +16,7 @@ Start with the [public index](public/README.md). This index does not establish n
 | Design decisions | [Decisions](decisions/) |
 | Proposals | [Proposals](proposals/) |
 | Compatibility and review | [Compatibility](compatibility.md), [draft review](review-contract-v1.md) |
+| Contribution | [Contribution guide](../CONTRIBUTING.md) |
 | Publication | [Versioning](versioning.md), [release process](release-process.md), [inventory](../releases/) |
 | Historical evidence | [Archive](history/README.md) |
 | Previous entry points | [English README](history/readme-before-documentation-governance.md), [Spanish README](history/readme-before-documentation-governance_es.md) |

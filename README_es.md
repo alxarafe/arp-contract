@@ -49,6 +49,7 @@ repositorios hermanos fijados a revisiones concretas.
 - [Documentación pública (English)](docs/public/README.md)
 - [Documentación técnica y contractual (English)](docs/README.md)
 - [Versionado](docs/versioning.md), [publicación](docs/release-process.md) y [changelog (English)](CHANGELOG.md)
+- [Guía de contribución (English)](CONTRIBUTING.md)
 - [Normas del repositorio](AGENTS.md) y [entrada para IA (English)](llms.txt)
 
 Revisa conjuntamente los cambios de especificación, esquemas y fixtures. No confundas propuestas o evidencias históricas

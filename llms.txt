@@ -16,6 +16,7 @@
 - [Contract inventory](docs/contracts/README.md): candidates and historical entry points.
 - [Quality index](docs/qa/README.md): verification and conformance boundaries.
 - [Historical archive](docs/history/README.md): preserved evidence.
+- [Contribution guide](CONTRIBUTING.md): verification and review.
 - [Release inventory](releases/README.md): publication context.
 
 Do not infer runtime support or publication from a schema, fixture, proposal or prepared inventory.

@@ -6,6 +6,10 @@ Changes follow the policy in [`docs/versioning.md`](docs/versioning.md). A relea
 
 ## Unreleased
 
+- Adopt common Alxarafe documentation governance, bilingual introductory guides, public and engineering indexes,
+  contribution guidance and AI navigation. Preserve normative specifications, executable assets and historical evidence.
+  No contract release or runtime conformance claim is introduced.
+
 - ARP-INTEGER-001: incompatible pre-production replacement of seven integer types with INTEGER,
   optional bits/signed, exact inference and validation, unsigned 64-bit capacity and typed CRUD identities.
   Active schemas, fixtures and oracles migrate together. No aliases, runtime changes, format version,

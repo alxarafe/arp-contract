@@ -47,6 +47,7 @@ For the live demonstration, follow its [Docker setup](demo/client/angular/README
 - [Public documentation](docs/public/README.md)
 - [Engineering and contractual documentation](docs/README.md)
 - [Versioning](docs/versioning.md), [release process](docs/release-process.md) and [changelog](CHANGELOG.md)
+- [Contribution guide](CONTRIBUTING.md)
 - [Repository instructions](AGENTS.md) and [AI entry point](llms.txt)
 
 Review specification, schema and fixture changes together. Do not treat proposals or historical evidence as current
