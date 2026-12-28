@@ -1,0 +1,15 @@
+# arp-contract
+
+> Language-neutral ARP specifications, schemas, examples and conformance fixtures; not a runtime.
+
+- [README](README.md): scope and minimal verification example.
+- [Spanish README](README_es.md): equivalent introduction.
+- [Repository instructions](AGENTS.md): governance and contractual preservation.
+- [Documentation index](docs/README.md): status and source navigation.
+- [Public documentation](docs/public/README.md): candidate assets and examples.
+- [Master CRUD decisions](docs/ARP-CRUD-decisiones-y-hoja-de-ruta.md): design agreements and open questions.
+- [Integer candidate](docs/dictionary.md): explicit integer precedence.
+- [Historical archive](docs/history/README.md): preserved evidence.
+- [Release inventory](releases/README.md): publication context.
+
+Do not infer runtime support or publication from a schema, fixture, proposal or prepared inventory.
