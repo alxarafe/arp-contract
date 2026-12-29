@@ -349,6 +349,12 @@ El tipo de un campo no especializado puede inferirse de la observación física.
 
 **E:** el resolutor actual indexa definiciones físicas y lógicas separadamente, vincula `physical`, infiere campos y aplica overlays. El soporte real de restricciones depende del perfil probado. No confundir todas las propiedades permitidas por un esquema con capacidades efectivas del runtime.
 
+### A09a — Incremental authoring and projection policy (29 December 2026)
+
+Accepted design direction for incremental functional qualification, not an amendment to the executable schemas
+or a claim of runtime support. See [the decision record](decisions/ARP-METADATA-AUTHORING-001.md).
+The current explicit-list projection contract remains in force until the corresponding functional increment.
+
 ## 5. Compatibilidad física y lógica
 
 ### A10 — Recuperación de los cinco estados
