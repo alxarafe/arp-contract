@@ -14,6 +14,9 @@ This index identifies architectural sources without replacing their decisions or
 - [UI boundaries](../decisions/ARP-UI-BOUNDARIES-001.md): agreed architectural direction, not a network protocol.
 - [AUR capability inventory](../aur-capabilities-001.md): analysis and migration proposal, not runtime conformance.
 
+- [Metadata authoring and projection policy](../decisions/ARP-METADATA-AUTHORING-001.md): accepted design
+  direction, pending incremental contractual qualification.
+
 ## Design evolution
 
 The [master CRUD record](../ARP-CRUD-decisiones-y-hoja-de-ruta.md) records accepted decisions, open questions and
