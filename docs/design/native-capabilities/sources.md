@@ -174,3 +174,44 @@ These links are verification targets, not individually pinned evidence. Confirm 
 - [Backup and restore](https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases).
 - [Replication](https://learn.microsoft.com/en-us/sql/relational-databases/replication/sql-server-replication).
 - [Change tracking and CDC](https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/track-data-changes-sql-server).
+
+## Oracle 26ai: primary reference targets
+
+These links are verification targets, not individually pinned evidence. Confirm release updates,
+compatibility, editions, platform and licensing gates at A6.
+
+- [SQL Language Reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/).
+- [Data types](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Data-Types.html).
+- [CREATE TABLE](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-TABLE.html).
+- [CREATE INDEX](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html).
+- [CREATE SEQUENCE](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-SEQUENCE.html).
+- [Constraints](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/constraint.html).
+- [CREATE VIEW](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-VIEW.html).
+- [CREATE MATERIALIZED VIEW](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-MATERIALIZED-VIEW.html).
+- [PL/SQL](https://docs.oracle.com/en/database/oracle/oracle-database/26/lnpls/).
+- [PL/SQL packages](https://docs.oracle.com/en/database/oracle/oracle-database/26/arpls/).
+- [Concepts](https://docs.oracle.com/en/database/oracle/oracle-database/26/cncpt/).
+- [Partitioning and data warehousing](https://docs.oracle.com/en/database/oracle/oracle-database/26/vldbg/).
+- [Development Guide](https://docs.oracle.com/en/database/oracle/oracle-database/26/adfns/).
+- [Flashback archive](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-FLASHBACK-ARCHIVE.html).
+- [Spatial](https://docs.oracle.com/en/database/oracle/oracle-database/26/spatl/).
+- [XML DB](https://docs.oracle.com/en/database/oracle/oracle-database/26/adxdb/).
+- [JSON](https://docs.oracle.com/en/database/oracle/oracle-database/26/adjsn/).
+- [JSON duality](https://docs.oracle.com/en/database/oracle/oracle-database/26/jsnvu/).
+- [Vector search](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/).
+- [Oracle Text](https://docs.oracle.com/en/database/oracle/oracle-database/26/ccref/).
+- [Object relational](https://docs.oracle.com/en/database/oracle/oracle-database/26/adobj/).
+- [Security](https://docs.oracle.com/en/database/oracle/oracle-database/26/dbseg/).
+- [Advanced security](https://docs.oracle.com/en/database/oracle/oracle-database/26/asoag/).
+- [Multitenant](https://docs.oracle.com/en/database/oracle/oracle-database/26/multi/).
+- [Globalization](https://docs.oracle.com/en/database/oracle/oracle-database/26/nlspg/).
+- [Database Reference](https://docs.oracle.com/en/database/oracle/oracle-database/26/refrn/).
+- [SQL tuning](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgsql/).
+- [Performance tuning](https://docs.oracle.com/en/database/oracle/oracle-database/26/tgdba/).
+- [Backup and recovery](https://docs.oracle.com/en/database/oracle/oracle-database/26/bradv/).
+- [Utilities](https://docs.oracle.com/en/database/oracle/oracle-database/26/sutil/).
+- [Data Guard](https://docs.oracle.com/en/database/oracle/oracle-database/26/sbydb/).
+- [RAC](https://docs.oracle.com/en/database/oracle/oracle-database/26/racad/).
+- [Licensing](https://docs.oracle.com/en/database/oracle/oracle-database/26/dblic/).
+- [PHP OCI8](https://www.php.net/manual/en/book.oci8.php).
+- [PHP PDO_OCI](https://www.php.net/manual/en/ref.pdo-oci.php).
