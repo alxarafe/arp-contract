@@ -2,6 +2,9 @@
 
 # Alxarafe Resource Platform — Contratos
 
+[![Contract checks](https://github.com/alxarafe/arp-contract/actions/workflows/contract-checks.yml/badge.svg?branch=main)](https://github.com/alxarafe/arp-contract/actions/workflows/contract-checks.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
 **arp-contract** define el comportamiento observable de Alxarafe Resource Platform (ARP), independiente del lenguaje.
 Contiene especificaciones, esquemas, ejemplos, fixtures de conformidad y verificadores locales, no un ERP ni un motor.
 Las implementaciones independientes PHP, Java y .NET adoptan los contratos por separado. Las aplicaciones conservan

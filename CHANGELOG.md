@@ -6,6 +6,12 @@ Changes follow the policy in [`docs/versioning.md`](docs/versioning.md). A relea
 
 ## Unreleased
 
+- Add the preliminary MySQL 8.4 LTS native capability inventory and primary reference targets.
+  No runtime qualification, MVP selection or contract changes.
+
+- Begin non-normative native database capability research with a preliminary MariaDB inventory and MVP
+  selection methodology. Add workflow and license badges to both root README files. No contract changes.
+
 - Adopt common Alxarafe documentation governance, bilingual introductory guides, public and engineering indexes,
   contribution guidance and AI navigation. Preserve normative specifications, executable assets and historical evidence.
   No contract release or runtime conformance claim is introduced.
