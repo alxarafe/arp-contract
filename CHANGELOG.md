@@ -6,6 +6,9 @@ Changes follow the policy in [`docs/versioning.md`](docs/versioning.md). A relea
 
 ## Unreleased
 
+- Add the preliminary Oracle native capability inventory and primary reference targets.
+  No runtime qualification, MVP selection or contract changes.
+
 - Add the preliminary SQL Server 2025 native capability inventory and primary reference targets.
   No runtime qualification, MVP selection or contract changes.
 
