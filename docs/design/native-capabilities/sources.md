@@ -11,7 +11,7 @@ and evidence during consolidation; no experimental evidence is included in this 
 - [System-versioned tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables)
 - [Partitioning overview](https://mariadb.com/docs/server/server-usage/partitioning-tables/partitioning-overview)
 
-PostgreSQL, SQL Server and Oracle: pending independent research.
+SQL Server and Oracle: pending independent research.
 
 ## MariaDB: individually reviewed references
 
@@ -65,3 +65,70 @@ remain subject to A6 review. No runtime evidence is asserted.
 - [Clone plugin](https://dev.mysql.com/doc/refman/8.4/en/clone-plugin.html).
 - [Backup and recovery](https://dev.mysql.com/doc/refman/8.4/en/backup-and-recovery.html).
 - [Document Store](https://dev.mysql.com/doc/refman/8.4/en/document-store.html).
+
+## PostgreSQL 18: primary reference targets
+
+These are follow-up verification targets, not individually verified evidence. Extension versions
+and later major releases remain open for A6; no runtime evidence is asserted.
+
+- [datatype](https://www.postgresql.org/docs/18/datatype.html).
+- [ddl-generated-columns](https://www.postgresql.org/docs/18/ddl-generated-columns.html).
+- [ddl-identity-columns](https://www.postgresql.org/docs/18/ddl-identity-columns.html).
+- [sql-createsequence](https://www.postgresql.org/docs/18/sql-createsequence.html).
+- [ddl-constraints](https://www.postgresql.org/docs/18/ddl-constraints.html).
+- [sql-createtable](https://www.postgresql.org/docs/18/sql-createtable.html).
+- [indexes](https://www.postgresql.org/docs/18/indexes.html).
+- [ddl-inherit](https://www.postgresql.org/docs/18/ddl-inherit.html).
+- [ddl-partitioning](https://www.postgresql.org/docs/18/ddl-partitioning.html).
+- [storage-toast](https://www.postgresql.org/docs/18/storage-toast.html).
+- [limits](https://www.postgresql.org/docs/18/limits.html).
+- [postgres-fdw](https://www.postgresql.org/docs/18/postgres-fdw.html).
+- [sql-createview](https://www.postgresql.org/docs/18/sql-createview.html).
+- [sql-creatematerializedview](https://www.postgresql.org/docs/18/sql-creatematerializedview.html).
+- [sql-refreshmaterializedview](https://www.postgresql.org/docs/18/sql-refreshmaterializedview.html).
+- [sql-createfunction](https://www.postgresql.org/docs/18/sql-createfunction.html).
+- [sql-createprocedure](https://www.postgresql.org/docs/18/sql-createprocedure.html).
+- [plpgsql-transactions](https://www.postgresql.org/docs/18/plpgsql-transactions.html).
+- [sql-createtrigger](https://www.postgresql.org/docs/18/sql-createtrigger.html).
+- [event-triggers](https://www.postgresql.org/docs/18/event-triggers.html).
+- [sql-createrule](https://www.postgresql.org/docs/18/sql-createrule.html).
+- [sql-createaggregate](https://www.postgresql.org/docs/18/sql-createaggregate.html).
+- [rangetypes](https://www.postgresql.org/docs/18/rangetypes.html).
+- [functions-range](https://www.postgresql.org/docs/18/functions-range.html).
+- [functions-datetime](https://www.postgresql.org/docs/18/functions-datetime.html).
+- [datatype-json](https://www.postgresql.org/docs/18/datatype-json.html).
+- [functions-json](https://www.postgresql.org/docs/18/functions-json.html).
+- [datatype-xml](https://www.postgresql.org/docs/18/datatype-xml.html).
+- [textsearch](https://www.postgresql.org/docs/18/textsearch.html).
+- [hstore](https://www.postgresql.org/docs/18/hstore.html).
+- [pgtrgm](https://www.postgresql.org/docs/18/pgtrgm.html).
+- [ddl-rowsecurity](https://www.postgresql.org/docs/18/ddl-rowsecurity.html).
+- [ddl-priv](https://www.postgresql.org/docs/18/ddl-priv.html).
+- [ddl-schemas](https://www.postgresql.org/docs/18/ddl-schemas.html).
+- [role-membership](https://www.postgresql.org/docs/18/role-membership.html).
+- [auth-methods](https://www.postgresql.org/docs/18/auth-methods.html).
+- [encryption-options](https://www.postgresql.org/docs/18/encryption-options.html).
+- [collation](https://www.postgresql.org/docs/18/collation.html).
+- [sql-comment](https://www.postgresql.org/docs/18/sql-comment.html).
+- [transaction-iso](https://www.postgresql.org/docs/18/transaction-iso.html).
+- [explicit-locking](https://www.postgresql.org/docs/18/explicit-locking.html).
+- [dml-returning](https://www.postgresql.org/docs/18/dml-returning.html).
+- [sql-merge](https://www.postgresql.org/docs/18/sql-merge.html).
+- [sql-insert](https://www.postgresql.org/docs/18/sql-insert.html).
+- [sql-copy](https://www.postgresql.org/docs/18/sql-copy.html).
+- [sql-prepare-transaction](https://www.postgresql.org/docs/18/sql-prepare-transaction.html).
+- [errcodes-appendix](https://www.postgresql.org/docs/18/errcodes-appendix.html).
+- [using-explain](https://www.postgresql.org/docs/18/using-explain.html).
+- [planner-stats](https://www.postgresql.org/docs/18/planner-stats.html).
+- [routine-vacuum](https://www.postgresql.org/docs/18/routine-vacuum.html).
+- [monitoring-stats](https://www.postgresql.org/docs/18/monitoring-stats.html).
+- [warm-standby](https://www.postgresql.org/docs/18/warm-standby.html).
+- [logical-replication](https://www.postgresql.org/docs/18/logical-replication.html).
+- [logicaldecoding](https://www.postgresql.org/docs/18/logicaldecoding.html).
+- [backup](https://www.postgresql.org/docs/18/backup.html).
+- [runtime-config](https://www.postgresql.org/docs/18/runtime-config.html).
+- [catalog-pg-constraint](https://www.postgresql.org/docs/18/catalog-pg-constraint.html).
+- [catalog-pg-attribute](https://www.postgresql.org/docs/18/catalog-pg-attribute.html).
+- [catalog-pg-proc](https://www.postgresql.org/docs/18/catalog-pg-proc.html).
+- [PostGIS documentation](https://postgis.net/documentation/).
+- [pgvector upstream](https://github.com/pgvector/pgvector).
