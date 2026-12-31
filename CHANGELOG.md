@@ -6,6 +6,9 @@ Changes follow the policy in [`docs/versioning.md`](docs/versioning.md). A relea
 
 ## Unreleased
 
+- Add the preliminary PostgreSQL 18 native capability inventory and primary reference targets.
+  No runtime qualification, MVP selection or contract changes.
+
 - Add the preliminary MySQL 8.4 LTS native capability inventory and primary reference targets.
   No runtime qualification, MVP selection or contract changes.
 
