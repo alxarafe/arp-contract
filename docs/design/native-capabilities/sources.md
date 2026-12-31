@@ -11,7 +11,7 @@ and evidence during consolidation; no experimental evidence is included in this 
 - [System-versioned tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables)
 - [Partitioning overview](https://mariadb.com/docs/server/server-usage/partitioning-tables/partitioning-overview)
 
-SQL Server and Oracle: pending independent research.
+Oracle: pending independent research.
 
 ## MariaDB: individually reviewed references
 
@@ -132,3 +132,45 @@ and later major releases remain open for A6; no runtime evidence is asserted.
 - [catalog-pg-proc](https://www.postgresql.org/docs/18/catalog-pg-proc.html).
 - [PostGIS documentation](https://postgis.net/documentation/).
 - [pgvector upstream](https://github.com/pgvector/pgvector).
+
+## SQL Server 2025: primary reference targets
+
+These links are verification targets, not individually pinned evidence. Confirm release/CU and feature gates at A6.
+
+- [Edition and feature matrix](https://learn.microsoft.com/en-us/sql/sql-server/editions-and-components-of-sql-server-2025).
+- [Release notes](https://learn.microsoft.com/en-us/sql/sql-server/sql-server-2025-release-notes).
+- [Data types](https://learn.microsoft.com/en-us/sql/t-sql/data-types/data-types-transact-sql).
+- [CREATE TABLE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql).
+- [ROWVERSION](https://learn.microsoft.com/en-us/sql/t-sql/data-types/rowversion-transact-sql).
+- [CREATE SEQUENCE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql).
+- [Index design](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-index-design-guide).
+- [Capacity limits](https://learn.microsoft.com/en-us/sql/sql-server/maximum-capacity-specifications-for-sql-server).
+- [Partitioning](https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes).
+- [ALTER PARTITION FUNCTION](https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-partition-function-transact-sql).
+- [Indexed views](https://learn.microsoft.com/en-us/sql/relational-databases/views/create-indexed-views).
+- [User-defined functions](https://learn.microsoft.com/en-us/sql/relational-databases/user-defined-functions/create-user-defined-functions-database-engine).
+- [CREATE PROCEDURE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-procedure-transact-sql).
+- [CREATE TRIGGER](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-trigger-transact-sql).
+- [Temporal tables](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables).
+- [Ledger](https://learn.microsoft.com/en-us/sql/relational-databases/security/ledger/ledger-overview).
+- [JSON type](https://learn.microsoft.com/en-us/sql/t-sql/data-types/json-data-type).
+- [JSON index](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql).
+- [Vector type](https://learn.microsoft.com/en-us/sql/t-sql/data-types/vector-data-type).
+- [Vector index](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql).
+- [Spatial data](https://learn.microsoft.com/en-us/sql/relational-databases/spatial/spatial-data-sql-server).
+- [XML data](https://learn.microsoft.com/en-us/sql/relational-databases/xml/xml-data-sql-server).
+- [Full-text search](https://learn.microsoft.com/en-us/sql/relational-databases/search/full-text-search).
+- [Row-level security](https://learn.microsoft.com/en-us/sql/relational-databases/security/row-level-security).
+- [Always Encrypted](https://learn.microsoft.com/en-us/sql/relational-databases/security/encryption/always-encrypted-database-engine).
+- [Permissions](https://learn.microsoft.com/en-us/sql/relational-databases/security/permissions-database-engine).
+- [Audit](https://learn.microsoft.com/en-us/sql/relational-databases/security/auditing/sql-server-audit-database-engine).
+- [Catalog views](https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/catalog-views-transact-sql).
+- [Locking and row versioning](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-transaction-locking-and-row-versioning-guide).
+- [OUTPUT](https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql).
+- [MERGE](https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql).
+- [PHP drivers](https://learn.microsoft.com/en-us/sql/connect/php/microsoft-php-driver-for-sql-server).
+- [Query processing](https://learn.microsoft.com/en-us/sql/relational-databases/performance/intelligent-query-processing).
+- [Query Store](https://learn.microsoft.com/en-us/sql/relational-databases/performance/monitoring-performance-by-using-the-query-store).
+- [Backup and restore](https://learn.microsoft.com/en-us/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases).
+- [Replication](https://learn.microsoft.com/en-us/sql/relational-databases/replication/sql-server-replication).
+- [Change tracking and CDC](https://learn.microsoft.com/en-us/sql/relational-databases/track-changes/track-data-changes-sql-server).

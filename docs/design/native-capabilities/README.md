@@ -10,7 +10,7 @@ catalog and current ARP coverage review precede selection and approval of the ER
 | A2E5BIS-A1 | [MariaDB](mariadb.md) | Documentary baseline complete; residual verification at A6 |
 | A2E5BIS-A2 | [MySQL](mysql.md) | Documentary baseline complete; residual verification at A6 |
 | A2E5BIS-A3 | [PostgreSQL](postgresql.md) | Documentary baseline complete; residual verification at A6 |
-| A2E5BIS-A4 | SQL Server | Pending |
+| A2E5BIS-A4 | [SQL Server](sqlserver.md) | Documentary baseline complete; residual verification at A6 |
 | A2E5BIS-A5 | Oracle | Pending |
 | A2E5BIS-A6 | Comparative matrix and consolidated capability catalog | Pending |
 | A2E5BIS-A7 | Current ARP coverage | Pending |
@@ -18,5 +18,5 @@ catalog and current ARP coverage review precede selection and approval of the ER
 
 See the [methodology](methodology.md) and [source register](sources.md).
 
-Resume with A2E5BIS-A4 (SQL Server), reusing common capability families while checking engine-specific
-semantics independently. Keep residual MariaDB, MySQL and PostgreSQL verification visible in the consolidation backlog.
+Resume with A2E5BIS-A5 (Oracle), reusing common capability families while checking engine-specific
+semantics independently. Keep residual MariaDB, MySQL, PostgreSQL and SQL Server verification visible at A6.
