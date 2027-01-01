@@ -1,0 +1,66 @@
+# A7.1 — Contract asset inventory
+
+Source archive SHA-256: `8bec0fa5de0df1bfe7c2723e250f1cb3c7a4a6889d23462238bfb97c1681c173`.
+
+Documentary assessment, not runtime conformance. No repository changes.
+
+## Schema inventory
+
+| Path | Declared title | Top-level properties |
+|---|---|---|
+| `schemas/api/v1/invocation.schema.json` | Unreleased ARP-API-001/002A invocation | target, operation, inputs |
+| `schemas/api/v1/metadata.schema.json` | Unreleased ARP-API-001/002A metadata | apiVersion, target, label, operations, fields, identity, pagination |
+| `schemas/api/v1/targets.schema.json` | Unreleased ARP-API-001/002A targets | apiVersion, targets |
+| `schemas/config/v1/databases.schema.json` | ARP-META-002A candidate; unpublished | apiVersion, databases |
+| `schemas/config/v1/metadata-discovery.schema.json` | ARP-META-002A candidate; unpublished | apiVersion, roots |
+| `schemas/config/v1/physical-bindings.schema.json` | ARP-META-002A candidate; unpublished | apiVersion, bindings |
+| `schemas/config/v1/publications.schema.json` | ARP-META-006A candidate declarative publications (not published) | apiVersion, publications |
+| `schemas/dictionary/v1/dictionary.schema.json` | ARP dictionary v1 source document | apiVersion, elements |
+| `schemas/menus/v1/composition.schema.json` | Explicit application menu edits, no implicit precedence | apiVersion, edits |
+| `schemas/menus/v1/menu-source.schema.json` | Candidate menu declarations and contributions | apiVersion, menus, contributions |
+| `schemas/metadata/v1/listget-result.schema.json` | Candidate LIST/GET result profile of SERVICES-002; not a published transport | Alternative schema branches |
+| `schemas/metadata/v1/logical.schema.json` | ARP-CDS-001 proposed logical descriptor (not published) | apiVersion, id, physical, fields |
+| `schemas/metadata/v1/physical.schema.json` | ARP-CDS-001 unified proposed physical descriptor (not published) | apiVersion, id, kind, source, columns, primaryKey, indexes, foreignKeys |
+| `schemas/metadata/v1/projection.schema.json` | ARP-CDS-001 proposed projection descriptor (not published) | apiVersion, id, source, fields, operations |
+| `schemas/metadata/v1/read-result.schema.json` | CDS read candidate resolution result, not an authoring format or HTTP protocol | Alternative schema branches |
+| `schemas/modules/v1/module.schema.json` | Candidate module registration; no package layout | apiVersion, id, dependencies, sources |
+
+## Verification assets
+
+- `tests/test_api_draft.py`
+- `tests/test_connection_discovery_draft.py`
+- `tests/test_contract_tools.py`
+- `tests/test_crud_write_draft.py`
+- `tests/test_documentation.py`
+- `tests/test_integer_proposal.py`
+- `tests/test_integer_semantics.py`
+- `tests/test_menus_draft.py`
+- `tests/test_metadata_compatibility_draft.py`
+- `tests/test_metadata_draft.py`
+- `tests/test_metadata_listget_draft.py`
+- `tests/test_metadata_read_draft.py`
+- `tests/test_modules_draft.py`
+- `tests/test_physical_candidate.py`
+- `tests/test_service_invocation_draft.py`
+- `tests/test_services_draft.py`
+- `tests/test_source_profile.py`
+
+## Findings and follow-up
+
+- Physical descriptor: table/view, source identity, nativeType, optional scalarType, nullable, ordinal, identity, generated, integerRange, characterLength, decimalGeometry, primaryKey, indexes and foreignKeys. No structured default, generation expression, referential action or predicate/expression index. Negative decimal scale rejected by schema.
+- Logical descriptor: physical reference defaults to logical id; optional field specializations. No standalone physical generation definition. Evaluate an authoring model without conflating observation and intent.
+- Projection declares LIST/GET/CREATE/UPDATE/DELETE; declaration is not authorization or technical availability.
+- Metadata discovery configuration specifies filesystem roots, not database introspection. Connection discovery tests explicitly reject physical observations as authoring documents.
+- Physical candidate tests distinguish missing primaryKey from empty primaryKey, and unknown nullable from false. MariaDB and PostgreSQL observation fixtures are not live database evidence.
+- Demo SQL files: MariaDB and PostgreSQL only. No five-engine runtime qualification established.
+- Potential validator/schema mismatch: physical schema permits omitted ordinal and one-sided integerRange, but local_semantic_issues in tests/test_physical_candidate.py directly indexes ordinal and both range endpoints. Investigate before changing contract.
+
+## Test execution
+
+- Targeted pytest: tests/test_physical_candidate.py, tests/test_connection_discovery_draft.py, tests/test_crud_write_draft.py: 38 passed, 42 subtests passed (16.91 s).
+- Collection excluding test_documentation.py: 233 tests. Full run excluding documentation timed out; no full-suite pass claimed.
+- Historical documentation validation requires full Git history, absent from archive. User previously reported green CI and merged PR.
+
+## Next step
+
+A7.2: map all 370 capability IDs to explicit contract evidence, distinguish full/partial representation and absence of evidence; do not infer runtime support. A7.3 requires implementation repositories to assess actual discovery, use and generation.

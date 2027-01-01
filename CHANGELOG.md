@@ -6,6 +6,10 @@ Changes follow the policy in [`docs/versioning.md`](docs/versioning.md). A relea
 
 ## Unreleased
 
+- Record the static ARP coverage review and the ERP MVP planning baseline (33 P0 and 32 P1 capabilities),
+  with bidirectional CRUD acceptance and seven delivery checkpoints. See [MVP roadmap](docs/roadmap/mvp-capability-catalog.md).
+  No executable contract, release or runtime qualification change.
+
 - Consolidate the native capability research into 370 stable capability IDs and 1,850 engine comparisons,
   recording 25 scoped classification changes and retaining unresolved evidence. No runtime qualification,
   MVP selection, release or executable contract change. See [research](docs/design/native-capabilities/README.md).

@@ -1,0 +1,57 @@
+# A7.5 — Consolidated current ARP coverage and A8 entry gate
+
+Status: documentary baseline complete for arp-contract and static arp-php review; no new runtime qualification. Other implementations remain unverified. A8 selection is not approved by this report.
+
+## Reusable implementation and evidence
+
+| Area | Source in arp-php | Disposition |
+|---|---|---|
+| Dictionary | src/CatalogBuilder.php | Reuse |
+| Read resolution | src/Cds/ReadResolver.php | Reuse |
+| Observation persistence | src/Cds/Physical/PersistedPhysicalProvider.php; src/Cds/Physical/FilePhysicalStore.php | Reuse; verify invalidation after DDL |
+| CRUD | src/Cds/CrudHost.php; src/Cds/ListGetHost.php | Extend incrementally |
+| Writer port | src/Cds/RecordWriter.php; src/Cds/WriteTransaction.php | Reuse; assess generated identity return and multi-table scope |
+| Transaction implementation | providers/sql/src/SqlWriteTransaction.php; providers/mariadb/src/MariaDbRecordWriter.php | Preserve certainty semantics; extract dialect-specific behavior as needed |
+| Publication | src/Cds/CrudApiProfile.php | Preserve separation of declaration, policy and effective execution |
+
+The shared SqlWriteTransaction is not a portable writer as-is: its read uses CAST AS CHAR CHARACTER SET utf8mb4 and FOR UPDATE. The current insert returns void; generated identities require an explicit design check. Do not equate shared directory placement with engine neutrality.
+
+| Engine | Observation class | Reader class | Specific writer located |
+|---|---|---|---|
+| MariaDB | MariaDbObservationProvider | MariaDbRecordReader | MariaDbRecordWriter |
+| MySQL | MySqlObservationProvider | MySqlRecordReader | Not identified |
+| PostgreSQL | PostgreSqlObservationProvider | PostgreSqlRecordReader | Not identified |
+| SQL Server | SqlServerObservationProvider | SqlServerRecordReader | Not identified |
+| Oracle | Not identified | Not identified | Not identified |
+
+Class presence is static evidence, not execution qualification. Composer requires PHP >=8.5. No tests run in this consolidation.
+
+## Historical evidence reconciliation
+
+`docs/crud-conformance.json` records 45/110 shared cases passed, 22 native groups, MariaDB 12.3.3, PHP 8.5.12, contract c1831e2580a0d92ad3ead1deff719162a8e615e3; completeWriteConformance is false. `docs/conformance.md` separately reports 46/117 and 178 INTEGER assertions. These are distinct documentary records; do not combine or assume identical scope. Neither qualifies MariaDB 11.8 or the current consolidated contract. Re-run against selected target profiles before claiming current conformance.
+
+## Contract coverage baseline
+
+A7.2: 1 explicit, 37 partial, 29 generic, 303 not identified. A7.3: 53 potential observation fields, 17 candidate operational capabilities, no authoring/generation contract identified. These are contract screening counts, not implementation totals. A7.3 retains 370 unique capability IDs. PHP evidence supplements that baseline; no unsupported blanket promotion of runtime cells.
+
+## A8 entry decisions (proposed)
+
+- Preserve existing ports, exact integer behavior, publication, authorization, observation semantics and commit certainty. Adapt only demonstrated gaps.
+- First vertical slice: explicit-key simple table, authored definition, preflight, create-only DDL, discovery, editable logical prototype, CRUD, comparison. Independently test import of a table not created by ARP. No destructive synchronization.
+- Keep authored intent, physical observation and binding separate; distinguish observed/inferred/unknown, inaccessible and absent. Preserve native facts with provenance; no silent degradation or automatic retry after uncertain commit.
+- Extend the existing MariaDB slice then qualify all five engines. No claim that a shared SQL implementation works on every engine. Java and .NET require their own implementation review before their increments.
+- Before approving the initial contract, walk through generated identity, composite FK, master/detail atomicity, conditional uniqueness, native type reimport and unknown commit. These are design checks, not preemptive implementations.
+- A8 must select a realistic ERP MVP and distinguish first slice, later MVP increments, architectural foresight and deferred features. Resolve pending native classifications only where required by selected MVP or architecture risk.
+
+## Closure and limits
+
+A7.1–A7.4 retained as supporting work products. A7.5 closes the documentary assessment for the supplied scope only. No repository modifications, no new SQL/PHP tests, no Java/.NET audit, no exhaustive per-engine runtime qualification. No Library persistence confirmed. A8 may proceed; actual implementation coverage must be verified before changing each runtime.
+
+## Input hashes
+
+- `ARP-A2E5BIS-A7-base.tar.gz`: `8bec0fa5de0df1bfe7c2723e250f1cb3c7a4a6889d23462238bfb97c1681c173`
+- `ARP-A2E5BIS-A7-php-base.tar.gz`: `a89a5835fe17b1b8b0b8170acc81f131a8a01732c9ce6949a353588f46aeb786`
+- `ARP-A2E5BIS-A7.1-contract-inventory.md`: `f1a4681a1eb840960a7510e33f7459ff5c644727e3bce915d2b2dcf22ef2728f`
+- `ARP-A2E5BIS-A7.2-contract-crosswalk.md`: `38425428f836c78baa01a5e9e8640c3038befd6ea93f6dd1b814d33be66cd799`
+- `ARP-A2E5BIS-A7.3-support-dimensions.md`: `a40c46e6109dae26e0cfd6d54af05ca222474c8e99fa494af21f9d531f0a8b34`
+- `ARP-A2E5BIS-A7.4-architectural-risks.md`: `99bc1ef5b30db2b720761d9dcf4bee66c6105adf32e1cea0004d6b4a2d0f5fd3`

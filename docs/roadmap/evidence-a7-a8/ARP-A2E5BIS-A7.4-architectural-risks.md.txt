@@ -1,0 +1,71 @@
+# A7.4 — Architectural risk assessment
+
+Provisional design recommendations based on A7.1–A7.3 and the A7 archive. Risk denotes cost of late architectural change, not MVP priority. No implementation evidence or new engine tests.
+
+## R01 — Authoring versus observation
+- Risk: critical; disposition: now.
+- Evidence: `schemas/metadata/v1/logical.schema.json`, `schemas/metadata/v1/physical.schema.json`
+- Related capabilities: `cap.catalog-introspection`, `cap.definition-extraction`
+- Proposed design and qualification: Separate authored intent, observed facts and binding; generate a simple table and reverse-import it without inventing business semantics.
+
+## R02 — Identity and native names
+- Risk: high; disposition: now.
+- Evidence: `schemas/metadata/v1/physical.schema.json`
+- Related capabilities: `cap.primary-key`, `cap.generated-primary-key`, `cap.identity-column`, `cap.generated-value-retrieval`
+- Proposed design and qualification: Preserve qualified physical names and ordered keys; first explicit identity, then generated identity without changing CRUD result shape.
+
+## R03 — Type fidelity
+- Risk: high; disposition: now.
+- Evidence: `schemas/metadata/v1/physical.schema.json`, `schemas/metadata/v1/logical.schema.json`
+- Related capabilities: `cap.decimal-type`, `cap.collation`
+- Proposed design and qualification: Preserve exact decimals, native type and unknown facets; test negative scale and byte versus character length before extending codecs.
+
+## R04 — Integrity and expressions
+- Risk: high; disposition: foresee.
+- Evidence: `schemas/metadata/v1/physical.schema.json`
+- Related capabilities: `cap.foreign-key`, `cap.column-default`, `cap.generated-column`, `cap.check-constraint`, `cap.unique-constraint`
+- Proposed design and qualification: Keep structured constraints distinct from expressions and native opaque metadata; never silently drop mandatory constraints.
+
+## R05 — Transaction outcomes
+- Risk: critical; disposition: now.
+- Evidence: `docs/features/arp-crud-001a.md`
+- Related capabilities: `cap.transaction-lifecycle`, `cap.transaction-error-state`, `cap.savepoint`
+- Proposed design and qualification: Preserve known rollback versus unknown commit; no blind retry; later multi-table atomic operation and savepoint without autonomous semantics.
+
+## R06 — Queries and relations
+- Risk: high; disposition: foresee.
+- Evidence: `schemas/metadata/v1/projection.schema.json`, `docs/features/arp-crud-001a.md`
+- Related capabilities: `cap.keyset-pagination`, `cap.offset-pagination`, `cap.inner-join`, `cap.left-right-outer-join`
+- Proposed design and qualification: Keep projection and storage separate; extend query semantics incrementally; deterministic ordering and explicit null handling.
+
+## R07 — Index semantics
+- Risk: high; disposition: foresee.
+- Evidence: `schemas/metadata/v1/physical.schema.json`
+- Related capabilities: `cap.predicate-index`, `cap.expression-index`, `cap.index-optimizer-exclusion`
+- Proposed design and qualification: Do not conflate conditional uniqueness, predicate subset and optimizer exclusion; preserve native definitions and diagnose loss.
+
+## R08 — Visibility and capabilities
+- Risk: critical; disposition: now.
+- Evidence: `schemas/metadata/v1/physical.schema.json`, `schemas/config/v1/databases.schema.json`
+- Related capabilities: `cap.metadata-visibility-control`, `cap.privilege-management`
+- Proposed design and qualification: Distinguish unknown, absent and inaccessible; resolve actual target and effective capabilities before generation; no credential export.
+
+## R09 — Specialized types
+- Risk: medium; disposition: defer.
+- Evidence: `schemas/metadata/v1/physical.schema.json`
+- Related capabilities: `cap.json-type`, `cap.bitemporal-data`, `cap.vector-index`
+- Proposed design and qualification: Retain opaque native facts with provenance; no speculative generalized query or temporal API.
+
+## R10 — DDL lifecycle
+- Risk: high; disposition: investigate.
+- Evidence: `schemas/metadata/v1/physical.schema.json`
+- Related capabilities: `cap.transactional-ddl`, `cap.definition-extraction`
+- Proposed design and qualification: Separate plan from execution; report partial DDL and unknown outcome; first create only, no destructive synchronization.
+
+## Deferred-addition design checks
+
+Before approving the first contract, walk through generated identity, composite foreign keys, master/detail atomic writes, predicate uniqueness, native type reimport and unknown commit. These are design checks, not implemented tests. Do not introduce extension points without a demonstrated need.
+
+## A7.5 gate
+
+Inspect arp-php implementation and tests before claiming actual support or deciding whether a new API is necessary. Other runtimes remain unverified. No repository changes. A8 approves the actual MVP scope.

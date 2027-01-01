@@ -1,0 +1,93 @@
+# A8.4 — First bidirectional CRUD acceptance and contract design boundary
+
+Status: proposed design input for B, not an executable contract or runtime qualification. Preserve A8.2 priorities and A8.3 increments. No new native-engine research.
+
+## Minimal fixture
+
+Use a product table with explicit signed integer `id` (required, primary key) and bounded required character `name` (40 characters in the selected portable profile). Test nonempty Unicode values including accents and quotes. Do not promise empty-string equivalence, arbitrary Unicode length units or the full native integer range; resolve the supported profile explicitly. No generated identity, default expression, relationship or decimal price in P0. Keep ordered key tuples in the design even when only one member is supported. Use isolated namespaces and independently created tables. The logical fixture is not a new JSON schema.
+
+## Reuse and design decisions for B
+
+| Responsibility | Existing source | Proposed boundary |
+|---|---|---|
+| Authored intent | schemas/metadata/v1/logical.schema.json | Existing logical descriptor references physical identity and specializes fields; add a bounded authoring input in B, without turning observations into authoring documents. Exact schema placement remains open. |
+| Physical observation | schemas/metadata/v1/physical.schema.json | Preserve observed native type, facets, ordered columns/key and unknown versus absent. Do not overwrite observations with desired intent. |
+| Target binding | schemas/config/v1/physical-bindings.schema.json | Reuse connection/table/database/schema binding; resolve actual namespace and principal before mutation. |
+| Dictionary and resolution | CatalogBuilder, ReadResolver | Reuse exact scalar semantics and explicit projection/publication. |
+| Observation persistence | PersistedPhysicalProvider, FilePhysicalStore | Refresh after DDL, distinguish stale or denied metadata from absence. |
+| CRUD | CrudHost, ListGetHost, RecordWriter, WriteTransaction | Preserve current explicit-key API and transaction certainty. WriteTransaction.insert returns void; generated identity is a P1 design check, not a P0 change. |
+| Dialect | SqlWriteTransaction, MariaDbRecordWriter | Shared SQL contains dialect-specific CAST and FOR UPDATE; isolate actual differences when qualifying each adapter. |
+
+## Acceptance gates
+
+| Case | Expected result |
+|---|---|
+| T00.1–4 | Resolve actual configured target, principal, namespace, session and effective policy; no credentials in artifacts; distinguish denied from absent; reject mandatory unknown/unsupported behavior. |
+| T01.1 | Author fixture and produce create-only plan; no writes during planning; no ALTER/DROP or replacement. |
+| T01.2 | Execute once in isolated namespace, refresh catalog and compare required semantic facts; record permitted native differences. |
+| T01.3 | Independently create equivalent table outside ARP; discover and produce editable prototype with provenance; no invented labels, business rules or relationships; editing does not mutate source. |
+| T01.4 | Collision, denial, unsupported intent, failed or unknown DDL: stop, report certainty, reobserve safely; no destructive compensation or blind retry. |
+| T01.5 | Reject invalid key/range/length; unknown native facets remain unknown; no keyed write when identity unresolved. |
+| T02.1 | CREATE explicit key, GET, ordered LIST, UPDATE, DELETE on both generated and external tables; verify physical rows independently. |
+| T02.2 | Duplicate, missing required value, absent key, no-op update, out-of-range key and hostile input; bound values, validated identifiers, no extra row changes. |
+| T02.3 | Known rollback, concurrent/deadlock error and injected uncertain commit; distinguish fault injection from live database evidence; no blind replay. |
+| T02.4 | Denied operations and unsupported target state; separate authorization, validation and database errors; regress T00/T01. |
+
+## Round trips
+
+R1 authored intent → generated physical table → fresh observation → comparison. R2 independent native table → observation → editable logical prototype → CRUD against original. R3 prototype → new isolated table → fresh observation → comparison. R4 cross-engine prototype generation is a progressive demonstration after both endpoints pass P0; not a claim of all 25 pairings. Compare semantic requirements and native facts separately; preserve unknown/inferred/observed distinctions. No automatic synchronization or overwrite of manual enrichment.
+
+## Extension walkthroughs before B approval
+
+Generated identity: result contract must accommodate returned identity and commit certainty without assuming insert currently returns it. Composite FK: ordered tuples and target binding must remain extensible. Master/detail: one transaction scope must encompass children; no autonomous child commit. Conditional uniqueness: distinguish predicate index from alternative enforcement. Native types: retain provenance and opaque native facts without promising portable recreation. Unknown commit: no automatic retry or false rollback. These are review scenarios, not implemented extension points.
+
+## Qualification
+
+MariaDB 11.8, MySQL 8.4, PostgreSQL 18, SQL Server 2025, Oracle 26ai are proposed reference profiles, not minimum versions. PHP first; qualify the same semantic cases on each real engine before P1. Record actual versions, driver, runtime, revision, effective settings, case results and direct database assertions. Java/.NET remain unqualified. Transactional DDL remains PX; create-only safety must be tested before I1 acceptance. Cross-table assertion remains PX, not a P0 prerequisite.
+
+## Traceability
+
+The following 33 P0 IDs are copied from A8.3; no priorities changed. Acceptance gates are grouped by increment, not a claim of one test per capability.
+
+- `cap.client-protocol`
+- `cap.transport-encryption`
+- `cap.authentication`
+- `cap.connection-management`
+- `cap.session-context`
+- `cap.principal`
+- `cap.namespace`
+- `cap.effective-permission-check`
+- `cap.metadata-visibility-control`
+- `cap.effective-capability-detection`
+- `cap.storage-engine`
+- `cap.character-encoding`
+- `cap.integer-type`
+- `cap.character-type`
+- `cap.table`
+- `cap.column`
+- `cap.not-null-constraint`
+- `cap.primary-key`
+- `cap.catalog-introspection`
+- `cap.definition-extraction`
+- `cap.object-create`
+- `cap.prepared-statement`
+- `cap.projection`
+- `cap.predicate`
+- `cap.ordering`
+- `cap.transaction-lifecycle`
+- `cap.transaction-isolation`
+- `cap.transaction-error-state`
+- `cap.deadlock-detection`
+- `cap.affected-row-count`
+- `cap.insert`
+- `cap.update`
+- `cap.delete`
+
+## Inputs and limits
+
+- `ARP-A2E5BIS-A8.3-implementation-increments.md`: `bb0896371317c35addf5fe991521491bf0502145009da435d92678e7eea1f249`
+- `ARP-A2E5BIS-A7.5-consolidation.md`: `31bf8bb4d34226522ac9096efe46e165503298382d86efc5399c30c0af6c37cb`
+- `ARP-A2E5BIS-A7-base.tar.gz`: `8bec0fa5de0df1bfe7c2723e250f1cb3c7a4a6889d23462238bfb97c1681c173`
+- `ARP-A2E5BIS-A7-php-base.tar.gz`: `a89a5835fe17b1b8b0b8170acc81f131a8a01732c9ce6949a353588f46aeb786`
+
+Static review of existing snapshots only. No executable schema, repository, runtime or test changes. No tests executed. Library persistence not verified. B must confirm current source and decide authoring schema shape before implementation.
