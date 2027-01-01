@@ -11,7 +11,8 @@ and evidence during consolidation; no experimental evidence is included in this 
 - [System-versioned tables](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables)
 - [Partitioning overview](https://mariadb.com/docs/server/server-usage/partitioning-tables/partitioning-overview)
 
-Oracle: pending independent research.
+Oracle: independent preliminary inventory completed; see [Oracle](oracle.md).
+The [A6 evidence archive](evidence-a6/README.md) retains the selective source reviews and unresolved verification.
 
 ## MariaDB: individually reviewed references
 

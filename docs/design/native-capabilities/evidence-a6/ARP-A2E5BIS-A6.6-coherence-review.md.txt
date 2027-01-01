@@ -1,0 +1,78 @@
+# ARP — A2E5BIS-A6.6: transversal coherence
+
+Documentary working review; 2027-01-01. No engine execution or repository edits.
+
+Checked 370 catalog IDs, 1850 unique engine pairs, exact definitions (0 mismatches), 78 semantic relations (0 dangling endpoints; 78 unique triples). Relations are not implementation dependencies.
+
+| State | Original | Retained |
+|---|---:|---:|
+| native | 1249 | 1256 |
+| partial | 110 | 113 |
+| equivalent | 39 | 39 |
+| emulable | 112 | 112 |
+| unavailable | 54 | 68 |
+| pending | 286 | 262 |
+
+## Dispositions
+
+A6.5.2 proposals are reviewed against the catalog and existing notes, not independently retrieved sources. Broad capabilities are not negated by absence of a dedicated type. Object-wide claims are not promoted from table-only evidence. Accepted classifications remain scoped and provisional. A6.5.3 four scoped changes retained.
+
+| Capability | Engine | Original | Proposed | Retained | Rationale |
+|---|---|---|---|---|---|
+| cap.monetary-type | MySQL | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.year-type | PostgreSQL | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.year-type | SQL Server | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.year-type | Oracle | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.interval-type | MySQL | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.enumerated-value-set | SQL Server | pending | unavailable | pending | Retain: cited scope narrower than catalog definition. |
+| cap.array-type | MySQL | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.array-type | SQL Server | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.range-type | MySQL | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.range-type | SQL Server | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.multirange-type | MySQL | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.multirange-type | SQL Server | pending | unavailable | unavailable | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.multi-valued-enumeration | SQL Server | pending | unavailable | pending | Retain: cited scope narrower than catalog definition. |
+| cap.network-address-type | SQL Server | pending | unavailable | pending | Retain: cited scope narrower than catalog definition. |
+| cap.text-search-representation | SQL Server | pending | unavailable | pending | Retain: cited scope narrower than catalog definition. |
+| cap.reusable-domain | SQL Server | pending | partial | partial | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.anchored-type | PostgreSQL | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.anchored-type | Oracle | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.hierarchical-path-type | PostgreSQL | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.uuid-generation | SQL Server | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.uuid-validation | SQL Server | native | partial | partial | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.unlogged-table | SQL Server | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.table-clone-definition | PostgreSQL | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.table-create-as-query | PostgreSQL | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.object-rename | PostgreSQL | pending | native | pending | Retain: cited scope narrower than catalog definition. |
+| cap.object-drop | SQL Server | pending | native | pending | Retain: cited scope narrower than catalog definition. |
+| cap.foreign-table-integrity-declaration | Oracle | pending | native | native | Accept provisionally within documented profile and limits; no experimental qualification. |
+| cap.covering-index | MariaDB | pending | unavailable | unavailable | Retain A6.5.3 scoped decision: Accept only absence of explicit non-key INCLUDE in reviewed syntax; not absence of covering query plans. |
+| cap.multi-valued-index | SQL Server | pending | partial | partial | Retain A6.5.3 scoped decision: Partial: array search optimization; physical per-element semantics and release maturity not established. |
+| cap.automatic-partition-creation | SQL Server | pending | unavailable | unavailable | Retain A6.5.3 scoped decision: Only reviewed native boundary management; external automation separate. |
+| cap.partitioned-view | MariaDB | pending | unavailable | unavailable | Retain A6.5.3 scoped decision: Unavailable for transparent writes via UNION ALL view in reviewed scope; read-only union possible. |
+
+## Architectural acceptance criteria
+
+- First CRUD: logical definition → physical generation → discovery → editable logical prototype; also start from independently created tables. Preserve native attributes and distinguish inferred business meaning.
+- Distinguish declared, effective, observable and ARP-supported capabilities; version, edition, extension, permissions and session conditions remain independent.
+- Distinguish native, equivalent, emulated and partial materialization; no silent degradation. Integrity and concurrency guarantees cannot be replaced by application-only approximations without explicit scope.
+- Separate identity generation from uniqueness; NULL and collation semantics from type representation; constraint enforcement, validation, trust and deferral.
+- Separate index predicates from conditional uniqueness, index visibility from maintenance, partition routing from parallel execution.
+- Separate operation results from commit, savepoints from autonomous transactions, failover from safe replay.
+- Evaluate deferred capabilities by concrete retrofit risk; no speculative interfaces.
+- A7 must inspect existing contract and implementations before A8 selects MVP; tests across five engines, incremental vertical slices.
+
+## Limits
+
+Structural checks are exhaustive for these files, not semantic certification of all cells or inventory completeness. No new primary-source retrieval. No evidence-grade promotion. Existing pending cells remain explicit. A6.7 must preserve original evidence and scope notes; canonical English documentation and repository validator remain pending.
+
+## Input hashes
+
+- ARP-A2E5BIS-A6.3-capability-catalog.md: `19c523e4526833f0ef5720854b1a54d631ca567fc5c83352eb651b3f8ed1718e`
+- ARP-A2E5BIS-A6.4A-comparative-matrix.md: `83440f76dceb0b0f5da5f8487cd5aae8f579d4cbd2fba4885eaef0aba89081ee`
+- ARP-A2E5BIS-A6.4B-comparative-matrix.md: `7ce527263368875fd436878d73f59204ea458175cf3f1875809c7a3fac0e8f7d`
+- ARP-A2E5BIS-A6.4C-comparative-matrix.md: `2ef307bc517ebbdbec1194a52d6d1cb037c4625de78f702c2ebc9bc394769cda`
+- ARP-A2E5BIS-A6.4D-comparative-matrix.md: `0cc4534f9b051c1e049e0119881a0ec8f45b42378e92398ee46ddcb4949ae80c`
+- ARP-A2E5BIS-A6.4E-comparative-matrix.md: `bafa97f1776075a7db4381a54bbad71e0ab27b8e262d1b2c62a1dbfb3410bdea`
+- ARP-A2E5BIS-A6.5.2-evidence-review.md: `59985b25bcd5f87189c4074603bf178680e98fa755b274abe8feec96deaa3232`
+- ARP-A2E5BIS-A6.5.3-semantic-review.md: `c8243c50da5ddfa8a32751769f88df253e59cdca324142c5aff9138d524bb977`

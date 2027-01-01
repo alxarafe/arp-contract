@@ -13,6 +13,7 @@
 - [Master CRUD decisions](docs/ARP-CRUD-decisiones-y-hoja-de-ruta.md): design agreements and open questions.
 - [Integer candidate](docs/dictionary.md): explicit integer precedence.
 - [Architecture index](docs/architecture/README.md): design sources and status.
+- [Native capability research](docs/design/native-capabilities/README.md): non-normative catalog, comparisons and evidence.
 - [Contract inventory](docs/contracts/README.md): candidates and historical entry points.
 - [Quality index](docs/qa/README.md): verification and conformance boundaries.
 - [Historical archive](docs/history/README.md): preserved evidence.

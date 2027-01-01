@@ -1,0 +1,1175 @@
+# ARP — A2E5BIS-A6.3: catálogo consolidado de capacidades
+
+**Estado:** borrador de investigación no normativo, en español, con identificadores y clasificación canónicos en inglés. No acredita disponibilidad, portabilidad, soporte ARP ni selección MVP. No se modifica el repositorio. La futura documentación canónica en inglés se preparará durante el cierre documental.
+
+## 1. Alcance y reglas de lectura
+
+Base: ARP-A2E5BIS-A6-base.tar.gz, SHA-256 `64b1ef07f728e610cd0186250ac11916ff505a3b3a11a399bddfe90ec71ef2a3`. Se han respetado AGENTS.md y methodology.md. Se reutilizan las reglas de A6.2: 16 familias, identificadores `cap.<semantic-name>`, semántica independiente de fabricante, una entrada por capacidad y propiedades parametrizables dentro de ella.
+
+Cada fila describe la **semántica que se pretende evaluar**, seguida de sus atributos o restricciones relevantes. Los mecanismos concretos y cifras exactas permanecen en la referencia original y deberán recuperarse por perfil en A6.4/A6.5; una referencia no es una declaración de soporte, incluso puede documentar ausencia, límites o un mecanismo no equivalente. El alcance incluye núcleo, componentes y extensiones como candidatos diferenciados, no como soporte implícito del núcleo.
+
+Los códigos m, y, p, s, o remiten respectivamente a los documentos mariadb.md, mysql.md, postgresql.md, sqlserver.md y oracle.md bajo docs/design/native-capabilities/ de esa instantánea. El número es la línea inicial de una viñeta; el apéndice muestra su intervalo real, incluido el texto continuado, y las capacidades vinculadas. Los códigos A-* identifican hallazgos de A6.1 conservados en la sección 4. No son certificaciones ni identificadores de capacidad. Las relaciones son semánticas/documentales, no interfaces ni dependencias de implementación.
+
+## 2. Resumen
+
+| Familia | Denominación | Entradas |
+|---|---|---:|
+| DATA | Data types and value semantics | 48 |
+| STRUCTURE | Structural objects | 41 |
+| INTEGRITY | Integrity and relationships | 16 |
+| INDEX | Indexing | 20 |
+| PARTITION | Partitioning | 15 |
+| PROGRAM | Programmable objects | 21 |
+| QUERY | Query capabilities | 33 |
+| MUTATION | Data mutation | 21 |
+| TRANSACTION | Transactions and concurrency | 17 |
+| TEMPORAL | Temporal data and history | 19 |
+| SPECIALIZED | Specialized data operations | 39 |
+| SECURITY | Security and authorization | 18 |
+| METADATA | Metadata and introspection | 9 |
+| OPTIMIZATION | Optimization and diagnostics | 16 |
+| RESILIENCE | Replication and recovery | 23 |
+| ADMINISTRATION | Administration and resources | 14 |
+| **Total** | **16 familias** | **370** |
+
+## 3. Catálogo por familia
+
+### DATA — Data types and value semantics (48)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.integer-type` | Numeric | Número entero exacto; capacidad en bits, signo, límites, ancho de presentación y alias. No confundir ZEROFILL con precisión. | `m8`, `y10`, `p11`, `s10`, `o10` |
+| `cap.decimal-type` | Numeric | Número decimal exacto; precisión, escala incluso negativa, signo, redondeo, rango y representación sin precisión declarada. | `m10`, `y10`, `p11`, `s10`, `o10` |
+| `cap.floating-point-type` | Numeric | Número aproximado; base, precisión, rango, valores especiales y diferencia entre FLOAT decimal y binario. | `m10`, `y10`, `p11`, `s10`, `o10` |
+| `cap.monetary-type` | Numeric | Tipo con semántica monetaria propia; escala, rango y dependencia regional; no equivale a decimal arbitrario ni moneda ISO. | `p11`, `s10`, `o10` |
+| `cap.boolean-type` | Boolean | Valores lógicos; dominio efectivo, UNKNOWN/NULL, coerción y alias numérico frente a tipo lógico. | `m8`, `y10`, `p11`, `s10`, `o10` |
+| `cap.bit-string-type` | Binary | Secuencia de bits; longitud fija/variable y diferencia respecto al Boolean o entero. | `m11`, `y10`, `p11`, `s10` |
+| `cap.character-type` | Character | Cadena fija/variable; longitud en bytes, caracteres o unidades de código, padding, Unicode y tratamiento de cadena vacía. | `m11`, `y12`, `p13`, `s12`, `o13` |
+| `cap.large-text-type` | Character | Texto de gran tamaño; límites, codificación, acceso y almacenamiento fuera de fila. | `m11`, `y12`, `p13`, `s12`, `o13` |
+| `cap.binary-type` | Binary | Bytes fijos o variables; longitud, padding, operaciones y coerción. | `m11`, `y12`, `p13`, `s12`, `o13` |
+| `cap.large-binary-type` | Binary | Objeto binario de gran tamaño; longitud, acceso por localizador o valor y ciclo de vida. | `m11`, `y12`, `p13`, `p50`, `s12`, `s57`, `o13`, `o68` |
+| `cap.character-encoding` | Character | Codificación de datos y de conexión; niveles servidor/base/columna, repertorio y conversión. | `m16`, `m44`, `m101`, `y12`, `y46`, `y110`, `p151`, `s12`, `o13`, `o183` |
+| `cap.collation` | Character | Ordenación y equivalencia textual; sensibilidad, proveedor, versión, niveles, determinismo e impacto en unicidad. | `m16`, `m44`, `m101`, `y12`, `y110`, `p22`, `p151`, `s164`, `o29`, `o183` |
+| `cap.date-type` | Temporal | Representación de fecha; rango, calendario y eventual componente horario, sin asumir equivalencia de DATE. | `m13`, `y14`, `y83`, `p13`, `p102`, `s14`, `o16` |
+| `cap.time-type` | Temporal | Representación horaria; rango, duración frente a hora del día, precisión y offset opcional. | `m13`, `y14`, `p13`, `s14`, `o16` |
+| `cap.timestamp-type` | Temporal | Marca de fecha/hora; precisión, rango, instantáneo/local, offset, región y normalización de zona. | `m13`, `y14`, `y83`, `p13`, `p102`, `s14`, `o16` |
+| `cap.year-type` | Temporal | Representación especializada de año; rango y coerción. | `m13`, `y14` |
+| `cap.interval-type` | Temporal | Duración temporal; componentes calendarios y físicos, precisión, signos y aritmética. | `m13`, `p13`, `p102`, `s14`, `o16` |
+| `cap.uuid-type` | Identifier | Tipo identificador UUID; representación, comparación, formato y validación frente a bytes sin tipificación. | `m14`, `y16`, `p13`, `s16`, `o19` |
+| `cap.network-address-type` | Identifier | Dirección/red IPv4/IPv6 o MAC; familia, prefijo y semánticas de comparación/conversión. | `m14`, `y16`, `p13` |
+| `cap.physical-row-locator` | Identifier | Referencia física o interna a fila/objeto; estabilidad, ámbito, reutilización y validez; no equivale a clave lógica. | `p13`, `p50`, `o19`, `o29` |
+| `cap.row-version-token` | Identifier | Valor de concurrencia que cambia con actualizaciones; ámbito, granularidad, precisión y comportamiento no-op; no reloj. | `s24`, `o29` |
+| `cap.enumerated-value-set` | Enumeration | Conjunto explícito de valores enumerados; orden, tipificación, reutilización y coerción. | `m12`, `y12`, `p16`, `o19`, `A-ENUM` |
+| `cap.multi-valued-enumeration` | Enumeration | Selección de varios miembros del conjunto declarado; orden, duplicados y codificación. | `m12`, `y12` |
+| `cap.reusable-domain` | Domain | Definición reusable de propiedades y restricciones de valores; tipo base, validación, valores por defecto y asociación. | `p16`, `o19`, `o29`, `o181`, `A-ENUM` |
+| `cap.multi-column-domain` | Domain | Dominio asociado a varias columnas como unidad; orden, propiedades y condiciones conjuntas. | `A-DOMAIN` |
+| `cap.array-type` | Collection | Colección indexada; tipo de elemento, dimensionalidad, límites declarados/efectivos y orden. | `p16`, `o19`, `A-ARRAY` |
+| `cap.nested-collection-type` | Collection | Colección con almacenamiento y ciclo de vida propios; tipo de elemento, orden y asociación padre. | `o19`, `o65` |
+| `cap.composite-type` | Structured | Valor con campos tipados; identidad, composición, nulos y evolutividad. | `p16`, `o19` |
+| `cap.object-type` | Structured | Tipo con atributos, métodos, identidad/referencias y eventual herencia. | `o19`, `o156`, `s16` |
+| `cap.reference-type` | Structured | Valor que referencia instancia de tipo objeto; identidad, alcance y garantías de integridad. | `o19`, `o156` |
+| `cap.range-type` | Collection | Intervalo de valores tipados; límites abiertos/cerrados, infinitos, vacío y normalización. | `p16`, `p102`, `o19` |
+| `cap.multirange-type` | Collection | Conjunto de rangos; normalización, cardinalidad y operaciones. | `p16`, `p102` |
+| `cap.variant-type` | Structured | Valor polimórfico con tipo de ejecución; metadatos, límites y conversión. | `s16`, `o19` |
+| `cap.user-defined-type` | Structured | Tipo definido por el usuario; alias frente a nuevo tipo, representación, operaciones y dependencias. | `p16`, `s16`, `o19` |
+| `cap.anchored-type` | Structured | Tipo inferido de otra declaración; momento de resolución y alcance procedimental frente a columna. | `m15` |
+| `cap.table-valued-type` | Structured | Tipo de estructura tabular para variables o parámetros; columnas, restricciones, binding. | `s59`, `s16` |
+| `cap.json-type` | Structured | Representación declarada de JSON; texto/binario, raíz, duplicados, orden, precisión y preservación léxica. | `m14`, `m86`, `y16`, `y97`, `p13`, `p120`, `s16`, `s138`, `o19`, `o146` |
+| `cap.xml-type` | Structured | Tipo declarado para XML; texto/binario, documento/fragmento, validación y almacenamiento sin inferir XSD. | `m14`, `m88`, `y101`, `p13`, `p125`, `s16`, `s134`, `o19`, `o144`, `A-XML` |
+| `cap.spatial-type` | Structured | Valor geométrico/geográfico; formas, CRS/SRID, dimensiones, unidades y geodesia. | `m14`, `m83`, `y16`, `y94`, `p13`, `p117`, `s16`, `s132`, `o19`, `o141` |
+| `cap.vector-type` | Structured | Representación vectorial; dimensión, precisión, formatos denso/disperso/binario y nulabilidad. | `m14`, `m89`, `y16`, `p129`, `s16`, `s141`, `o19`, `o151` |
+| `cap.dynamic-key-value-type` | Structured | Estructura de pares clave-valor; tipo de valor, codificación, anidamiento y diferencia respecto a JSON. | `m86`, `y101`, `p125` |
+| `cap.hierarchical-path-type` | Structured | Representación de camino jerárquico; codificación, comparación y ausencia de integridad implícita. | `s147` |
+| `cap.text-search-representation` | Structured | Representación especializada de tokens o consultas lingüísticas; diccionario, posiciones y normalización. | `p13`, `p127` |
+| `cap.external-file-value` | Binary | Valor que referencia archivo externo; acceso, transaccionalidad, ubicación y permisos. | `o13`, `o68`, `s57` |
+| `cap.type-cast` | Conversion | Conversión explícita/implícita; pérdida, truncamiento, redondeo, zona, codificación y reglas personalizadas. | `m8`, `y12`, `p16`, `p93`, `s12`, `o183`, `A-NORMALIZE` |
+| `cap.uuid-generation` | Identifier | Generación UUID; versión, formato, orden temporal y diferencia con identificador aleatorio genérico. | `y16`, `o19`, `A-UUID` |
+| `cap.uuid-validation` | Identifier | Validación de valor frente a un formato/versión UUID y conversión a representación; no implica generación. | `y16`, `o19`, `A-UUID` |
+| `cap.network-address-conversion` | Identifier | Conversión y validación de direcciones; formato, familia, binario y prefijo. | `m14`, `y16` |
+
+### STRUCTURE — Structural objects (41)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.namespace` | Namespace | Espacio de nombres; alcance catálogo/base/esquema/owner, cualificación, resolución y reglas de identificador. | `m96`, `y110`, `p143`, `s51`, `o165`, `o179` |
+| `cap.table` | Table | Relación física permanente; nombre, columnas, propietario, persistencia y opciones de almacenamiento. | `m38`, `y41`, `p44`, `s51`, `o61` |
+| `cap.temporary-table` | Table | Tabla temporal; visibilidad de definición y datos, ámbito, durabilidad y ON COMMIT. | `m38`, `y41`, `p44`, `s51`, `o61` |
+| `cap.unlogged-table` | Table | Tabla con durabilidad o registro reducido; recuperación, réplica y diferencias según modalidad. | `p44`, `o72` |
+| `cap.external-table` | Table | Tabla sobre fuente externa; controlador, formato, escrituras, pushdown y transacción; no presume copia local. | `m38`, `m40`, `y41`, `p44`, `p53`, `s51`, `s61`, `o61` |
+| `cap.distributed-table` | Table | Tabla distribuida físicamente; partición entre nodos, disponibilidad, consistencia y ubicación. | `m38`, `m40`, `y41`, `s85`, `o65` |
+| `cap.inherited-table` | Table | Herencia de estructura y acceso descendiente; columnas, restricciones e identidad no propagadas automáticamente. | `p44`, `p48` |
+| `cap.typed-table` | Table | Tabla basada en tipo; asociación a dominio estructural u objeto, evolución y dependencias. | `p44`, `o61` |
+| `cap.table-variable` | Table | Variable relacional; alcance, memoria y compilación, no necesariamente residente en RAM. | `s59` |
+| `cap.column` | Column | Columna declarada o efectiva; nombre, ordinal, tipo, nullabilidad, comentario, opciones y origen. | `m16`, `y22`, `p23`, `s26`, `o29` |
+| `cap.invisible-column` | Column | Columna excluida de proyección implícita o gestionada/oculta por servidor; acceso explícito y visibilidad catálogo separados. | `m16`, `m159`, `y18`, `s26`, `o26`, `o29` |
+| `cap.sparse-column` | Column | Representación optimizada para nulos y conjuntos de columnas; restricciones y ahorro físico. | `s26`, `s65` |
+| `cap.column-default` | Default | Valor por omisión; ausente, NULL, literal, expresión, referencia, función, normalización e incompatibilidades. | `m17`, `y18`, `p18`, `s22`, `o26` |
+| `cap.default-on-null` | Default | Aplicación del valor por defecto ante NULL explícito; operación INSERT/UPDATE y efecto de triggers. | `o22`, `o26`, `A-DEFAULT` |
+| `cap.automatic-update-value` | Default | Actualización automática de valor al modificar fila; disparadores semánticos y alcance. | `m17`, `y18`, `y83`, `p20`, `s22`, `o26`, `A-DEFAULT` |
+| `cap.generated-column` | Value generation | Columna derivada por expresión; virtual/almacenada, dependencia, determinismo, indexación y escritura. | `m19`, `y18`, `p20`, `s22`, `o26` |
+| `cap.identity-column` | Value generation | Identidad generada en columna; ALWAYS/BY DEFAULT, inicio, paso, override y gaps; no implica PK. | `m20`, `y20`, `p18`, `s18`, `o22` |
+| `cap.sequence` | Value generation | Generador independiente; tipo, inicio, límites, ciclo, cache, orden, propiedad, estado y consumo no reversible. | `m20`, `y20`, `p18`, `s20`, `o22` |
+| `cap.generated-primary-key` | Value generation | Creación automática de clave primaria y columna cuando falta declaración; visibilidad y origen distintos de ROWID. | `A-GIPK` |
+| `cap.view` | View | Relación lógica sobre consulta; columnas, seguridad, algoritmo, validez, acceso y definición. | `m56`, `y67`, `p77`, `s91`, `o98` |
+| `cap.updatable-view` | View | Escritura mediante una vista; operaciones admitidas, key preservation, CHECK OPTION y efectos de triggers. | `m56`, `y67`, `p77`, `s91`, `o98` |
+| `cap.materialized-view` | View | Persistencia de resultados definidos por consulta; refresh completo/incremental, síncrono/diferido, índices y elegibilidad. | `m56`, `y67`, `p79`, `s93`, `o100` |
+| `cap.view-query-rewrite` | View | Sustitución de consultas por resultados materializados; elegibilidad, consistencia, permisos y coste. | `s93`, `o100`, `o223` |
+| `cap.synonym` | Namespace | Alias de objeto; ámbito público/privado, resolución, dependencias; no otorga permisos. | `s101`, `o111` |
+| `cap.storage-engine` | Storage | Motor/método de almacenamiento por tabla o producto; propiedades transaccionales, formatos, compatibilidad y plugin. | `m40`, `m42`, `m44`, `m163`, `y43`, `y46`, `p46`, `s51`, `s55`, `o61` |
+| `cap.clustered-row-storage` | Storage | Organización física por clave, IOT o agrupación; persistencia, orden y relación con clave lógica. | `y35`, `s40`, `o61`, `p186` |
+| `cap.table-cluster-storage` | Storage | Agrupación física de filas de una o varias tablas según clave/hash; no equivale a índice clustered. | `o61` |
+| `cap.columnar-storage` | Storage | Organización física por columna; persistencia, orden, compresión y aceleración residente separadas. | `m40`, `p46`, `s42`, `s51`, `o70` |
+| `cap.memory-optimized-storage` | Storage | Organización/ejecución optimizada para memoria; durabilidad, compilación y recuperación separadas. | `m40`, `y43`, `s55`, `o70` |
+| `cap.tablespace` | Storage | Contenedor lógico de almacenamiento; archivos, grupos, cuotas, ubicación y colocación de objetos. | `m44`, `y48`, `p46`, `s53`, `o65` |
+| `cap.large-object-storage` | Storage | Almacenamiento inline/out-of-line de LOB y valores grandes; localizador, chunk, compresión y lifecycle. | `p50`, `s57`, `o68` |
+| `cap.table-storage-options` | Storage | Opciones físicas; row format, fillfactor, página, logging, tamaño, caché, read-only, parámetros y límites. | `m44`, `y46`, `y48`, `p46`, `p50`, `s53`, `s63`, `s65`, `o65`, `o72` |
+| `cap.storage-compression` | Storage | Compresión física por tabla/columna/LOB/página; algoritmo, nivel y ámbito; distinta de función COMPRESS. | `m16`, `m42`, `m44`, `y46`, `p22`, `p50`, `s63`, `o68`, `o70` |
+| `cap.storage-deduplication` | Storage | Deduplicación física de datos/LOB; alcance, costes y requisitos. | `o68` |
+| `cap.object-create` | Lifecycle | Creación de objetos mediante DDL; IF NOT EXISTS, FORCE, sustitución y normalización de declaraciones. | `m118`, `y139`, `p173`, `s91`, `o98`, `o72`, `A-NORMALIZE` |
+| `cap.object-alter` | Lifecycle | Evolución estructural; algoritmos online/offline, reescritura, bloqueo, validación y dependencias. | `m118`, `y139`, `p173`, `s91`, `o72` |
+| `cap.object-drop` | Lifecycle | Eliminación de objetos; dependencias, cascada, efectos y condiciones. | `m118`, `y139`, `p173`, `o130` |
+| `cap.object-rename` | Lifecycle | Renombrado preservando identidad cuando corresponda; referencias y dependencias. | `m118`, `y139`, `o89` |
+| `cap.table-clone-definition` | Lifecycle | Creación basada en definición existente; qué elementos se copian, índices, restricciones, identidad y datos. | `m118`, `y139` |
+| `cap.table-create-as-query` | Lifecycle | Creación relacional desde una consulta; inferencia de columnas, destino y transaccionalidad. | `m118`, `y139`, `s176`, `o72` |
+| `cap.edition-based-object-evolution` | Lifecycle | Coexistencia de versiones lógicas de objetos y migración gradual; editioning views y crossedition triggers. | `o113` |
+
+### INTEGRITY — Integrity and relationships (16)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.primary-key` | Key | Identificador relacional declarado; columnas ordenadas, nulabilidad, índice asociado, generación independiente. | `m25`, `y27`, `p28`, `s33`, `o36`, `A-GIPK` |
+| `cap.unique-constraint` | Uniqueness | Unicidad declarada de una tupla; NULL total/parcial, collation, prefijos, ámbito y diferibilidad. | `m25`, `y27`, `p28`, `p34`, `s33`, `s37`, `o36`, `o41`, `A-NULL` |
+| `cap.conditional-uniqueness` | Uniqueness | Unicidad limitada a filas elegibles; condición, exclusión de NULL y semántica de expresiones. | `p34`, `s37`, `o51` |
+| `cap.not-null-constraint` | Nullability | Prohibición de NULL; nombre, validación, herencia y estado efectivo. | `m25`, `y27`, `p28`, `p30`, `s33`, `o36` |
+| `cap.foreign-key` | Referential | Referencia declarada entre claves; orden, elegibilidad, ámbito, índices auxiliares y MATCH. | `m26`, `y27`, `y29`, `p28`, `p32`, `s35`, `o36` |
+| `cap.referential-action` | Referential | Acción ante UPDATE/DELETE de clave referenciada; NO ACTION, RESTRICT, CASCADE, SET NULL/DEFAULT; efectos y ciclos. | `m26`, `m28`, `y29`, `p32`, `s35`, `o39` |
+| `cap.check-constraint` | Check | Predicado de integridad de columna/fila; UNKNOWN, expresiones, nombre, momento y estado. | `m25`, `y27`, `p28`, `s33`, `o36` |
+| `cap.exclusion-constraint` | Exclusion | Prohibición de coincidencias mediante operadores para tuplas; operadores, clases, índice y capacidad de diferir. | `p28`, `p34`, `o41` |
+| `cap.cross-table-assertion` | Assertion | Predicado declarativo general sobre varias tablas que el motor mantiene; momento, alcance, dependencias y permisos. | `A-ASSERT` |
+| `cap.constraint-enforcement-control` | Enforcement | Activación/desactivación en objeto o sesión; efectos sobre DML, replicación y confianza del optimizador. | `m29`, `y27`, `p30`, `s38`, `o45`, `A-FKCHECK` |
+| `cap.constraint-validation-control` | Validation | Validación histórica de filas; estado validado/no validado y validación retroactiva separada de enforcement. | `m29`, `y29`, `p30`, `s38`, `o45`, `A-FKCHECK` |
+| `cap.constraint-deferral` | Enforcement | Diferir comprobaciones hasta punto de transacción; elegibilidad, inicialización y cambio de modo. | `y27`, `y29`, `p28`, `s33`, `o43` |
+| `cap.constraint-inheritance` | Enforcement | Propagación de restricciones a objetos relacionados o heredados; elegibilidad, exclusiones y cambios. | `p30`, `p48` |
+| `cap.constraint-optimizer-trust` | Validation | Confianza del optimizador en restricciones declaradas; independiente de validación real y enforcement. | `p30`, `s38`, `o45` |
+| `cap.foreign-table-integrity-declaration` | Validation | Restricción sobre fuente externa sin asumir enforcement local; confianza, FDW y riesgo de resultados incorrectos. | `p53`, `A-FOREIGN` |
+| `cap.constraint-index-association` | Key | Vinculación de constraint con índice; creación automática, propiedad, reutilización y ciclo de vida. | `m26`, `y29`, `y35`, `p28`, `p32`, `s33`, `s40`, `o43`, `o55` |
+
+### INDEX — Indexing (20)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.index` | Access method | Estructura de acceso; método B-tree/hash/R-tree/GiST/SP-GiST/GIN/BRIN/bitmap/reverse-key/domain/custom, unicidad y alcance. | `m30`, `y32`, `p36`, `s40`, `s42`, `o48` |
+| `cap.composite-index` | Key composition | Índice multicomponente; orden, dirección, orden NULL, prefijo y clase de operador por componente. | `m30`, `y32`, `p36`, `s40`, `o48` |
+| `cap.prefix-index` | Key composition | Indexación de prefijo de un valor; longitud, comparación, selectividad y posible pérdida de unicidad completa. | `m30`, `y32` |
+| `cap.expression-index` | Expression | Indexación de resultado de expresión, directa o mediante columna derivada; determinismo, tipos y restricciones. | `m30`, `y32`, `p36`, `s40`, `o26`, `o48` |
+| `cap.predicate-index` | Predicate | Índice de subconjunto de filas por predicado; evaluación, correspondencia con consultas y mantenimiento. | `y32`, `p34`, `p36`, `s40`, `o51` |
+| `cap.covering-index` | Covering | Columnas no clave incluidas en índice; límites, unicidad y cobertura sin alterar orden de clave. | `y32`, `p36`, `s40`, `o51` |
+| `cap.index-optimizer-exclusion` | Visibility | Excluir índice de elección del optimizador conservando mantenimiento e integridad aplicable; distinguir de inutilización. | `m32`, `m159`, `y32`, `p36`, `s40`, `o53` |
+| `cap.index-disable` | Visibility | Deshabilitar o marcar inutilizable índice; mantenimiento, acceso, integridad y restauración. | `s40`, `o53` |
+| `cap.columnstore-index` | Access method | Índice/estructura columnar; clustered/no clustered, orden, compresión y organización de segmentos. | `s42`, `s63`, `o70` |
+| `cap.fulltext-index` | Access method | Índice de búsqueda lingüística; tokenización, actualización, sincronización y cobertura. | `m30`, `m91`, `y32`, `y103`, `p127`, `s42`, `s144`, `o154` |
+| `cap.spatial-index` | Access method | Índice de objetos espaciales; estructura, SRID, teselación, dimensiones y operadores. | `m30`, `m83`, `y32`, `y94`, `p117`, `s42`, `s132`, `o141` |
+| `cap.xml-index` | Access method | Índice de estructura XML; primario/secundario/selectivo, caminos, almacenamiento y restricciones. | `s42`, `s134`, `o144` |
+| `cap.json-index` | Access method | Índice especializado de documento o caminos; método nativo, expresión o multivalor diferenciados. | `m86`, `y32`, `y97`, `p120`, `s42`, `s136`, `s138`, `o146`, `A-SQLJSON` |
+| `cap.multi-valued-index` | Access method | Indexación de múltiples elementos por fila; tipos admitidos, predicados e integridad. | `y32`, `y97`, `o146` |
+| `cap.vector-index` | Access method | Índice especializado de vectores; algoritmo, métrica, dimensiones, recall, restricciones y madurez. | `m89`, `y101`, `p129`, `s42`, `s141`, `o151`, `A-VECTOR`, `A-SQLVECTOR` |
+| `cap.index-operator-class` | Access method | Selección/extensión de operadores soportados por método de índice; tipos y semánticas. | `p36`, `o48` |
+| `cap.index-storage-options` | Placement | Colocación y atributos físicos de índice; fill factor, compresión, tablespace, local/global y límites. | `m30`, `m44`, `y48`, `p36`, `s44`, `o48`, `o53` |
+| `cap.index-online-maintenance` | Maintenance | Creación/reconstrucción concurrente u online; bloqueo, reanudación, recursos y restricciones transaccionales. | `p36`, `p66`, `p173`, `s44`, `s202`, `o53`, `o89` |
+| `cap.index-rebuild` | Maintenance | Reorganizar, reconstruir o eliminar índice; estado, concurrencia, estadísticas y efectos de asociación. | `p36`, `p186`, `s202`, `o89` |
+| `cap.automatic-index-management` | Maintenance | Creación, evaluación y retirada automática de índices; condiciones de licencia/configuración y observabilidad. | `o53`, `o228` |
+
+### PARTITION — Partitioning (15)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.partitioning` | Strategy | División lógica de tabla en particiones; criterios RANGE/LIST/HASH/KEY/INTERVAL/REFERENCE/SYSTEM, claves y límites. | `m47`, `y56`, `p61`, `s72`, `o81` |
+| `cap.subpartitioning` | Hierarchy | Jerarquía de particiones; combinaciones, profundidad, plantillas y restricciones. | `m47`, `y56`, `p61`, `s72`, `o81` |
+| `cap.partition-boundary-control` | Boundary | Definición de límites, DEFAULT/MAXVALUE, inclusividad, NULL, nombres y orden. | `m47`, `y56`, `p61`, `s74`, `o84` |
+| `cap.automatic-partition-creation` | Strategy | Creación automática de particiones al crecer datos/intervalo; estrategia, retención y condiciones. | `m77`, `y56`, `p61`, `o81` |
+| `cap.partition-routing` | Routing | Asignación y movimiento de filas a particiones; destino directo, actualización de clave y error/default. | `p69`, `s76`, `o84` |
+| `cap.partition-pruning` | Routing | Exclusión de particiones en planificación/ejecución; expresiones, parámetros y acceso explícito. | `y56`, `p71`, `s76`, `o91` |
+| `cap.partition-explicit-access` | Routing | Selección explícita de particiones o acceso a hojas; permisos y límites. | `y56`, `p69`, `s76`, `o91` |
+| `cap.partition-index-alignment` | Index alignment | Índices locales/globales y alineados/no alineados; unicidad global, inclusión de clave y restricciones FK. | `m49`, `y59`, `p63`, `p66`, `s78`, `o86` |
+| `cap.partition-indexing-control` | Index alignment | Selección de particiones cubiertas por índice; exclusión por partición distinta de predicado de filas. | `o86` |
+| `cap.partition-lifecycle` | Lifecycle | ADD/DROP/TRUNCATE/SPLIT/MERGE/COALESCE/ATTACH/DETACH/MOVE/RENAME y reorganización; límites, bloqueo y datos. | `m51`, `y56`, `p63`, `s80`, `s83`, `o89` |
+| `cap.partition-exchange` | Lifecycle | Intercambiar/traspasar datos o relación a partición; validación, equivalencia estructural y requisitos de destino. | `m51`, `y56`, `p63`, `s80`, `o89` |
+| `cap.partition-storage-options` | Lifecycle | Propiedades por partición; colocación, compresión, read-only, estadísticas, número y dependencias de esquemas. | `m47`, `y63`, `p63`, `s72`, `s83`, `o84`, `o91` |
+| `cap.partitioned-view` | Strategy | Vista que combina fragmentos relacionales; enrutamiento y escrituras bajo restricciones, distinta de tabla particionada. | `s85`, `m56`, `p77` |
+| `cap.hybrid-partition-storage` | Strategy | Combinar particiones internas y externas; controladores y restricciones de operación. | `o61`, `o81` |
+| `cap.partition-wise-execution` | Routing | Ejecución coordinada de operaciones por partición; elegibilidad, paralelismo y alineación. | `o91` |
+
+### PROGRAM — Programmable objects (21)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.stored-function` | Function | Rutina con retorno; escalar, conjunto o tabla, parámetros, volatilidad, seguridad y efectos. | `m58`, `m60`, `y69`, `p82`, `p85`, `s97`, `o103` |
+| `cap.stored-procedure` | Procedure | Rutina invocable; parámetros IN/OUT/INOUT, defaults, resultados, transacciones y permisos. | `m58`, `y69`, `p82`, `p88`, `s95`, `o103` |
+| `cap.user-defined-aggregate` | Function | Agregación personalizada; estado, transición, tipo de retorno y determinismo. | `m58`, `p93`, `s97`, `o208` |
+| `cap.external-routine` | Function | Rutina implementada en lenguaje externo/runtime; instalación, confianza, permisos y sandbox. | `m58`, `y69`, `p85`, `s95`, `s97`, `s101`, `o106` |
+| `cap.routine-overloading` | Function | Resolución de varias rutinas de mismo nombre por firma; coerción y ambigüedad. | `y69`, `p82`, `s95`, `o103` |
+| `cap.routine-package` | Package | Agrupación modular de rutinas/estado; especificación, cuerpo, visibilidad, inicialización y vida de sesión. | `m61`, `y69`, `p82`, `s95`, `o103` |
+| `cap.routine-parameter` | Procedure | Parámetros tipados; modo, nombre, posición, variabilidad, valor por defecto, binding y restricciones. | `m58`, `y69`, `p82`, `s95`, `o103` |
+| `cap.routine-result` | Procedure | Retorno escalar, conjunto/tabla, cursor, resultado implícito o múltiple; status frente a datos. | `m58`, `y69`, `p82`, `s95`, `s97`, `o106` |
+| `cap.routine-language` | Function | Lenguaje procedimental o declarativo; variables, cursores, control de flujo, código anónimo y restricciones. | `m58`, `y69`, `p85`, `s101`, `o103` |
+| `cap.routine-exception-handling` | Procedure | Captura y propagación de errores en rutinas; handlers, SIGNAL/RESIGNAL, TRY/CATCH y subtransacciones. | `m58`, `y69`, `p82`, `p88`, `s101`, `s187`, `o103` |
+| `cap.routine-execution-properties` | Function | Declaraciones de determinismo, volatilidad, acceso SQL, strictness, leakproof, paralelo, coste y seguridad. | `m60`, `y75`, `p85`, `p88`, `s97`, `o103` |
+| `cap.dml-trigger` | Trigger | Ejecución por INSERT/UPDATE/DELETE/TRUNCATE; BEFORE/AFTER/INSTEAD OF, fila/sentencia, OLD/NEW, orden, recursión y estado. | `m62`, `y72`, `p90`, `s99`, `o108` |
+| `cap.event-trigger` | Trigger | Trigger de DDL, login o evento de base; ámbito, permisos, orden y condiciones. | `y72`, `p93`, `s99`, `o108` |
+| `cap.statement-rewrite-rule` | Trigger | Regla declarativa para reescribir operación; diferenciada de ejecución de trigger. | `p77`, `p93` |
+| `cap.dynamic-sql` | Procedure | Construcción y ejecución dinámica; bind de valores, identificadores, restricciones de contexto y dependencias opacas. | `m58`, `m116`, `y69`, `p82`, `s101`, `o110` |
+| `cap.sql-macro` | Function | Expansión declarativa de expresión/tabla SQL; momento, parámetros, elegibilidad y seguridad. | `o106`, `o208` |
+| `cap.custom-operator` | Function | Operador definido por usuario; tipos, comportamiento, resolución y clases. | `p93` |
+| `cap.scheduled-job` | Scheduling | Ejecución programada; una vez/repetición, zona, definer, concurrencia, estado y dependencias de componentes. | `m64`, `y75`, `p95`, `s103`, `o112` |
+| `cap.durable-message-queue` | Messaging | Cola transaccional persistente; servicios, entrega, consumo, retención y activación. | `p95`, `s103`, `o112`, `o238` |
+| `cap.event-notification` | Messaging | Aviso o señal entre sesiones; entrega, durabilidad o ausencia de ella y alcance. | `p95`, `o112` |
+| `cap.routine-dependency-management` | Dependency | Dependencias, invalidación, binding a esquema, código fuente visible, compilación y resolución. | `m66`, `y78`, `p96`, `s91`, `s105`, `o98`, `o114` |
+
+### QUERY — Query capabilities (33)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.projection` | Projection | Selección de columnas/expresiones; aliases, wildcard e invisibilidad, tipo resultante y orden de campos. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.predicate` | Filtering | Filtrado por predicados; lógica ternaria, UNKNOWN, comparaciones, NULL, BETWEEN, IN y condiciones compuestas. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.subquery` | Filtering | Subconsulta escalar/tabular/correlacionada; cardinalidad, EXISTS, evaluación y restricciones. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.inner-join` | Join | Combinación que conserva filas coincidentes; criterios equi/no equi, natural/USING y multiplicidad. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.left-right-outer-join` | Join | Combinación que conserva no coincidentes de uno de los lados; LEFT/RIGHT como variantes simétricas y reglas NULL. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.full-outer-join` | Join | Conservación de no coincidentes de ambos lados; distinguir de soporte LEFT/RIGHT y de emulación con UNION ALL. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.cross-join` | Join | Producto cartesiano sin condición; cardinalidad y combinaciones. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.lateral-join` | Join | Correlación con filas anteriores de FROM; LATERAL/APPLY, INNER/OUTER y restricciones. | `y127`, `p159`, `s174`, `o204` |
+| `cap.set-union` | Set operation | Unión de resultados; DISTINCT/ALL, coerciones, nombres y orden no garantizado. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.set-intersection` | Set operation | Intersección; DISTINCT/ALL, comparación de nulos y tipos. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.set-difference` | Set operation | Diferencia entre conjuntos; EXCEPT/MINUS, DISTINCT/ALL y comparación de nulos. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.distinct` | Projection | Eliminación de duplicados; criterio de igualdad, selección DISTINCT ON y orden determinista. | `p159`, `m108`, `y127` |
+| `cap.grouping` | Aggregation | Agrupar y filtrar grupos; claves, HAVING, nulos, grupos sin filas y reglas de columnas no agregadas. | `m108`, `y127`, `p159`, `s174`, `o208` |
+| `cap.aggregate-function` | Aggregation | Reducción de filas; SUM/COUNT y familias estadísticas/ordenadas, nulos, DISTINCT, FILTER y precisión. | `m108`, `y127`, `p159`, `s174`, `o208` |
+| `cap.grouping-sets` | Aggregation | Agrupaciones múltiples ROLLUP/CUBE/GROUPING SETS; variantes y identificación de subtotales. | `m108`, `y127`, `p159`, `s174`, `o208` |
+| `cap.ordered-aggregation` | Aggregation | Agregación con orden de entradas o estadística de orden; LISTAGG/percentiles y overflow. | `p159`, `o208` |
+| `cap.window-function` | Window | Cálculo sobre ventanas; partición, orden, frame, ranking, offset y agregaciones. | `m108`, `y127`, `p159`, `s174`, `o208` |
+| `cap.common-table-expression` | Recursion | Consulta nombrada en sentencia; materialización, reutilización, CTE con DML y alcance. | `m108`, `y127`, `p159`, `s174`, `o204`, `A-MARIACTE` |
+| `cap.recursive-query` | Recursion | Evaluación recursiva; ancla/paso, límites, búsqueda y ciclos, distinta de almacenamiento de jerarquías. | `m108`, `y127`, `p159`, `s174`, `o204` |
+| `cap.ordering` | Ordering | Ordenación de resultado; dirección, NULL FIRST/LAST, collation, expresiones y desempate único. | `m108`, `y127`, `p159`, `s174`, `o206` |
+| `cap.offset-pagination` | Pagination | Omitir y limitar filas; LIMIT/OFFSET/FETCH/TOP, parámetros, WITH TIES/percent y orden requerido. | `m108`, `y127`, `p159`, `s174`, `o206` |
+| `cap.keyset-pagination` | Pagination | Continuación según orden y clave de fila previa; comparación, nulos, dirección y estabilidad. | `o206` |
+| `cap.sampling` | Filtering | Muestreo de filas/bloques; método, porcentaje, semilla y garantías estadísticas. | `p159`, `s174`, `o208` |
+| `cap.pivot` | Projection | Transformación de filas a columnas por valores; agregación, selección y nombres. | `s174`, `o208` |
+| `cap.unpivot` | Projection | Transformación de columnas a filas; preservación de NULL y tipos. | `s174`, `o208` |
+| `cap.row-pattern-matching` | Filtering | Búsqueda declarativa de secuencias/patrones de filas ordenadas; partición y medidas. | `o208` |
+| `cap.relational-model-calculation` | Projection | Cálculo por reglas sobre modelo multidimensional de filas; dimensiones, medidas y dependencias. | `o208` |
+| `cap.regular-expression` | Filtering | Predicado/extracción/sustitución por expresiones regulares; dialecto, flags, collation y Unicode. | `m91`, `y103`, `s146`, `o208` |
+| `cap.fuzzy-string-matching` | Filtering | Comparación aproximada de texto; métrica, normalización, umbral y operador. | `p127`, `s146`, `o154`, `A-SQLFUZZY` |
+| `cap.prepared-statement` | Execution | Preparación y ejecución parametrizada; ámbito, tipos, posición/nombre, plan y limpieza. | `m116`, `y136`, `p175`, `s190`, `o110` |
+| `cap.cursor` | Execution | Cursor de resultados; scroll, hold, refcursor, vida, bloqueo y streaming. | `m58`, `y69`, `p175`, `s101`, `o106` |
+| `cap.multiple-result-sets` | Execution | Entrega de múltiples resultados de una invocación; orden, consumo, status y comportamiento de driver. | `m58`, `m116`, `y69`, `y136`, `s95`, `s190`, `o106` |
+| `cap.remote-query` | Join | Consulta remota mediante enlace/servidor/wrapper; credenciales, pushdown y límites transaccionales. | `m40`, `y41`, `p53`, `s61`, `s212`, `o111` |
+
+### MUTATION — Data mutation (21)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.insert` | Insert | Inserción de filas; VALUES/SELECT, una/múltiples filas, defaults, identidad y columnas omitidas. | `m110`, `y130`, `p162`, `s176`, `o199` |
+| `cap.multi-table-insert` | Insert | Inserción en múltiples destinos desde una operación; condiciones, orden, atomicidad y efectos. | `o199` |
+| `cap.update` | Update | Modificación de filas; expresiones, UPDATE FROM/JOIN, subconsultas, orden y límites. | `m110`, `y130`, `p162`, `s176`, `o199` |
+| `cap.delete` | Delete | Eliminación de filas; DELETE USING/JOIN, subconsultas y efectos referenciales. | `m110`, `y130`, `p162`, `s176`, `o199` |
+| `cap.multi-table-mutation` | Update/Delete | Modificar o borrar múltiples tablas en una sentencia; objetivos, orden y atomicidad. | `m110`, `y130`, `o199` |
+| `cap.truncate` | Delete | Vaciar tabla o particiones; DDL/DML, rollback, identidad, triggers y dependencias. | `m118`, `y139`, `p162`, `s80`, `o72` |
+| `cap.conflict-target-upsert` | Conflict handling | Inserción con resolución de conflicto de unicidad; objetivo, actualización/ignore, concurrencia y errores. | `m110`, `y130`, `p162`, `s176`, `o199` |
+| `cap.merge` | Merge | DML condicional por correspondencia de conjuntos; ramas, múltiples matches, concurrencia y resultados. | `y130`, `p162`, `s176`, `o199` |
+| `cap.replace-on-conflict` | Conflict handling | Sustitución por conflicto que puede borrar e insertar; defaults, identidad, triggers y cascadas. | `m110`, `y130`, `s176` |
+| `cap.ignore-mutation-error` | Partial success | Continuar o ignorar clases de error; advertencias, coerción y filas afectadas; no equivale a upsert. | `m110`, `y130`, `s44` |
+| `cap.insert-returning` | Returning | Devolver valores de filas insertadas; operación, conjunto/bind, cardinalidad, imagen y momento respecto a triggers. | `m110`, `y130`, `p162`, `s178`, `o202`, `A-RETURN` |
+| `cap.update-returning` | Returning | Devolver valores de filas actualizadas; imagen anterior/nueva, triggers, restricciones y orden. | `m110`, `y130`, `p162`, `s178`, `o202`, `A-RETURN` |
+| `cap.delete-returning` | Returning | Devolver valores de filas eliminadas; cardinalidad, imagen, multitabla y restricciones. | `m110`, `y130`, `p162`, `s178`, `o202`, `A-RETURN` |
+| `cap.merge-returning` | Returning | Devolver valores/acción de MERGE; ramas, imagen, output y limitaciones. | `p162`, `s178`, `o202` |
+| `cap.replace-returning` | Returning | Devolver valores de REPLACE; identidad nueva, filas, expresiones y efectos de sustitución. | `m110`, `A-RETURN` |
+| `cap.generated-value-retrieval` | Returning | Recuperación generada fuera o dentro de DML; identidad, ámbito conexión/sentencia, primer/último y múltiples filas. | `m116`, `y20`, `y136`, `s18`, `o202` |
+| `cap.affected-row-count` | Returning | Conteo de filas; matched/changed/inserted, warnings, opciones de conexión y lote. | `m116`, `y136`, `s178`, `o215` |
+| `cap.bulk-load` | Bulk operations | Carga o exportación de datos masivos vía SQL/protocolo; archivo/stream, CSV/binario/XML, permisos y formatos. | `m110`, `y130`, `p175`, `s176`, `o199` |
+| `cap.bulk-bind-mutation` | Bulk operations | Escritura por arrays, TVP o lotes; binding, rendimiento, resultados, atomicidad y driver. | `s59`, `s176`, `o199`, `o211`, `o213` |
+| `cap.partial-value-update` | Update | Modificación de subvalor/fragmento de LOB o documento; semántica lógica frente a optimización física. | `y97`, `p120`, `s57`, `s136`, `o146` |
+| `cap.mutation-error-logging` | Partial success | Registro de errores por fila/lote; continuar, rechazar, límites y errores no soportados. | `o211`, `y130`, `m110` |
+
+### TRANSACTION — Transactions and concurrency (17)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.transaction-lifecycle` | Lifecycle | Inicio, commit y rollback de unidad atómica; explícito/implícito, autocommit, chaining y mezcla de motores. | `m112`, `y132`, `p164`, `s180`, `o192` |
+| `cap.savepoint` | Lifecycle | Punto de recuperación parcial; creación, rollback, release, alcance y restricciones. | `m112`, `y132`, `p164`, `s180`, `o192` |
+| `cap.nested-transaction` | Lifecycle | Anidamiento/subtransacciones; independencia real, contador, rollback externo y propagación. | `p164`, `s180`, `o192` |
+| `cap.autonomous-transaction` | Lifecycle | Transacción independiente dentro de otra; commit y visibilidad separados, restricciones y bloqueo. | `o108`, `o192`, `p82` |
+| `cap.read-only-transaction` | Lifecycle | Modo de transacción read-only/read-write; operaciones permitidas, instantánea y deferral. | `m112`, `y132`, `p164`, `o195` |
+| `cap.transaction-isolation` | Isolation | Garantías de lectura/escritura concurrentes; nominal vs efectiva, statement/transaction snapshot y anomalías. | `m114`, `y134`, `p164`, `s182`, `o195` |
+| `cap.multiversion-concurrency` | Concurrency control | Mantenimiento de múltiples versiones para consistencia/lectura; MVCC/UNDO/version store y limpieza. | `m42`, `y43`, `y134`, `p164`, `s182`, `o195` |
+| `cap.transaction-consistent-snapshot` | Isolation | Instantánea consistente al inicio de transacción o sentencia; límites y momento de adquisición. | `m112`, `y132`, `p164`, `s182`, `o195` |
+| `cap.transaction-locking` | Locking | Bloqueos de fila, tabla, página, gap, rango, predicado, esquema u objeto; compatibilidad, granularidad y escalada. | `m114`, `y134`, `p167`, `s184`, `o197` |
+| `cap.explicit-row-lock` | Locking | Solicitud explícita de bloqueo sobre filas de consulta; modos, alcance, combinación con SQL y duración. | `m114`, `y134`, `p167`, `s184`, `o197` |
+| `cap.lock-wait-policy` | Locking | WAIT/NOWAIT/timeout/SKIP LOCKED/READPAST; omisión, bloqueo y error semánticamente distintos. | `m114`, `y134`, `p167`, `s184`, `o197` |
+| `cap.advisory-lock` | Locking | Bloqueo cooperativo de aplicación; nombre/clave, compartido/exclusivo, conexión/transacción y liberación. | `m114`, `y134`, `p167`, `s184`, `o197` |
+| `cap.optimistic-concurrency` | Concurrency control | Comprobación de versiones/condiciones antes de escritura; detección de conflictos, token y resultado. | `s24`, `s55`, `s187`, `o29`, `o149` |
+| `cap.deadlock-detection` | Error recovery | Detección y resolución de interbloqueos; víctima, error, prioridades y rollback. | `m114`, `y134`, `p169`, `s184`, `o197` |
+| `cap.transaction-error-state` | Error recovery | Estado tras fallo; errores de integridad, timeout/serialización, transacción abortada o no committable y diagnóstico. | `m116`, `y136`, `p169`, `s187`, `o215` |
+| `cap.distributed-transaction` | Distributed transaction | Coordinación de commit entre participantes; XA/2PC/MSDTC, estados preparados, coordinador y recuperación. | `m112`, `y132`, `p171`, `s180`, `o192` |
+| `cap.transactional-ddl` | Lifecycle | Rollback/atomicidad de DDL, commits implícitos y restricciones de transacción; atomic DDL no equivale a DDL reversible. | `m118`, `y118`, `y139`, `p173`, `s180`, `o192` |
+
+### TEMPORAL — Temporal data and history (19)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.temporal-arithmetic` | Application time | Operaciones de calendario/duración; precisión, DST, meses, truncado y series de fechas. | `m13`, `y83`, `p102`, `p110`, `s125`, `o133` |
+| `cap.time-zone-conversion` | Application time | Conversión entre zona/offset/instante; tablas de zonas, identificador y política DST. | `m13`, `m96`, `y14`, `y83`, `p102`, `p110`, `s125`, `o16`, `o133` |
+| `cap.database-clock` | System time | Tiempo de transacción, sentencia, reloj, local/UTC y granularidad; no equivale a tiempo de commit. | `p110`, `s115`, `s125`, `o121`, `o133`, `m71`, `y83` |
+| `cap.range-operations` | Temporal integrity | Operaciones sobre rangos/multirrangos: solapamiento, contención, límites, intersección, unión y agregación. | `p102` |
+| `cap.system-versioning` | System time | Captura automática de versiones históricas; periodo, fuente temporal, inclusión de columnas, historia y restricciones. | `m71`, `y85`, `y87`, `p107`, `s113`, `s115`, `s117`, `o121`, `o124` |
+| `cap.application-period` | Application time | Periodo de validez declarado; inicio/fin, intervalos, restricciones implícitas y visibilidad. | `m74`, `y85`, `y87`, `p105`, `s119`, `o127` |
+| `cap.temporal-nonoverlap` | Temporal integrity | Restricción de no solapamiento; igualdad por clave, límites de intervalo y coexistencia. | `m74`, `y85`, `p34`, `p105`, `s119`, `o127` |
+| `cap.temporal-foreign-key` | Temporal integrity | Integridad referencial de cobertura temporal; múltiples intervalos de destino, huecos y operadores. | `p34`, `p105`, `s119`, `o127` |
+| `cap.portion-of-period-mutation` | Application time | Modificar o borrar porción temporal con división/ajuste de filas; límites, integridad y efectos. | `m74`, `y85`, `p107`, `s119`, `o127` |
+| `cap.bitemporal-data` | Bitemporality | Combinar tiempo de sistema y aplicación; ejes independientes, consulta y reglas de integridad. | `m38`, `m76`, `y85`, `p107`, `s121`, `o127` |
+| `cap.system-time-query` | Historical query | Consulta de versiones por punto/intervalo de tiempo de sistema; AS OF, BETWEEN, ALL, límites y cero duración. | `m73`, `y85`, `p107`, `s115`, `o121`, `o124` |
+| `cap.valid-time-query` | Historical query | Consulta/visibilidad por periodo de validez de negocio; contexto, límites y filtrado temporal. | `m74`, `o127` |
+| `cap.historical-snapshot-query` | Historical query | Lectura consistente histórica por referencia lógica o temporal; SCN/UNDO y retención, distinta de historial persistente. | `o121`, `o124` |
+| `cap.historical-transaction-query` | Historical query | Consultar cambios/transacciones históricas; identificador, metadatos, fuente y permisos. | `o121`, `o124` |
+| `cap.history-retention` | Historical retention | Retención/purga de historia; plazo, espacio, automatización, administración de particiones y privilegios. | `m71`, `m77`, `m161`, `s117`, `s119`, `o124` |
+| `cap.history-storage-management` | Historical retention | Control de tabla/archivo de historia, índices, particiones, compresión, cuotas y suspend/resume. | `m77`, `s117`, `o124` |
+| `cap.historical-export` | Historical retention | Exportación/restauración incluyendo versiones históricas; opciones, consistencia y formatos. | `m77`, `m161` |
+| `cap.immutable-data` | System time | Restricción de modificación/borrado y retención protegida; alcance, excepciones y permisos, no auditoría absoluta. | `o65`, `o131`, `s122` |
+| `cap.tamper-evident-history` | System time | Verificación criptográfica de integridad de datos/historia; hashes, digest, anclaje, validación y garantías limitadas. | `s122`, `o131` |
+
+### SPECIALIZED — Specialized data operations (39)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.json-validation` | JSON | Comprobar sintaxis/validez de documentos JSON; raíz, tipos, duplicados y manejo de errores. | `m86`, `y97`, `p120`, `p123`, `s136`, `o146` |
+| `cap.json-schema-validation` | JSON | Validar documento frente a esquema; dialecto/versión, informe, restricciones y errores. | `y97`, `p123`, `s136`, `o146` |
+| `cap.json-query` | JSON | Navegación/extracción/predicados JSON; path, scalar/fragment, missing/null, coerción y error. | `m86`, `y97`, `p120`, `p123`, `s136`, `o146` |
+| `cap.json-construction` | JSON | Crear/serializar/agregar JSON; tipos, orden, duplicados, escapes y ausencia/NULL. | `m86`, `y97`, `p123`, `s136`, `o146` |
+| `cap.json-mutation` | JSON | Modificar propiedades/arrays JSON; paths, atomicidad y tratamiento de missing/null; no presupone I/O parcial. | `m86`, `y97`, `p120`, `s136`, `s138`, `o146` |
+| `cap.json-relational-projection` | JSON | Proyectar documento JSON como filas/columnas; tipos, cardinalidad, paths, anidamiento y errores. | `m86`, `y97`, `p123`, `s136`, `o146` |
+| `cap.json-containment` | JSON | Comparación/contención de estructuras JSON; igualdad, tipos, orden, operadores e índice. | `p120`, `y97`, `o146` |
+| `cap.json-storage-metrics` | JSON | Observar tamaño, espacio libre y representación/optimización física del documento. | `y97` |
+| `cap.document-relational-duality` | Document representation | Representación documental sobre tablas con DML elegible; relación, ETAG, concurrencia y mapeo. | `o149` |
+| `cap.document-api` | Document representation | API documental adicional a SQL; protocolo, operaciones, sesión y relación con almacenamiento. | `y167` |
+| `cap.key-value-operations` | Document representation | Crear, leer y modificar estructuras dinámicas clave-valor; tipo y anidamiento. | `m86`, `p125` |
+| `cap.xml-validation` | XML | Comprobar XML bien formado, documento/fragmento; errores y dependencias de parser. | `m88`, `y101`, `p125`, `s134`, `o144`, `A-XML` |
+| `cap.xml-schema-validation` | XML | Validación contra esquemas XML; registro, tipificación y restricciones de almacenamiento. | `m88`, `y101`, `p125`, `s134`, `o144`, `A-XML` |
+| `cap.xml-query` | XML | Consulta XPath/XQuery y extracción XML; versiones/subsets, namespaces, tipos y errores. | `m88`, `y101`, `p125`, `s134`, `o144` |
+| `cap.xml-mutation` | XML | Actualización de estructura XML; expresiones, escritura parcial y restricciones. | `m88`, `y101`, `s134` |
+| `cap.xml-construction` | XML | Construcción, serialización y agregación XML; documento/fragmento y namespaces. | `p125`, `s134`, `o144` |
+| `cap.xml-relational-projection` | XML | Proyectar XML como filas/columnas; paths, tipos y cardinalidad. | `p125`, `s134`, `o144` |
+| `cap.xml-transformation` | XML | Transformación de documento/XML a otro formato vía mecanismo declarativo; XSLT y dependencias. | `o144` |
+| `cap.spatial-validation` | Spatial | Validar geometría/geografía, SRID, dimensión, topología y formas admitidas. | `y94`, `o141` |
+| `cap.spatial-serialization` | Spatial | Importar/exportar geometrías; WKT/WKB/GeoJSON/GML/KML, precisión, SRID y dimensiones. | `m83`, `y94`, `p117`, `s132`, `o141` |
+| `cap.spatial-predicate` | Spatial | Predicados de relación espacial; intersección, contención, igualdad, CRS y modelo geométrico. | `m83`, `y94`, `p117`, `s132`, `o141` |
+| `cap.spatial-measurement` | Spatial | Distancia, área, longitud y métrica; unidades, planar/geodésica, precisión y restricciones. | `m83`, `y94`, `p117`, `s132`, `o141` |
+| `cap.spatial-operation` | Spatial | Buffer, envolvente y operaciones de conjuntos; modelo, tipos válidos y resultado. | `m83`, `y94`, `p117`, `s132`, `o141` |
+| `cap.spatial-transform` | Spatial | Transformación de coordenadas entre CRS; SRID, proyecciones y exactitud. | `y94`, `p117`, `s132`, `o141` |
+| `cap.spatial-nearest-neighbor` | Spatial | Consulta por proximidad espacial; métrica, operación exacta/aproximada y restricciones. | `o141` |
+| `cap.spatial-topology` | Spatial | Modelar topología y redes geométricas; conectividad, objetos y operaciones propias. | `p117`, `o141` |
+| `cap.raster-operations` | Spatial | Datos y operaciones raster; georreferenciación, formatos, dimensiones y extensión. | `p117`, `o19`, `o141` |
+| `cap.vector-distance` | Vector | Operadores de distancia/similitud vectorial; dimensión, métrica, normalización, precisión y errores. | `m89`, `p129`, `s141`, `o151` |
+| `cap.vector-exact-search` | Vector | Recuperación por cercanía exacta; métrica, orden, empates, filtros y coste. | `p129`, `s141`, `o151` |
+| `cap.vector-approximate-search` | Vector | Recuperación aproximada por cercanía; algoritmo, recall, restricciones y madurez. | `m89`, `p129`, `s141`, `o151`, `A-SQLVECTOR` |
+| `cap.embedding-generation` | Vector | Generación de embeddings mediante componente/modelo; tipos, dimensiones y dependencias; independiente de almacenar/buscar. | `p129`, `s141`, `o151` |
+| `cap.fulltext-search` | Full-text | Búsqueda lingüística; natural/boolean, frase, prefijo, expansión, relevancia y proximidad. | `m91`, `y103`, `p127`, `s144`, `o154` |
+| `cap.text-analysis` | Full-text | Tokenización, stemming, diccionarios, idiomas, stoplists, thesaurus, filtros documentales y resaltado. | `m91`, `y103`, `p127`, `s144`, `o154` |
+| `cap.hierarchy-traversal` | Hierarchy | Recorrido de jerarquías/path; ancestros/descendientes, ciclos, operaciones y orden. | `s147`, `o156` |
+| `cap.graph-definition` | Graph | Definir grafo de propiedades, nodos/aristas y correspondencia relacional; constraints e identidad; no es un tipo escalar genérico. | `s51`, `s147`, `o156` |
+| `cap.graph-pattern-query` | Graph | Consulta de patrones y recorridos de grafo; MATCH/GRAPH_TABLE, longitud, filtros y resultado. | `s147`, `o156` |
+| `cap.graph-shortest-path` | Graph | Recuperación de caminos cortos; peso, dirección, longitud y ciclos. | `s147`, `o156` |
+| `cap.graph-analytics` | Graph | Análisis especializado de grafos; algoritmos y componentes, sin inferir presencia en núcleo. | `o156` |
+| `cap.rdf-query` | Graph | Modelo RDF y consultas SPARQL; componentes y alcance semántico respecto a property graph. | `o156` |
+
+### SECURITY — Security and authorization (18)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.principal` | Principal | Identidad de usuario/login/rol; host, esquema, servidor/base, contenedor, ownership y atributos. | `m97`, `y112`, `p137`, `s155`, `o165` |
+| `cap.authentication` | Authentication | Métodos de autenticación; password, SCRAM/plugin, certificados, externa/centralizada, proxy, MFA y plataforma. | `m97`, `y115`, `p145`, `s155`, `o165` |
+| `cap.account-lifecycle` | Principal | Alta/baja, bloqueo, expiración, perfiles y límites de cuenta; estados y permisos. | `m97`, `y115`, `p137`, `s155`, `o165` |
+| `cap.role-membership` | Authorization | Roles, pertenencia, herencia, activación/default, roles obligatorios y delegación. | `m97`, `y112`, `p137`, `s155`, `o167` |
+| `cap.privilege-management` | Authorization | GRANT/REVOKE/DENY, objeto/columna/sistema, grant/admin option, ACL y default privileges. | `m97`, `y112`, `p137`, `p143`, `s157`, `o167` |
+| `cap.effective-permission-check` | Authorization | Determinar permisos efectivos de conexión/identidad; herencia, ownership, DENY, bypass y contexto. | `m102`, `y121`, `p153`, `s157`, `s167`, `o186` |
+| `cap.execution-security-context` | Authorization | DEFINER/INVOKER, EXECUTE AS, signed modules, trusted languages, secure roles, proxy y límites. | `m56`, `m97`, `y67`, `y112`, `p85`, `p143`, `s157`, `o167`, `o169` |
+| `cap.row-level-security` | Row policy | Aplicar filtros/bloqueos automáticos por fila; rol/comando, composición, bypass, CHECK y contexto. | `m99`, `y112`, `p140`, `s159`, `o172` |
+| `cap.column-sensitive-policy` | Row policy | Política dependiente de columna/etiqueta; acceso, predicado, clasificación y excepciones. | `o172`, `s159` |
+| `cap.data-masking` | Masking | Enmascarado/redacción de resultados; permisos de desenmascarado, contexto, no cifrado ni autorización por sí solo. | `y115`, `p147`, `s161`, `o172`, `o175` |
+| `cap.transport-encryption` | Encryption | Protección de transporte; TLS/certificados, cifrado nativo, verificación y configuración cliente. | `m97`, `y115`, `p147`, `s161`, `o175` |
+| `cap.storage-encryption` | Encryption | Cifrado en reposo a nivel de objeto, tablaspace, archivo o backup; clave, alcance y licenciamiento. | `m42`, `m100`, `y46`, `y115`, `p147`, `s161`, `o68`, `o175` |
+| `cap.client-side-encryption` | Encryption | Cifrado controlado por cliente y claves externas; driver, enclave, restricciones de consultas y permisos. | `s26`, `s161` |
+| `cap.cryptographic-functions` | Encryption | Funciones de cifrado, hash o manipulación criptográfica; tipos, claves y dependencias. | `p147`, `o175` |
+| `cap.key-management` | Encryption | Gestión de claves/certificados, keystores, rotación, privilegios y separación de datos. | `m100`, `y115`, `s161`, `o175` |
+| `cap.security-audit` | Audit | Registrar eventos de seguridad/actividad; alcance, éxito/fallo, políticas, retención y licenciamiento. | `m100`, `y115`, `p149`, `s163`, `o177` |
+| `cap.sql-firewall` | Firewall | Permitir/bloquear sentencias y caminos de conexión según política; modo log/enforce, alcance y licencia. | `y115`, `A-FIREWALL` |
+| `cap.security-label` | Authorization | Etiquetas o clasificación con proveedor/política; distinguir clasificación descriptiva de control real. | `p147`, `s164`, `o172` |
+
+### METADATA — Metadata and introspection (9)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.catalog-introspection` | Discovery | Consultar catálogos de elementos; nombres, tipos, restricciones, índices, tablas, particiones, rutinas y objetos especializados. | `m33`, `m52`, `m66`, `m79`, `m91`, `m102`, `y22`, `y36`, `y51`, `y63`, `y78`, `y89`, `y105`, `y121`, `y141`, `y158`, `y168`, `p23`, `p39`, `p55`, `p72`, `p96`, `p112`, `p132`, `p153`, `p177`, `s28`, `s46`, `s67`, `s86`, `s105`, `s127`, `s149`, `s167`, `s192`, `o31`, `o56`, `o75`, `o93`, `o114`, `o135`, `o159`, `o186`, `o218`, `o240` |
+| `cap.metadata-visibility-control` | Visibility | Visibilidad por permiso, ámbito, configuración, ocultación o definición cifrada; no inferir ausencia. | `m66`, `m163`, `y22`, `y121`, `p153`, `s91`, `s105`, `o31`, `o247`, `A-GIPK` |
+| `cap.definition-extraction` | Definition extraction | Reconstruir definición DDL/expresión/fuente; normalización, restricciones, omisiones y objetos inválidos. | `m17`, `m33`, `m52`, `m66`, `m161`, `y22`, `y118`, `p23`, `p39`, `p96`, `s105`, `o75`, `o114`, `A-NORMALIZE` |
+| `cap.data-dictionary-serialization` | Definition extraction | Diccionario transaccional o representación serializada de metadatos; acceso, atomicidad e identidad. | `y118` |
+| `cap.object-description` | Description | Comentarios/descripciones por objeto; ámbitos, alcance y distinta de metadato de negocio. | `m16`, `m101`, `y120`, `p149`, `s164`, `o181` |
+| `cap.object-annotation` | Annotation | Metadatos estructurados/propiedades extensibles, etiquetas y aplicaciones; alcance, tipo y asociación. | `y120`, `s164`, `o181`, `A-ANNOTATION` |
+| `cap.object-dependency-discovery` | Dependency | Descubrir dependencias declaradas/efectivas; binding, referencia dinámica, recursión y validez. | `p23`, `p96`, `s105`, `o114` |
+| `cap.result-metadata-inference` | Discovery | Inferir columnas, tipos y parámetros de resultados sin ejecución efectiva; fallos por SQL dinámico y contexto. | `s108`, `o114`, `m116` |
+| `cap.effective-capability-detection` | Effective capability detection | Inspección de producto, versión, edición, opciones, instalación, objeto, conexión y driver; licencia no inferible. | `m52`, `m163`, `y51`, `y141`, `p132`, `p177`, `s222`, `o240`, `o247` |
+
+### OPTIMIZATION — Optimization and diagnostics (16)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.estimated-plan` | Execution plan | Plan estimado sin ejecutar operación; formatos, cardinalidad, coste y limitaciones. | `m123`, `y146`, `p182`, `s197`, `o223` |
+| `cap.actual-execution-plan` | Execution plan | Plan y medidas de ejecución real; formatos, buffers, WAL, costes y riesgo de ejecutar DML. | `m123`, `y146`, `p182`, `s197`, `o223` |
+| `cap.optimizer-trace` | Monitoring | Registro de decisiones del optimizador; ámbito, límites, permisos y coste. | `m125`, `y146` |
+| `cap.optimizer-statistics` | Statistics | Estadísticas de tabla/columna/índice/partición; muestreo, histograma, cardinalidad, estado, extensión y mantenimiento. | `m126`, `y146`, `p184`, `s200`, `o226` |
+| `cap.optimizer-control` | Optimizer control | Hints, switches y parámetros de optimizador; alcance, versión, extensión y efectos. | `m128`, `y146`, `p182`, `s197`, `o228` |
+| `cap.plan-cache` | Plan management | Cache y reutilización de planes; generic/custom, parámetros, invalidación y observación. | `p182`, `s197`, `o223`, `y146` |
+| `cap.result-cache` | Plan management | Cache de resultados; invalidación, coherencia, determinismo y dependencia de versión. | `y146`, `o103`, `o223` |
+| `cap.plan-management` | Plan management | Capturar/imponer/evolucionar planes, guías, perfiles, baselines, advisory y requisitos. | `s197`, `o228` |
+| `cap.adaptive-execution` | Execution plan | Adaptación a parámetros y estadísticas de ejecución; compilación diferida, inlining, joins, skip scan y versión. | `s59`, `s197`, `o223`, `A-PGOPT` |
+| `cap.parallel-execution` | Execution plan | Ejecución/creación paralela; workers, batch, configuración, restricciones y recursos. | `p46`, `p182`, `s197`, `o91`, `o72` |
+| `cap.jit-execution` | Execution plan | Compilación nativa/JIT de operaciones o rutinas; build, requisitos y costes. | `p182`, `s55`, `s95` |
+| `cap.query-rewrite-optimization` | Optimizer control | Transformación de consulta, pushdown y sustitución elegible; coste y garantías. | `p53`, `p71`, `s197`, `o223` |
+| `cap.server-monitoring` | Monitoring | Métricas, actividad, esperas, bloqueos, IO, memoria, progreso y estado; permisos, datos estimados y retención. | `m128`, `m142`, `y141`, `y146`, `y168`, `p177`, `p187`, `s192`, `s213`, `o218`, `o240` |
+| `cap.statement-history` | Monitoring | Historial de cargas/consultas, tiempos, errores y métricas; límites, sampling, logs y módulos. | `m128`, `y146`, `p149`, `p187`, `s200`, `s213`, `o223`, `o228` |
+| `cap.diagnostic-log` | Monitoring | Logs general/error/slow/trace/alertas; nivel, retención, impacto e independencia de audit. | `m128`, `y146`, `p149`, `s213`, `o228` |
+| `cap.asynchronous-io` | Execution plan | Subsistema E/S asíncrona; operaciones aplicables, configuración y plataforma. | `A-PGOPT` |
+
+### RESILIENCE — Replication and recovery (23)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.transaction-log` | Change capture | Registro WAL/binlog/redo/undo; formato, posición, retención, cambios y alcance de recuperación. | `m133`, `y152`, `p189`, `o195`, `o232` |
+| `cap.physical-replication` | Replication | Copiar cambios físicos o bloques/log; versiones, sincronía, slots y lag. | `p189`, `s208`, `o235` |
+| `cap.logical-replication` | Replication | Propagar cambios lógicos, selectivos o por publicaciones; DDL, identidad, filtros y conflictos. | `m134`, `y152`, `p191`, `s210`, `o238` |
+| `cap.replication-topology` | Replication | Topología primary/replica, multi-source, cascada, peer, grupo/multi-primary; consistencia y disponibilidad. | `m134`, `m137`, `y152`, `y155`, `p189`, `p196`, `s208`, `s210`, `o235` |
+| `cap.replication-apply` | Replication | Aplicar cambios; modo asíncrono/síncrono/semi, paralelo, checkpoint, posición/GTID y conflictos. | `m134`, `m137`, `y152`, `p189`, `p191`, `s208`, `s210`, `o235` |
+| `cap.replication-filtering` | Replication | Selección de tablas, filas/columnas y cambios; funciones, snapshot inicial y restricciones. | `m134`, `y152`, `p191`, `s210`, `o238` |
+| `cap.change-data-capture` | Change capture | Exponer cambios con contenido/orden y posición; log, retención, consumidores, semántica y entrega. | `m136`, `y157`, `p194`, `s210`, `o238` |
+| `cap.change-tracking` | Change capture | Detectar filas modificadas/versión desde cursor, no necesariamente imagen completa de cambio. | `s210` |
+| `cap.change-event-streaming` | Change capture | Publicación de eventos de cambio hacia sistema de streaming; destino, estado, formato y madurez. | `A-SQLSTREAM` |
+| `cap.high-availability` | Failover | Redundancia de servicio y disponibilidad; clustering, standby, síncrono/asíncrono, instancia y plataforma. | `m137`, `y155`, `p189`, `p196`, `s208`, `o235` |
+| `cap.failover` | Failover | Promoción/conmutación; manual/automática, orquestación, pérdida potencial de datos y recuperación de conexión. | `m137`, `y155`, `p189`, `p196`, `s208`, `o235` |
+| `cap.read-routing` | Failover | Enrutamiento a réplica o servicio; lag, consistencia, políticas y requisitos de cliente. | `m137`, `y155`, `p196`, `o235` |
+| `cap.application-replay` | Failover | Continuidad/replay de sesión o transacción; elegibilidad, notificaciones y límites de repetición segura. | `o235` |
+| `cap.logical-backup` | Backup | Dump/export lógico de objetos/datos; consistencia, historia, metadatos, formatos y restauración. | `m142`, `y162`, `p198`, `s205`, `o232` |
+| `cap.physical-backup` | Backup | Copia física completa/incremental/diferencial; archivos, páginas, WAL/log, compresión y cifrado. | `m142`, `y162`, `p198`, `s205`, `o232` |
+| `cap.backup-validation` | Backup | Comprobar integridad y restaurabilidad de copia; alcance, checksums y verificación operativa. | `p198`, `s205`, `o232` |
+| `cap.database-cloning` | Backup | Clonar base/instalación/PDB; consistencia, alcance, datos excluidos y compatibilidad. | `y162`, `o232` |
+| `cap.restore` | Restore | Restauración lógica/física; alcance, plazos, archivos, objeto/tabla/partición/PDB y restricciones. | `m77`, `m142`, `y162`, `p198`, `s205`, `o232` |
+| `cap.crash-recovery` | Restore | Recuperación automática tras fallo; modelo de logging, redo/undo, durabilidad y excepciones. | `m42`, `m142`, `y162`, `p44`, `s202`, `s205`, `o192`, `o232` |
+| `cap.point-in-time-recovery` | Point-in-time recovery | Restaurar a tiempo/posición/SCN mediante copia y logs; retención, cobertura y granularidad. | `m142`, `y162`, `p198`, `s205`, `o232` |
+| `cap.object-recovery` | Restore | Recuperación de tabla/objeto borrado o estado anterior; Flashback Table/Drop, recycle bin y restricciones. | `o130`, `o232` |
+| `cap.transaction-compensation` | Restore | Compensar transacción confirmada con historial disponible; dependencias y efecto distinto de rollback. | `o124` |
+| `cap.database-snapshot` | Restore | Instantánea de base; lectura/restauración y dependencia de datos originales; no equivale a backup probado. | `s205`, `o130` |
+
+### ADMINISTRATION — Administration and resources (14)
+
+| Identificador canónico | Subfamilia | Definición y atributos relevantes | Trazabilidad |
+|---|---|---|---|
+| `cap.configuration-management` | Configuration | Variables/opciones globales/base/rol/sesión/transacción, persistencia, configuración efectiva y reinicio. | `m96`, `m142`, `y110`, `y165`, `p200`, `s190`, `o240` |
+| `cap.session-context` | Connections | Contexto de sesión, variables, identidad, schema, timezone, NLS, SQL mode, tags y limpieza al reutilizar. | `m96`, `y110`, `p143`, `p200`, `s159`, `s190`, `o169`, `o183` |
+| `cap.connection-management` | Connections | Sesiones, conexión, límites, timeout, terminación y observación; permisos y estado. | `m142`, `y165`, `p200`, `s192`, `o231` |
+| `cap.connection-pooling` | Connections | Reutilización de conexiones; reset, estado, transacciones y componentes externos. | `p196`, `s159`, `o169`, `o213` |
+| `cap.client-protocol` | Connections | Protocolo SQL/documental, binding, pipeline, MARS, múltiples resultados y gates de driver. | `m116`, `y136`, `y167`, `p175`, `s190`, `o213` |
+| `cap.resource-limits` | Resource management | Límites de usuario/conexión/sentencia, CPU/memoria/workers y cuotas; alcance y aplicabilidad. | `m97`, `m142`, `y165`, `p200`, `s202`, `o165`, `o231` |
+| `cap.resource-governance` | Resource management | Grupos de recursos/consumidores, prioridad, planes PDB, asignación y control de contención. | `y165`, `p200`, `s202`, `o231` |
+| `cap.component-lifecycle` | Components | Instalar/activar extensiones, plugins o componentes; versiones, permisos, dependencias y configuración. | `m40`, `m42`, `m142`, `y165`, `p132`, `s101`, `o240` |
+| `cap.table-maintenance` | Maintenance | ANALYZE/CHECK/OPTIMIZE/REPAIR/VACUUM, reorganización y comprobación estructural; bloqueo y motor. | `m142`, `y165`, `p186`, `s202`, `o226` |
+| `cap.checkpoint-management` | Maintenance | Control de checkpoint, flushing/archivado y recuperación; alcance y parámetros. | `p186`, `o232` |
+| `cap.storage-management` | Maintenance | Archivos, autoextend, cuotas, segmentos, espacio, filegroups, reubicación y monitorización. | `m44`, `y48`, `p55`, `s53`, `s202`, `o65`, `o75` |
+| `cap.database-upgrade` | Deployment | Migración/upgrade de versión, compatibilidad de datos, herramientas y requisitos. | `p198`, `o240` |
+| `cap.multitenant-container-management` | Deployment | Contenedores raíz/PDB y operaciones; aislamiento, licencias, clonación y planes de recursos. | `o179`, `o232` |
+| `cap.sharding` | Deployment | Distribuir datos entre nodos/shards; routing, claves, consistencia y herramienta externa vs nativa. | `p196`, `s212`, `o65`, `o235`, `m40`, `y43` |
+
+## 4. Hallazgos A6.1 integrados y referencias primarias
+
+Estos son los contrastes ya efectuados o asuntos abiertos en A6.1, no una nueva verificación sistemática. Los enlaces son rutas de consulta para A6.5, no evidencia versionada por cada celda. La situación de versiones/ediciones puede variar.
+
+### A-XML — MariaDB XMLTYPE
+
+Introducción documental 12.3, implementación inicial sin validación XML/XSD. Estado exacto de releases GA pendiente; no extrapolar equivalencia a Oracle.
+
+Capacidades: `cap.xml-type`, `cap.xml-validation`, `cap.xml-schema-validation`.
+
+Referencias: [Fuente 1](https://mariadb.com/docs/server/reference/data-types/string-data-types/xmltype).
+
+### A-VECTOR — MariaDB VECTOR
+
+Documentación de 11.7, un índice vectorial por tabla, columna NOT NULL y métrica/dimensiones; comprobar versión concreta y algoritmo.
+
+Capacidades: `cap.vector-index`.
+
+Referencias: [Fuente 1](https://mariadb.com/docs/server/reference/sql-structure/vectors/create-table-with-vectors).
+
+### A-MARIACTE — MariaDB CTE en DML
+
+UPDATE/DELETE con CTE desde 12.3 según notas consultadas; comprobar estado GA y referencia de versión.
+
+Capacidades: `cap.common-table-expression`.
+
+Referencias: [Fuente 1](https://mariadb.com/docs/release-notes/community-server/12.3/mariadb-12.3-changes-and-improvements).
+
+### A-RETURN — MariaDB RETURNING y diferencias DML
+
+INSERT y REPLACE RETURNING desde 10.5, DELETE con restricciones de sintaxis; verificar UPDATE y versión. Comparar imagen devuelta por SQL Server antes de triggers con la de PostgreSQL, sin deducir persistencia/commit.
+
+Capacidades: `cap.insert-returning`, `cap.update-returning`, `cap.delete-returning`, `cap.replace-returning`.
+
+Referencias: [Fuente 1](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/inserting-loading-data/insertreturning) · [Fuente 2](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/changing-deleting-data/replace) · [Fuente 3](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/changing-deleting-data/delete) · [Fuente 4](https://www.postgresql.org/docs/18/dml-returning.html) · [Fuente 5](https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql).
+
+### A-GIPK — MySQL clave primaria invisible generada
+
+GIPK InnoDB y variables sql_generate_invisible_primary_key / show_gipk_in_create_table_and_information_schema. Separar ausencia aparente, generación y visibilidad.
+
+Capacidades: `cap.generated-primary-key`, `cap.primary-key`, `cap.metadata-visibility-control`.
+
+Referencias: [Fuente 1](https://dev.mysql.com/doc/refman/8.4/en/create-table-gipks.html).
+
+### A-NORMALIZE — MySQL cambios silenciosos de declaración
+
+La definición efectiva puede cambiar respecto al DDL original; no garantizar round-trip textual.
+
+Capacidades: `cap.type-cast`, `cap.object-create`, `cap.definition-extraction`.
+
+Referencias: [Fuente 1](https://dev.mysql.com/doc/refman/8.4/en/silent-column-changes.html).
+
+### A-FKCHECK — MySQL comprobación de FK
+
+Reactivar foreign_key_checks no revalida filas existentes. Clasificar estado de aplicación y validación por separado.
+
+Capacidades: `cap.constraint-enforcement-control`, `cap.constraint-validation-control`.
+
+Referencias: [Fuente 1](https://dev.mysql.com/doc/refman/8.4/en/server-system-variables.html).
+
+### A-NULL — UNIQUE y NULL
+
+MySQL permite varios NULL, PostgreSQL ofrece NULLS NOT DISTINCT, SQL Server y Oracle tienen reglas distintas; revisar compuestos, claves completamente nulas y comparación textual; verificar MariaDB por separado.
+
+Capacidades: `cap.unique-constraint`.
+
+Referencias: [Fuente 1](https://dev.mysql.com/doc/refman/8.4/en/create-index.html) · [Fuente 2](https://www.postgresql.org/docs/18/indexes-unique.html) · [Fuente 3](https://learn.microsoft.com/en-us/sql/relational-databases/tables/unique-constraints-and-check-constraints) · [Fuente 4](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/constraint.html).
+
+### A-ARRAY — PostgreSQL arrays
+
+Tamaño y dimensionalidad declarados no se imponen como restricciones; comprobar medidas reales y validación por otros mecanismos.
+
+Capacidades: `cap.array-type`.
+
+Referencias: [Fuente 1](https://www.postgresql.org/docs/18/arrays.html).
+
+### A-FOREIGN — PostgreSQL tablas externas
+
+Restricciones declaradas en foreign tables no necesariamente se aplican localmente; cualificar por wrapper y conexión.
+
+Capacidades: `cap.foreign-table-integrity-declaration`.
+
+Referencias: [Fuente 1](https://www.postgresql.org/docs/18/sql-createforeigntable.html).
+
+### A-PGOPT — PostgreSQL 18 optimización
+
+E/S asíncrona y B-tree skip scan; revisar requisitos concretos y alcance antes de asignar soporte.
+
+Capacidades: `cap.adaptive-execution`, `cap.asynchronous-io`.
+
+Referencias: [Fuente 1](https://www.postgresql.org/docs/18/release-18.html).
+
+### A-SQLJSON — SQL Server 2025 JSON
+
+Documentación consultada indica GA de tipo JSON e índices; contrastar CU exacta, incompatibilidades y condiciones de clustered PK.
+
+Capacidades: `cap.json-index`.
+
+Referencias: [Fuente 1](https://learn.microsoft.com/en-us/sql/t-sql/data-types/json-data-type?view=sql-server-ver17) · [Fuente 2](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql).
+
+### A-SQLVECTOR — SQL Server 2025 vector
+
+Índices aproximados/VECTOR_SEARCH y media precisión con estado preview en la documentación consultada. Tipo/distancia/ANN se califican por separado y por CU.
+
+Capacidades: `cap.vector-index`, `cap.vector-approximate-search`.
+
+Referencias: [Fuente 1](https://learn.microsoft.com/en-us/sql/sql-server/sql-server-2025-release-notes?view=sql-server-ver17) · [Fuente 2](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-vector-index-transact-sql).
+
+### A-SQLFUZZY — SQL Server coincidencia difusa
+
+Notas consultadas indican GA desde CU11; revisar funciones, versionado y collation.
+
+Capacidades: `cap.fuzzy-string-matching`.
+
+Referencias: [Fuente 1](https://learn.microsoft.com/en-us/sql/sql-server/sql-server-2025-release-notes?view=sql-server-ver17).
+
+### A-SQLSTREAM — SQL Server Change Event Streaming
+
+Preview en notas consultadas; dependencia de destino y política de entrega pendientes.
+
+Capacidades: `cap.change-event-streaming`.
+
+Referencias: [Fuente 1](https://learn.microsoft.com/en-us/sql/sql-server/sql-server-2025-release-notes?view=sql-server-ver17).
+
+### A-ASSERT — Oracle SQL Assertions
+
+CREATE ASSERTION en RU 23.26.1 según New Features; investigar catálogo, estados, restricciones, transacción y COMPATIBLE.
+
+Capacidades: `cap.cross-table-assertion`.
+
+Referencias: [Fuente 1](https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/ru23_26_1.html) · [Fuente 2](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/create-assertion.html).
+
+### A-ENUM — Oracle dominios de enumeración
+
+Desde 23ai 23.4 según guía; matizar ausencia de ENUM general, distinguir reutilización y conjunto permitido.
+
+Capacidades: `cap.enumerated-value-set`, `cap.reusable-domain`.
+
+Referencias: [Fuente 1](https://docs.oracle.com/en/database/oracle/oracle-database/26/adfns/registering-application-data-usage-database.html).
+
+### A-DOMAIN — Oracle dominios multicolumna
+
+Propiedades de presentación/orden y asociación multicolumna; precisar límites, defaults, tipos y restricciones.
+
+Capacidades: `cap.multi-column-domain`.
+
+Referencias: [Fuente 1](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/create-domain.html) · [Fuente 2](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/domain_display.html).
+
+### A-ANNOTATION — Oracle anotaciones
+
+Nombre y valor opcional de metadatos de aplicación asociado a objetos; alcance y restricciones.
+
+Capacidades: `cap.object-annotation`.
+
+Referencias: [Fuente 1](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/annotations_clause.html).
+
+### A-UUID — Generación y validación UUID
+
+PostgreSQL 18 uuidv7 y Oracle UUID/IS_UUID, independientes del tipo físico; comprobar versiones exactas de variantes Oracle.
+
+Capacidades: `cap.uuid-generation`, `cap.uuid-validation`.
+
+Referencias: [Fuente 1](https://www.postgresql.org/docs/18/release-18.html) · [Fuente 2](https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/appdev_sql.html) · [Fuente 3](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/uuid.html) · [Fuente 4](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/is_uuid.html).
+
+### A-DEFAULT — Oracle DEFAULT ON NULL
+
+La referencia 26ai incluye FOR INSERT AND UPDATE, no equivalente a ON UPDATE genérico. Verificar RU y casos de triggers.
+
+Capacidades: `cap.default-on-null`, `cap.automatic-update-value`.
+
+Referencias: [Fuente 1](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-TABLE.html).
+
+### A-FIREWALL — Oracle SQL Firewall
+
+Políticas allowlist de sentencias y conexiones; separar de otros controles de seguridad y comprobar licenciamiento.
+
+Capacidades: `cap.sql-firewall`.
+
+Referencias: [Fuente 1](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlfw/sql-firewall-overview.html).
+
+## 5. Relaciones semánticas explícitas
+
+Las relaciones siguientes documentan límites o composición, no un grafo de ejecución ni compromisos de soporte. `independent` y `distinct` evitan inferencias; `composes`, `specializes`, `related` y `possible-mechanism` describen relaciones conceptuales o condicionales. Una alternativa no garantiza traducción sin pérdida. La lista se centra en relaciones relevantes para comparar y podrá completarse sin cambiar los IDs.
+
+| Capacidad | Relación | Capacidad relacionada | Motivo |
+|---|---|---|---|
+| `cap.identity-column` | alternative-mechanism / composes | `cap.sequence` | La secuencia puede alimentar un default o identidad; no toda secuencia pertenece a una columna. |
+| `cap.identity-column` | independent | `cap.primary-key` | Generación no implica unicidad ni clave lógica. |
+| `cap.generated-primary-key` | composes | `cap.identity-column` | Puede crear columna de identidad; el mecanismo concreto se califica por motor. |
+| `cap.generated-primary-key` | composes | `cap.primary-key` | Introduce una clave física efectiva. |
+| `cap.generated-primary-key` | composes | `cap.invisible-column` | La invisibilidad es una propiedad adicional, no identidad. |
+| `cap.generated-primary-key` | related | `cap.metadata-visibility-control` | Se puede ocultar en catálogo independientemente de SELECT *. |
+| `cap.generated-column` | distinct | `cap.column-default` | Derivación automática no equivale a default. |
+| `cap.default-on-null` | distinct | `cap.automatic-update-value` | NULL explícito no implica asignación ante cualquier UPDATE. |
+| `cap.uuid-type` | independent | `cap.uuid-generation` | Almacenamiento y algoritmo de generación separados. |
+| `cap.uuid-generation` | independent | `cap.uuid-validation` | Generar no equivale a validar valor dado. |
+| `cap.reusable-domain` | composes | `cap.enumerated-value-set` | Un dominio puede restringirse a enumeración. |
+| `cap.multi-column-domain` | specializes | `cap.reusable-domain` | Asocia propiedades a varias columnas; no presupone soporte escalar equivalente. |
+| `cap.array-type` | composes | `cap.check-constraint` | Puede necesitar comprobación de dimensiones explícita. |
+| `cap.foreign-key` | composes | `cap.referential-action` | Acciones parametrizadas sobre borrado/actualización. |
+| `cap.foreign-key` | related | `cap.constraint-validation-control` | Existencia y validación son independientes. |
+| `cap.constraint-enforcement-control` | independent | `cap.constraint-validation-control` | Enforcement de datos nuevos no demuestra validación histórica. |
+| `cap.constraint-optimizer-trust` | independent | `cap.constraint-validation-control` | Confianza no equivale a verificación. |
+| `cap.cross-table-assertion` | distinct | `cap.foreign-key` | Predicado general no equivale a una referencia ordinaria. |
+| `cap.conditional-uniqueness` | possible-mechanism | `cap.predicate-index` | Índice parcial puede materializar semántica; revisar NULL. |
+| `cap.conditional-uniqueness` | possible-mechanism | `cap.expression-index` | Expresión CASE puede reproducir casos; alcance no universal. |
+| `cap.unique-constraint` | related | `cap.constraint-index-association` | Unicidad declarada e índice físico no son sinónimos. |
+| `cap.index-optimizer-exclusion` | distinct | `cap.index-disable` | Excluir elección conservando mantenimiento no es deshabilitar. |
+| `cap.partitioning` | distinct | `cap.distributed-table` | Particionar no implica distribución. |
+| `cap.partitioning` | related | `cap.partition-index-alignment` | Reglas de alineación y unicidad global/local. |
+| `cap.partition-exchange` | specializes | `cap.partition-lifecycle` | Intercambio requiere criterios y validación propios. |
+| `cap.materialized-view` | independent | `cap.view-query-rewrite` | Persistencia no implica sustitución automática de consultas. |
+| `cap.materialized-view` | composes | `cap.index` | Índices pueden ser parte del mecanismo materializado. |
+| `cap.routine-package` | related | `cap.session-context` | El estado de paquete puede persistir por sesión. |
+| `cap.dml-trigger` | distinct | `cap.statement-rewrite-rule` | Reescritura frente a ejecución de código. |
+| `cap.durable-message-queue` | distinct | `cap.event-notification` | Notificación no implica persistencia ni entrega. |
+| `cap.full-outer-join` | distinct | `cap.left-right-outer-join` | Preservar ambos lados requiere semántica propia. |
+| `cap.offset-pagination` | alternative | `cap.keyset-pagination` | Continuación por clave no siempre equivale a desplazamiento. |
+| `cap.merge` | distinct | `cap.conflict-target-upsert` | Correspondencia de conjuntos frente a arbitraje de conflictos. |
+| `cap.replace-on-conflict` | distinct | `cap.conflict-target-upsert` | Borrar e insertar no equivale a actualizar. |
+| `cap.insert-returning` | related | `cap.generated-value-retrieval` | Devolver filas durante INSERT no equivale a un valor escalar de sesión. |
+| `cap.update-returning` | related | `cap.dml-trigger` | Imagen antes/después, efectos de trigger y resultados no persistidos. |
+| `cap.delete-returning` | related | `cap.transaction-lifecycle` | Devolver filas no prueba commit. |
+| `cap.mutation-error-logging` | related | `cap.transaction-error-state` | Continuación parcial no implica transacciones autónomas. |
+| `cap.transactional-ddl` | related | `cap.transaction-lifecycle` | Atomicidad de DDL no equivale a rollback de transacción de usuario. |
+| `cap.transaction-isolation` | independent | `cap.multiversion-concurrency` | El mecanismo MVCC no establece por sí solo nivel de aislamiento. |
+| `cap.lock-wait-policy` | related | `cap.explicit-row-lock` | NOWAIT/SKIP LOCKED/READPAST no son intercambiables. |
+| `cap.optimistic-concurrency` | possible-mechanism | `cap.row-version-token` | Token no implica control automático de concurrencia. |
+| `cap.system-versioning` | composes | `cap.system-time-query` | Mantener historial y capacidad de consultar son distintas. |
+| `cap.bitemporal-data` | composes | `cap.system-versioning` | Eje de sistema, por mecanismo o alternativa contextual. |
+| `cap.bitemporal-data` | composes | `cap.application-period` | Eje de validez de negocio independiente. |
+| `cap.temporal-foreign-key` | related | `cap.temporal-nonoverlap` | Cobertura referencial no equivale a mera ausencia de solapamiento. |
+| `cap.system-time-query` | distinct | `cap.historical-snapshot-query` | Consulta de historial gestionado frente a lectura por SCN/UNDO u otro snapshot. |
+| `cap.system-versioning` | distinct | `cap.change-data-capture` | Historial consultable no equivale a eventos de cambios. |
+| `cap.history-retention` | independent | `cap.immutable-data` | Retener historial no lo hace inmutable. |
+| `cap.immutable-data` | independent | `cap.tamper-evident-history` | Restricción DML no equivale a evidencia criptográfica. |
+| `cap.json-type` | independent | `cap.json-validation` | Tipo y validación textual/esquema separadas. |
+| `cap.json-query` | independent | `cap.json-index` | Consultar caminos no obliga a índice especializado. |
+| `cap.json-mutation` | related | `cap.partial-value-update` | Mutación lógica no implica actualización física in-place. |
+| `cap.json-schema-validation` | specializes | `cap.json-validation` | Validación estructural adicional respecto a sintaxis. |
+| `cap.document-relational-duality` | related | `cap.json-type` | Representación documental sobre tablas, no segundo almacén independiente. |
+| `cap.xml-type` | independent | `cap.xml-schema-validation` | XMLTYPE no implica capacidad XSD. |
+| `cap.spatial-type` | independent | `cap.spatial-transform` | Almacenar SRID no implica transformar CRS. |
+| `cap.spatial-measurement` | related | `cap.spatial-type` | Modelo planar/geodésico afecta métricas. |
+| `cap.vector-type` | independent | `cap.vector-distance` | Almacenamiento separado de operadores. |
+| `cap.vector-approximate-search` | related | `cap.vector-index` | Índice acelera bajo condiciones; aproximado no equivale a exacto. |
+| `cap.vector-exact-search` | distinct | `cap.vector-approximate-search` | Garantía de exactitud frente a recall. |
+| `cap.vector-type` | independent | `cap.embedding-generation` | Almacenar vectores no genera embeddings. |
+| `cap.fulltext-search` | related | `cap.fulltext-index` | Semántica de búsqueda e índice se califican separadamente. |
+| `cap.graph-definition` | related | `cap.graph-pattern-query` | Definir grafo no garantiza cualquier lenguaje de consulta. |
+| `cap.row-level-security` | related | `cap.privilege-management` | Política por fila complementa permisos; bypass puede aplicar. |
+| `cap.data-masking` | distinct | `cap.storage-encryption` | Ocultar resultado no cifra almacenamiento. |
+| `cap.object-description` | distinct | `cap.object-annotation` | Comentario libre frente a propiedades estructuradas. |
+| `cap.catalog-introspection` | related | `cap.effective-capability-detection` | Catálogo es fuente, no prueba universal de capacidad. |
+| `cap.definition-extraction` | related | `cap.metadata-visibility-control` | DDL reconstruida depende de permisos/configuración. |
+| `cap.estimated-plan` | distinct | `cap.actual-execution-plan` | Medición real puede ejecutar DML. |
+| `cap.optimizer-statistics` | distinct | `cap.unique-constraint` | Estimación no constituye integridad. |
+| `cap.logical-replication` | related | `cap.change-data-capture` | Pueden usar un registro común; contrato de consumo distinto. |
+| `cap.change-tracking` | distinct | `cap.change-data-capture` | Indicar cambio no garantiza imagen completa. |
+| `cap.replication-topology` | distinct | `cap.physical-backup` | Replicación puede propagar pérdida; no copia recuperable. |
+| `cap.point-in-time-recovery` | related | `cap.physical-backup` | Necesita base recuperable y registros suficientes. |
+| `cap.failover` | independent | `cap.application-replay` | Restablecer conexión no garantiza repetir operación con seguridad. |
+| `cap.connection-pooling` | related | `cap.session-context` | Reset/aislamiento de sesión requiere control. |
+| `cap.distributed-transaction` | independent | `cap.remote-query` | Consulta remota no garantiza commit distribuido. |
+
+## 6. Incertidumbres conservadas y traspaso a A6.4/A6.5
+
+- MariaDB: fijar versión estable de referencia y distinguir líneas 11.x/12.x y estado GA; precisar XMLTYPE, CTE DML, RETURNING por operación, motores de almacenamiento y plugins. Completar administración, recuperación y motores históricos; no confirmar automáticamente prestaciones de motores listados.
+- MySQL: 8.4 LTS Community como referencia, distinguir NDB y productos comerciales; GIPK, normalización, FK no estándar y revalidación; versiones/ediciones de complementos, charset y límites físicos.
+- PostgreSQL: 18 como referencia; comprobar NOT ENFORCED/NOT VALID por restricción, arrays, FDW, rangos temporales y sus claves, extensión PostGIS/pgvector/otras (versiones, instalación, permisos); no atribuir a core capacidades externas.
+- SQL Server: 2025 17.x instalado, no Azure/Fabric por defecto. Precisar RTM/CU, preview/GA, edición, compatibilidad, platform, JSON/vector/fuzzy/streaming, OUTPUT con triggers, Agent/Broker, RCSI/SNAPSHOT, ledger y driver.
+- Oracle: 26ai con RU/COMPATIBLE y compatibilidad 19c/21c/23ai; assertions, dominios, UUID, DEFAULT ON NULL, nuevas acciones referenciales y DML, licencias/ediciones/options, multitenant, JSON/vector/grafo y driver. No deducir entitlement a partir del catálogo.
+- Transversal: comportamiento NULL/empty string/colación, coerción y normalización, zonas temporales, identidad/clave efectiva, estados de constraints, unicidad global, efectos DML, atomicidad, errores, bloqueos y reintentos, distinción audit/CDC/historia/backup. Precisar portabilidad direccional, no convertir equivalencia funcional en identidad semántica.
+- Fuente sources.md: corregir la indicación obsoleta «Oracle: pending independent research» en el cierre; sus 181 URLs no son 181 afirmaciones verificadas. La auditoría A6.1 distinguía 8 individualmente revisadas previamente y 173 objetivos. Mantener referencia original, versión, dependencia, limitación, catálogo y estado de evidencia por celda.
+- A6.4: matriz de una fila por capacidad, cinco perfiles de referencia, clasificación native/partial/equivalent/emulable/unavailable/pending separada del estado efectivo y evidencia. Ante incertidumbre, pending. A6.5: contraste sistemático y exactitud de fuentes. A6.6: revisar granularidad/exhaustividad semántica y relaciones. No se realiza ninguna de estas fases aquí.
+
+## 7. Control de trazabilidad y límites
+
+Se han detectado 371 viñetas de inventario entre los cinco documentos, incluidas 4 viñetas de límites/metodología que se conservan explícitamente sin convertirlas en capacidades. Las restantes 367 tienen al menos un enlace inverso a capacidad. Se incluyen además referencias de cierre cuando aportan condiciones de descubrimiento y 22 entradas de contraste A6.1. Se comprobó que los 370 identificadores son únicos y que los destinos de las 78 relaciones existen.
+
+Este control es estructural, no prueba que cada atributo de cada viñeta esté semánticamente agotado ni que sea correcto el enunciado original. En particular, los detalles de mecanismo, límites numéricos, versiones, atributos y catálogos no se copian todos literalmente; se conservan por trazabilidad de la viñeta completa y deben calificarse al preparar la matriz. No sustituir este control por la auditoría A6.6. No se ha ejecutado motor alguno. El archivo base carece de historial Git completo, por lo que no se ha ejecutado el verificador histórico.
+
+Notas de alcance que no constituyen capacidades:
+- `m104`: Separa autorización física de negocio; comentarios no son metadatos de negocio.
+- `m145`: Replicación no equivale a backup.
+- `m146`: Administración documentada no obliga a ARP a administrarla.
+- `m166`: Estado preliminar y límites de verificación.
+
+## 8. Apéndice: índice inverso de los inventarios
+
+Rango de líneas de cada viñeta (numeración 1-based en el archivo original), comienzo abreviado para identificarla y capacidades destino. Se incluye el principio de cada viñeta como cita de trazabilidad, no como declaración verificada. Las referencias de consolidación generales permanecen en el original; se incorporan específicamente las que se han utilizado.
+
+### mariadb.md
+
+| Ref. | Líneas | Inicio de viñeta | Capacidades o regla |
+|---|---:|---|---|
+| `m8` | 8–9 | Integers: TINYINT, SMALLINT, MEDIUMINT, INT, BIGINT (8, 16, 24, 32, 64 bits); signed and unsigned; | `cap.integer-type`, `cap.boolean-type`, `cap.type-cast` |
+| `m10` | 10–10 | Exact decimal: DECIMAL, NUMERIC, DEC, FIXED; precision, scale and sign. Approximate FLOAT, DOUBLE, REAL. | `cap.decimal-type`, `cap.floating-point-type` |
+| `m11` | 11–11 | BIT; CHAR, VARCHAR and national variants; BINARY, VARBINARY; TINY/TEXT/MEDIUM/LONG text and blob families… | `cap.bit-string-type`, `cap.character-type`, `cap.large-text-type`, `cap.binary-type`, `cap.large-binary-type` |
+| `m12` | 12–12 | ENUM and SET: ordered declared members; SET permits multiple selections. | `cap.enumerated-value-set`, `cap.multi-valued-enumeration` |
+| `m13` | 13–13 | DATE, TIME (including durations), DATETIME, TIMESTAMP, YEAR; fractional precision and timezone behavior. | `cap.date-type`, `cap.time-type`, `cap.timestamp-type`, `cap.year-type`, `cap.interval-type`, `cap.temporal-arithmetic`, `cap.time-zone-conversion` |
+| `m14` | 14–14 | UUID, INET4, INET6, JSON, spatial types, VECTOR, XMLTYPE (version-dependent); Oracle compatibility aliase… | `cap.uuid-type`, `cap.network-address-type`, `cap.json-type`, `cap.xml-type`, `cap.spatial-type`, `cap.vector-type`, `cap.network-address-conversion` |
+| `m15` | 15–15 | Anchored procedural types TYPE OF and ROW TYPE OF; do not assume ordinary column support. | `cap.anchored-type` |
+| `m16` | 16–16 | Column name, ordinal, nullability, comment, charset, collation, invisible, compression and engine options… | `cap.character-encoding`, `cap.collation`, `cap.column`, `cap.invisible-column`, `cap.storage-compression`, `cap.object-description` |
+| `m17` | 17–18 | Defaults: absent, NULL, typed literal, expression, function, sequence and permitted column references; | `cap.column-default`, `cap.automatic-update-value`, `cap.definition-extraction` |
+| `m19` | 19–19 | Generated columns: VIRTUAL and PERSISTENT/STORED, expression, dependencies and index restrictions. | `cap.generated-column` |
+| `m20` | 20–21 | AUTO_INCREMENT versus independent sequences: start, increment, bounds, cycle, cache, type, engine and sta… | `cap.identity-column`, `cap.sequence` |
+| `m25` | 25–25 | Primary and unique keys, composite ordered components, NOT NULL, column/table CHECK, named constraints. | `cap.primary-key`, `cap.unique-constraint`, `cap.not-null-constraint`, `cap.check-constraint` |
+| `m26` | 26–27 | Foreign keys: ordered source/target mappings, cross-schema and self references, supporting indexes; | `cap.foreign-key`, `cap.referential-action`, `cap.constraint-index-association` |
+| `m28` | 28–28 | Nullable composite references, engine and partition restrictions; cascades do not activate triggers. | `cap.referential-action` |
+| `m29` | 29–29 | Constraint existence differs from enforcement and historical validation; session checks can be disabled. | `cap.constraint-enforcement-control`, `cap.constraint-validation-control` |
+| `m30` | 30–31 | Index dimensions: primary/unique/nonunique, BTREE/HASH/RTREE, FULLTEXT/SPATIAL/VECTOR, composite, | `cap.index`, `cap.composite-index`, `cap.prefix-index`, `cap.expression-index`, `cap.fulltext-index`, `cap.spatial-index`, `cap.index-storage-options` |
+| `m32` | 32–32 | Ignored indexes remain maintained; optimizer visibility is independent of integrity enforcement. | `cap.index-optimizer-exclusion` |
+| `m33` | 33–34 | Catalogs: TABLE_CONSTRAINTS, KEY_COLUMN_USAGE, REFERENTIAL_CONSTRAINTS, CHECK_CONSTRAINTS, STATISTICS, | `cap.catalog-introspection`, `cap.definition-extraction` |
+| `m38` | 38–39 | Permanent, temporary, partitioned, system-versioned, application-period, bitemporal, external, distribute… | `cap.table`, `cap.temporary-table`, `cap.external-table`, `cap.distributed-table`, `cap.bitemporal-data` |
+| `m40` | 40–41 | Engines to review: InnoDB, Aria, MyISAM, MEMORY, ARCHIVE, CSV, BLACKHOLE, MERGE, CONNECT, FederatedX, | `cap.external-table`, `cap.distributed-table`, `cap.storage-engine`, `cap.columnar-storage`, `cap.memory-optimized-storage`, `cap.remote-query`, `cap.component-lifecycle`, `cap.sharding` |
+| `m42` | 42–43 | Availability depends on release, distribution and plugins. Transactions, rollback, locking, recovery, | `cap.storage-engine`, `cap.storage-compression`, `cap.multiversion-concurrency`, `cap.storage-encryption`, `cap.crash-recovery`, `cap.component-lifecycle` |
+| `m44` | 44–46 | Table options: ENGINE, charset/collation, ROW_FORMAT, AUTO_INCREMENT, COMMENT, size hints, CHECKSUM, | `cap.character-encoding`, `cap.collation`, `cap.storage-engine`, `cap.tablespace`, `cap.table-storage-options`, `cap.storage-compression`, `cap.index-storage-options`, `cap.storage-management` |
+| `m47` | 47–48 | Partition methods: RANGE/LIST (including COLUMNS), HASH/KEY (including LINEAR), SYSTEM_TIME; | `cap.partitioning`, `cap.subpartitioning`, `cap.partition-boundary-control`, `cap.partition-storage-options` |
+| `m49` | 49–50 | Partition constraints: engine compatibility, foreign-key incompatibility, unique keys include partition | `cap.partition-index-alignment` |
+| `m51` | 51–51 | ADD/DROP/REORGANIZE/COALESCE/EXCHANGE/CONVERT partitions, REMOVE PARTITIONING and validation options. | `cap.partition-lifecycle`, `cap.partition-exchange` |
+| `m52` | 52–52 | Discovery: TABLES, ENGINES, PLUGINS, PARTITIONS, FILES; SHOW ENGINES/PLUGINS/TABLE STATUS/CREATE TABLE. | `cap.catalog-introspection`, `cap.definition-extraction`, `cap.effective-capability-detection` |
+| `m56` | 56–57 | Views: ordinary, updatable, insertable, read-only, nested and multitable; MERGE/TEMPTABLE/UNDEFINED; | `cap.view`, `cap.updatable-view`, `cap.materialized-view`, `cap.partitioned-view`, `cap.execution-security-context` |
+| `m58` | 58–59 | Procedures, stored functions, aggregate functions and external UDFs; IN/OUT/INOUT, defaults where support… | `cap.stored-function`, `cap.stored-procedure`, `cap.user-defined-aggregate`, `cap.external-routine`, `cap.routine-parameter`, `cap.routine-result`, `cap.routine-language`, `cap.routine-exception-handling`, `cap.dynamic-sql`, `cap.cursor`, `cap.multiple-result-sets` |
+| `m60` | 60–60 | Routine declarations of determinism and SQL access are not necessarily verified guarantees. | `cap.stored-function`, `cap.routine-execution-properties` |
+| `m61` | 61–61 | Packages: specification/body, public/private routines, variables, initialization, session state and diale… | `cap.routine-package` |
+| `m62` | 62–63 | Triggers: BEFORE/AFTER INSERT/UPDATE/DELETE, row-level OLD/NEW, ordering, multiple triggers and | `cap.dml-trigger` |
+| `m64` | 64–65 | Scheduled events: once/repeated, start/end, interval, retention, enabled state, replication, timezone, | `cap.scheduled-job` |
+| `m66` | 66–67 | Discovery: VIEWS, ROUTINES, PARAMETERS, TRIGGERS, EVENTS, mysql.func and relevant SHOW CREATE/STATUS comm… | `cap.routine-dependency-management`, `cap.catalog-introspection`, `cap.metadata-visibility-control`, `cap.definition-extraction` |
+| `m71` | 71–72 | System versioning: explicit/implicit ROW START/END, PERIOD FOR SYSTEM_TIME, history retention, | `cap.database-clock`, `cap.system-versioning`, `cap.history-retention` |
+| `m73` | 73–73 | Historical queries: AS OF, BETWEEN, FROM/TO, ALL; current versus historical rows. | `cap.system-time-query` |
+| `m74` | 74–75 | Application periods: start/end, implicit constraints, ADD/DROP PERIOD, WITHOUT OVERLAPS, | `cap.application-period`, `cap.temporal-nonoverlap`, `cap.portion-of-period-mutation`, `cap.valid-time-query` |
+| `m76` | 76–76 | Bitemporal tables combine system and application time. Historical retention is not immutable audit eviden… | `cap.bitemporal-data` |
+| `m77` | 77–78 | History administration: DELETE HISTORY, historical partitions, time/size rotation, automatic partitions, | `cap.automatic-partition-creation`, `cap.history-retention`, `cap.history-storage-management`, `cap.historical-export`, `cap.restore` |
+| `m79` | 79–79 | Discovery: TABLES, COLUMNS, PERIODS, KEY_PERIOD_USAGE, PARTITIONS, mysql.transaction_registry and SHOW CR… | `cap.catalog-introspection` |
+| `m83` | 83–85 | Spatial: GEOMETRY, POINT, LINESTRING, POLYGON, multi-types and collections; SRID, WKT/WKB/GeoJSON, | `cap.spatial-type`, `cap.spatial-index`, `cap.spatial-serialization`, `cap.spatial-predicate`, `cap.spatial-measurement`, `cap.spatial-operation` |
+| `m86` | 86–87 | JSON: textual alias, validation, JSONPath, extraction, modification, construction, aggregation, JSON_TABL… | `cap.json-type`, `cap.dynamic-key-value-type`, `cap.json-index`, `cap.json-validation`, `cap.json-query`, `cap.json-construction`, `cap.json-mutation`, `cap.json-relational-projection`, `cap.key-value-operations` |
+| `m88` | 88–88 | XML: text, EXTRACTVALUE, UPDATEXML; version-dependent XMLTYPE requires separate qualification. | `cap.xml-type`, `cap.xml-validation`, `cap.xml-schema-validation`, `cap.xml-query`, `cap.xml-mutation` |
+| `m89` | 89–90 | Vector: fixed dimension, float32 components, vector indexes, Euclidean/cosine distance, M and DISTANCE; | `cap.vector-type`, `cap.vector-index`, `cap.vector-distance`, `cap.vector-approximate-search` |
+| `m91` | 91–92 | Full-text: MATCH AGAINST, natural language/boolean/query expansion, stopwords, token limits, Mroonga; | `cap.fulltext-index`, `cap.regular-expression`, `cap.fulltext-search`, `cap.text-analysis`, `cap.catalog-introspection` |
+| `m96` | 96–96 | Database/schema namespace, qualified names, identifier case rules, server/session SQL mode and timezone. | `cap.namespace`, `cap.time-zone-conversion`, `cap.configuration-management`, `cap.session-context` |
+| `m97` | 97–98 | Users and host-qualified accounts, authentication plugins, roles, nested/default/active roles, PUBLIC, | `cap.principal`, `cap.authentication`, `cap.account-lifecycle`, `cap.role-membership`, `cap.privilege-management`, `cap.execution-security-context`, `cap.transport-encryption`, `cap.resource-limits` |
+| `m99` | 99–99 | No general native row-policy facility equivalent to PostgreSQL RLS; filtered views/routines are alternati… | `cap.row-level-security` |
+| `m100` | 100–100 | Audit plugins, encryption at rest and key management depend on installation/configuration. | `cap.storage-encryption`, `cap.key-management`, `cap.security-audit` |
+| `m101` | 101–101 | Comments on tables, columns, indexes, partitions, routines and events; character sets and collations. | `cap.character-encoding`, `cap.collation`, `cap.object-description` |
+| `m102` | 102–103 | Discovery: SCHEMATA, USER/SCHEMA/TABLE/COLUMN_PRIVILEGES, APPLICABLE_ROLES, ENABLED_ROLES, | `cap.effective-permission-check`, `cap.catalog-introspection` |
+| `m104` | 104–104 | Physical authorization differs from application authorization; physical comments are not business metadat… | Separa autorización física de negocio; comentarios no son metadatos de negocio. |
+| `m108` | 108–109 | Queries: projection, predicates, subqueries, joins, grouping/HAVING/ROLLUP, UNION/INTERSECT/EXCEPT, | `cap.projection`, `cap.predicate`, `cap.subquery`, `cap.inner-join`, `cap.left-right-outer-join`, `cap.full-outer-join`, `cap.cross-join`, `cap.set-union`, `cap.set-intersection`, `cap.set-difference`, `cap.distinct`, `cap.grouping`, `cap.aggregate-function`, `cap.grouping-sets`, `cap.window-function`, `cap.common-table-expression`, `cap.recursive-query`, `cap.ordering`, `cap.offset-pagination` |
+| `m110` | 110–111 | Writes: INSERT (single/multiple/select), UPDATE/DELETE (including multitable), IGNORE, ON DUPLICATE KEY U… | `cap.insert`, `cap.update`, `cap.delete`, `cap.multi-table-mutation`, `cap.conflict-target-upsert`, `cap.replace-on-conflict`, `cap.ignore-mutation-error`, `cap.insert-returning`, `cap.update-returning`, `cap.delete-returning`, `cap.replace-returning`, `cap.bulk-load`, `cap.mutation-error-logging` |
+| `m112` | 112–113 | Transactions: BEGIN/START, COMMIT/ROLLBACK, autocommit, savepoints, read-only/read-write, consistent snap… | `cap.transaction-lifecycle`, `cap.savepoint`, `cap.read-only-transaction`, `cap.transaction-consistent-snapshot`, `cap.distributed-transaction` |
+| `m114` | 114–115 | Isolation: READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE; MVCC, row/gap/metadata/table… | `cap.transaction-isolation`, `cap.transaction-locking`, `cap.explicit-row-lock`, `cap.lock-wait-policy`, `cap.advisory-lock`, `cap.deadlock-detection` |
+| `m116` | 116–117 | Execution: PREPARE/EXECUTE/DEALLOCATE, EXECUTE IMMEDIATE, bound values, LAST_INSERT_ID, ROW_COUNT, | `cap.dynamic-sql`, `cap.prepared-statement`, `cap.multiple-result-sets`, `cap.generated-value-retrieval`, `cap.affected-row-count`, `cap.transaction-error-state`, `cap.result-metadata-inference`, `cap.client-protocol` |
+| `m118` | 118–119 | DDL: CREATE/ALTER/DROP/RENAME/TRUNCATE, LIKE, AS SELECT, online algorithms/locking, conditional creation | `cap.object-create`, `cap.object-alter`, `cap.object-drop`, `cap.object-rename`, `cap.table-clone-definition`, `cap.table-create-as-query`, `cap.truncate`, `cap.transactional-ddl` |
+| `m123` | 123–124 | Estimated execution plans: EXPLAIN, including JSON and partition information; runtime plans: ANALYZE. | `cap.estimated-plan`, `cap.actual-execution-plan` |
+| `m125` | 125–125 | Optimizer trace: session-scoped JSON decisions, subject to privilege and memory limits. | `cap.optimizer-trace` |
+| `m126` | 126–127 | Index and column statistics, persistent statistics and histograms; histogram use by default from 10.4.3 | `cap.optimizer-statistics` |
+| `m128` | 128–129 | Further inventory targets: optimizer switches and hints, Performance Schema, sys schema, process lists, | `cap.optimizer-control`, `cap.server-monitoring`, `cap.statement-history`, `cap.diagnostic-log` |
+| `m133` | 133–133 | Binary log records structural and data changes when enabled; statement, row and mixed formats. | `cap.transaction-log` |
+| `m134` | 134–135 | Primary/replica replication, selective replication, relay logs, file/offset and GTID positions. | `cap.logical-replication`, `cap.replication-topology`, `cap.replication-apply`, `cap.replication-filtering` |
+| `m136` | 136–136 | Change capture through binary-log consumption is distinct from application audit and temporal history. | `cap.change-data-capture` |
+| `m137` | 137–138 | Further inventory targets: semi-synchronous and multi-source replication, parallel apply, Galera, | `cap.replication-topology`, `cap.replication-apply`, `cap.high-availability`, `cap.failover`, `cap.read-routing` |
+| `m142` | 142–144 | Inventory targets pending individual source verification: global/session variables, status counters, | `cap.server-monitoring`, `cap.logical-backup`, `cap.physical-backup`, `cap.restore`, `cap.crash-recovery`, `cap.point-in-time-recovery`, `cap.configuration-management`, `cap.connection-management`, `cap.resource-limits`, `cap.component-lifecycle`, `cap.table-maintenance` |
+| `m145` | 145–145 | Replication alone is not a backup: destructive operations can propagate to replicas. | Replicación no equivale a backup. |
+| `m146` | 146–147 | Administrative capabilities are catalogued separately from application-facing operations; inclusion | Administración documentada no obliga a ARP a administrarla. |
+| `m159` | 159–160 | Ignored indexes (10.6+) remain maintained but are excluded from optimizer selection. Invisible | `cap.invisible-column`, `cap.index-optimizer-exclusion` |
+| `m161` | 161–162 | PERIODS metadata is available from 11.4; historical dump support has a dedicated option from 10.11. | `cap.history-retention`, `cap.historical-export`, `cap.definition-extraction` |
+| `m163` | 163–165 | INFORMATION_SCHEMA.ENGINES exposes SUPPORT, TRANSACTIONS, XA and SAVEPOINTS per engine; | `cap.storage-engine`, `cap.metadata-visibility-control`, `cap.effective-capability-detection` |
+| `m166` | 166–168 | This baseline is ready for cross-engine research, not a claim of exhaustive source verification. | Estado preliminar y límites de verificación. |
+
+### mysql.md
+
+| Ref. | Líneas | Inicio de viñeta | Capacidades o regla |
+|---|---:|---|---|
+| `y10` | 10–11 | Integers: TINYINT, SMALLINT, MEDIUMINT, INT, BIGINT (8/16/24/32/64 bits), signed and unsigned; | `cap.integer-type`, `cap.decimal-type`, `cap.floating-point-type`, `cap.boolean-type`, `cap.bit-string-type` |
+| `y12` | 12–13 | CHAR/VARCHAR, national variants, BINARY/VARBINARY, TEXT/BLOB families, ENUM and SET; | `cap.character-type`, `cap.large-text-type`, `cap.binary-type`, `cap.large-binary-type`, `cap.character-encoding`, `cap.collation`, `cap.enumerated-value-set`, `cap.multi-valued-enumeration`, `cap.type-cast` |
+| `y14` | 14–15 | DATE, TIME, DATETIME, TIMESTAMP, YEAR; fractional precision 0–6. TIMESTAMP converts between | `cap.date-type`, `cap.time-type`, `cap.timestamp-type`, `cap.year-type`, `cap.time-zone-conversion` |
+| `y16` | 16–17 | Native binary JSON, geometry families; UUID and IP conversion functions rather than dedicated | `cap.uuid-type`, `cap.network-address-type`, `cap.json-type`, `cap.spatial-type`, `cap.vector-type`, `cap.uuid-generation`, `cap.uuid-validation`, `cap.network-address-conversion` |
+| `y18` | 18–19 | Literal and expression defaults (engine and expression restrictions); virtual/stored generated | `cap.invisible-column`, `cap.column-default`, `cap.automatic-update-value`, `cap.generated-column` |
+| `y20` | 20–21 | AUTO_INCREMENT and SERIAL alias; no independent native sequence object. Generated identity | `cap.identity-column`, `cap.sequence`, `cap.generated-value-retrieval` |
+| `y22` | 22–23 | Discovery: COLUMNS (COLUMN_TYPE, DATA_TYPE, DEFAULT, EXTRA, GENERATION_EXPRESSION, | `cap.column`, `cap.catalog-introspection`, `cap.metadata-visibility-control`, `cap.definition-extraction` |
+| `y27` | 27–28 | Primary, unique, NOT NULL, CHECK and foreign keys; CHECK enforcement from 8.0.16, | `cap.primary-key`, `cap.unique-constraint`, `cap.not-null-constraint`, `cap.foreign-key`, `cap.check-constraint`, `cap.constraint-enforcement-control`, `cap.constraint-deferral` |
+| `y29` | 29–31 | Foreign-key actions and automatic supporting indexes depend on engine. InnoDB nonstandard | `cap.foreign-key`, `cap.referential-action`, `cap.constraint-validation-control`, `cap.constraint-deferral`, `cap.constraint-index-association` |
+| `y32` | 32–34 | BTREE, HASH, RTREE, FULLTEXT, composite, prefix, descending and unique indexes, subject to engine. | `cap.index`, `cap.composite-index`, `cap.prefix-index`, `cap.expression-index`, `cap.predicate-index`, `cap.covering-index`, `cap.index-optimizer-exclusion`, `cap.fulltext-index`, `cap.spatial-index`, `cap.json-index`, `cap.multi-valued-index` |
+| `y35` | 35–35 | InnoDB clustered primary key and secondary indexes; physical key layout is not logical identity. | `cap.clustered-row-storage`, `cap.constraint-index-association` |
+| `y36` | 36–37 | Discovery: TABLE_CONSTRAINTS, CHECK_CONSTRAINTS, KEY_COLUMN_USAGE, REFERENTIAL_CONSTRAINTS, | `cap.catalog-introspection` |
+| `y41` | 41–42 | Permanent, session temporary, internal temporary, partitioned, remote FEDERATED and distributed | `cap.table`, `cap.temporary-table`, `cap.external-table`, `cap.distributed-table`, `cap.remote-query` |
+| `y43` | 43–45 | InnoDB (transactional, MVCC, foreign keys); NDB (distributed, transactional, READ COMMITTED); | `cap.storage-engine`, `cap.memory-optimized-storage`, `cap.multiversion-concurrency`, `cap.sharding` |
+| `y46` | 46–47 | ENGINE, ROW_FORMAT, AUTO_INCREMENT, COMMENT, charset/collation, COMPRESSION, ENCRYPTION, | `cap.character-encoding`, `cap.storage-engine`, `cap.table-storage-options`, `cap.storage-compression`, `cap.storage-encryption` |
+| `y48` | 48–50 | InnoDB system, file-per-table, general, undo and temporary tablespaces; NDB disk data differs. | `cap.tablespace`, `cap.table-storage-options`, `cap.index-storage-options`, `cap.storage-management` |
+| `y51` | 51–52 | Discovery: TABLES, ENGINES, PLUGINS, FILES, INNODB_TABLES, INNODB_TABLESPACES, | `cap.catalog-introspection`, `cap.effective-capability-detection` |
+| `y56` | 56–58 | RANGE/LIST (including COLUMNS), HASH/KEY (including LINEAR), RANGE/LIST subpartitioning by HASH/KEY. | `cap.partitioning`, `cap.subpartitioning`, `cap.partition-boundary-control`, `cap.automatic-partition-creation`, `cap.partition-pruning`, `cap.partition-explicit-access`, `cap.partition-lifecycle`, `cap.partition-exchange` |
+| `y59` | 59–62 | Native partitioning requires InnoDB or NDB; NDB has distinct KEY partitioning rules. | `cap.partition-index-alignment` |
+| `y63` | 63–63 | Discovery: PARTITIONS, TABLES and SHOW CREATE TABLE. Partition statistics are not exact row counts. | `cap.partition-storage-options`, `cap.catalog-introspection` |
+| `y67` | 67–68 | Views: MERGE/TEMPTABLE/UNDEFINED, updatability and insertability restrictions, LOCAL/CASCADED | `cap.view`, `cap.updatable-view`, `cap.materialized-view`, `cap.execution-security-context` |
+| `y69` | 69–71 | Procedures and functions, IN/OUT/INOUT procedure parameters, cursors, handlers, SIGNAL/RESIGNAL, | `cap.stored-function`, `cap.stored-procedure`, `cap.external-routine`, `cap.routine-overloading`, `cap.routine-package`, `cap.routine-parameter`, `cap.routine-result`, `cap.routine-language`, `cap.routine-exception-handling`, `cap.dynamic-sql`, `cap.cursor`, `cap.multiple-result-sets` |
+| `y72` | 72–74 | BEFORE/AFTER INSERT/UPDATE/DELETE row triggers; multiple triggers and FOLLOWS/PRECEDES, | `cap.dml-trigger`, `cap.event-trigger` |
+| `y75` | 75–77 | Event scheduler: one-shot/recurring, start/end, preserve, enable/disable, definer context; | `cap.routine-execution-properties`, `cap.scheduled-job` |
+| `y78` | 78–79 | Discovery: VIEWS, ROUTINES, PARAMETERS, TRIGGERS, EVENTS, performance_schema.user_defined_functions, | `cap.routine-dependency-management`, `cap.catalog-introspection` |
+| `y83` | 83–84 | Temporal scalar types, date arithmetic, session time zone and named time zone tables; automatic | `cap.date-type`, `cap.timestamp-type`, `cap.automatic-update-value`, `cap.temporal-arithmetic`, `cap.time-zone-conversion`, `cap.database-clock` |
+| `y85` | 85–86 | No native system/application-period or bitemporal tables, FOR SYSTEM_TIME, WITHOUT OVERLAPS, | `cap.system-versioning`, `cap.application-period`, `cap.temporal-nonoverlap`, `cap.portion-of-period-mutation`, `cap.bitemporal-data`, `cap.system-time-query` |
+| `y87` | 87–88 | Triggers, history tables and validity columns can emulate parts of these semantics. Binary logs, | `cap.system-versioning`, `cap.application-period` |
+| `y89` | 89–90 | Discovery: COLUMNS, TRIGGERS, PARTITIONS, EVENTS, mysql.time_zone* and SHOW CREATE TABLE. | `cap.catalog-introspection` |
+| `y94` | 94–96 | GEOMETRY, POINT, LINESTRING, POLYGON, multi-types and collections; column SRID restrictions, | `cap.spatial-type`, `cap.spatial-index`, `cap.spatial-validation`, `cap.spatial-serialization`, `cap.spatial-predicate`, `cap.spatial-measurement`, `cap.spatial-operation`, `cap.spatial-transform` |
+| `y97` | 97–100 | JSON binary storage, JSONPath, extraction, construction, modification, aggregation, JSON_TABLE, | `cap.json-type`, `cap.json-index`, `cap.multi-valued-index`, `cap.partial-value-update`, `cap.json-validation`, `cap.json-schema-validation`, `cap.json-query`, `cap.json-construction`, `cap.json-mutation`, `cap.json-relational-projection`, `cap.json-containment`, `cap.json-storage-metrics` |
+| `y101` | 101–102 | XML text, EXTRACTVALUE and UPDATEXML; no dedicated XML type or native XSD validation. | `cap.xml-type`, `cap.dynamic-key-value-type`, `cap.vector-index`, `cap.xml-validation`, `cap.xml-schema-validation`, `cap.xml-query`, `cap.xml-mutation` |
+| `y103` | 103–104 | FULLTEXT natural language/boolean/query expansion, relevance, stopwords, token limits, ngram | `cap.fulltext-index`, `cap.regular-expression`, `cap.fulltext-search`, `cap.text-analysis` |
+| `y105` | 105–106 | Discovery: ST_GEOMETRY_COLUMNS, ST_SPATIAL_REFERENCE_SYSTEMS, ST_UNITS_OF_MEASURE, COLUMNS, | `cap.catalog-introspection` |
+| `y110` | 110–111 | Database/schema namespace, qualified names, identifier case rules, SQL mode, session timezone, | `cap.character-encoding`, `cap.collation`, `cap.namespace`, `cap.configuration-management`, `cap.session-context` |
+| `y112` | 112–114 | Host-qualified accounts, nested roles, multiple active/default/mandatory roles, global/schema/table/ | `cap.principal`, `cap.role-membership`, `cap.privilege-management`, `cap.execution-security-context`, `cap.row-level-security` |
+| `y115` | 115–117 | Authentication plugins, caching_sha2_password default, mysql_native_password disabled by default | `cap.authentication`, `cap.account-lifecycle`, `cap.data-masking`, `cap.transport-encryption`, `cap.storage-encryption`, `cap.key-management`, `cap.security-audit`, `cap.sql-firewall` |
+| `y118` | 118–119 | Transactional InnoDB data dictionary since 8.0, restricted internal tables, serialized dictionary | `cap.transactional-ddl`, `cap.definition-extraction`, `cap.data-dictionary-serialization` |
+| `y120` | 120–120 | Comments on tables, columns, indexes, partitions, routines and events; account JSON attributes. | `cap.object-description`, `cap.object-annotation` |
+| `y121` | 121–123 | Discovery: SCHEMATA, USER/SCHEMA/TABLE/COLUMN_PRIVILEGES, APPLICABLE_ROLES, ENABLED_ROLES, | `cap.effective-permission-check`, `cap.catalog-introspection`, `cap.metadata-visibility-control` |
+| `y127` | 127–129 | Projection, predicates, subqueries, joins (no FULL OUTER JOIN), grouping/HAVING/ROLLUP, | `cap.projection`, `cap.predicate`, `cap.subquery`, `cap.inner-join`, `cap.left-right-outer-join`, `cap.full-outer-join`, `cap.cross-join`, `cap.lateral-join`, `cap.set-union`, `cap.set-intersection`, `cap.set-difference`, `cap.distinct`, `cap.grouping`, `cap.aggregate-function`, `cap.grouping-sets`, `cap.window-function`, `cap.common-table-expression`, `cap.recursive-query`, `cap.ordering`, `cap.offset-pagination` |
+| `y130` | 130–131 | INSERT (single/multiple/select), UPDATE/DELETE including multitable, IGNORE, ON DUPLICATE KEY UPDATE, | `cap.insert`, `cap.update`, `cap.delete`, `cap.multi-table-mutation`, `cap.conflict-target-upsert`, `cap.merge`, `cap.replace-on-conflict`, `cap.ignore-mutation-error`, `cap.insert-returning`, `cap.update-returning`, `cap.delete-returning`, `cap.bulk-load`, `cap.mutation-error-logging` |
+| `y132` | 132–133 | BEGIN/START, COMMIT/ROLLBACK, autocommit, savepoints (engine-dependent), read-only/read-write, | `cap.transaction-lifecycle`, `cap.savepoint`, `cap.read-only-transaction`, `cap.transaction-consistent-snapshot`, `cap.distributed-transaction` |
+| `y134` | 134–135 | InnoDB four isolation levels, REPEATABLE READ default, MVCC, record/gap/next-key/intention locks, | `cap.transaction-isolation`, `cap.multiversion-concurrency`, `cap.transaction-locking`, `cap.explicit-row-lock`, `cap.lock-wait-policy`, `cap.advisory-lock`, `cap.deadlock-detection` |
+| `y136` | 136–138 | PREPARE/EXECUTE/DEALLOCATE, positional bound values, LAST_INSERT_ID (first generated identity | `cap.prepared-statement`, `cap.multiple-result-sets`, `cap.generated-value-retrieval`, `cap.affected-row-count`, `cap.transaction-error-state`, `cap.client-protocol` |
+| `y139` | 139–140 | CREATE/ALTER/DROP/RENAME/TRUNCATE, LIKE, AS SELECT, COPY/INPLACE/INSTANT algorithms and lock options; | `cap.object-create`, `cap.object-alter`, `cap.object-drop`, `cap.object-rename`, `cap.table-clone-definition`, `cap.table-create-as-query`, `cap.truncate`, `cap.transactional-ddl` |
+| `y141` | 141–142 | Discovery: ENGINES, INNODB_TRX, performance_schema.data_locks/data_lock_waits/metadata_locks, | `cap.catalog-introspection`, `cap.effective-capability-detection`, `cap.server-monitoring` |
+| `y146` | 146–148 | EXPLAIN (including JSON/TREE), EXPLAIN ANALYZE executes the supported statement; optimizer trace, | `cap.estimated-plan`, `cap.actual-execution-plan`, `cap.optimizer-trace`, `cap.optimizer-statistics`, `cap.optimizer-control`, `cap.plan-cache`, `cap.result-cache`, `cap.server-monitoring`, `cap.statement-history`, `cap.diagnostic-log` |
+| `y152` | 152–154 | Binary log (enabled by default), row/statement/mixed formats, row images, transaction compression, | `cap.transaction-log`, `cap.logical-replication`, `cap.replication-topology`, `cap.replication-apply`, `cap.replication-filtering` |
+| `y155` | 155–156 | Group Replication (single/multi-primary), InnoDB Cluster/ClusterSet and Router are distinct | `cap.replication-topology`, `cap.high-availability`, `cap.failover`, `cap.read-routing` |
+| `y157` | 157–157 | CDC via binary-log consumption is distinct from application audit and temporal history. | `cap.change-data-capture` |
+| `y158` | 158–158 | Discovery: performance_schema replication tables, SHOW REPLICA STATUS and SHOW BINARY LOGS. | `cap.catalog-introspection` |
+| `y162` | 162–164 | Logical dumps/imports (mysqldump, MySQL Shell), physical backup tools including Enterprise Backup, | `cap.logical-backup`, `cap.physical-backup`, `cap.database-cloning`, `cap.restore`, `cap.crash-recovery`, `cap.point-in-time-recovery` |
+| `y165` | 165–166 | Global/session variables, SET PERSIST/PERSIST_ONLY, resource groups, account limits, connection | `cap.configuration-management`, `cap.connection-management`, `cap.resource-limits`, `cap.resource-governance`, `cap.component-lifecycle`, `cap.table-maintenance` |
+| `y167` | 167–167 | Classic protocol and X Protocol; Document Store/X DevAPI are distinct from SQL execution. | `cap.document-api`, `cap.client-protocol` |
+| `y168` | 168–169 | Discovery: performance_schema, sys, OPTIMIZER_TRACE, COLUMN_STATISTICS, RESOURCE_GROUPS, | `cap.catalog-introspection`, `cap.server-monitoring` |
+
+### postgresql.md
+
+| Ref. | Líneas | Inicio de viñeta | Capacidades o regla |
+|---|---:|---|---|
+| `p11` | 11–12 | SMALLINT, INTEGER, BIGINT (signed 16/32/64 bits), NUMERIC (including negative scale from 15), | `cap.integer-type`, `cap.decimal-type`, `cap.floating-point-type`, `cap.monetary-type`, `cap.boolean-type`, `cap.bit-string-type` |
+| `p13` | 13–15 | CHAR, VARCHAR, TEXT, BYTEA; DATE, TIME, TIMETZ, TIMESTAMP, TIMESTAMPTZ, INTERVAL; | `cap.character-type`, `cap.large-text-type`, `cap.binary-type`, `cap.large-binary-type`, `cap.date-type`, `cap.time-type`, `cap.timestamp-type`, `cap.interval-type`, `cap.uuid-type`, `cap.network-address-type`, `cap.physical-row-locator`, `cap.json-type`, `cap.xml-type`, `cap.spatial-type`, `cap.text-search-representation` |
+| `p16` | 16–17 | Arrays, composite types, enums, domains, ranges and multiranges; user-defined types and casts. | `cap.enumerated-value-set`, `cap.reusable-domain`, `cap.array-type`, `cap.composite-type`, `cap.range-type`, `cap.multirange-type`, `cap.user-defined-type`, `cap.type-cast` |
+| `p18` | 18–19 | Literal/expression defaults, identity ALWAYS/BY DEFAULT, SERIAL shorthand and independent | `cap.column-default`, `cap.identity-column`, `cap.sequence` |
+| `p20` | 20–21 | Stored generated columns (12+), virtual generated columns (18+, default; additional restrictions | `cap.automatic-update-value`, `cap.generated-column` |
+| `p22` | 22–22 | Per-column collation, storage and compression (TOAST, pglz/lz4 subject to build). | `cap.collation`, `cap.storage-compression` |
+| `p23` | 23–24 | Discovery: pg_attribute (attidentity, attgenerated, attisdropped, attcompression), pg_type, | `cap.column`, `cap.catalog-introspection`, `cap.definition-extraction`, `cap.object-dependency-discovery` |
+| `p28` | 28–29 | PRIMARY KEY, UNIQUE, NOT NULL, CHECK, FOREIGN KEY and EXCLUDE. Deferral for eligible primary, | `cap.primary-key`, `cap.unique-constraint`, `cap.not-null-constraint`, `cap.foreign-key`, `cap.check-constraint`, `cap.exclusion-constraint`, `cap.constraint-deferral`, `cap.constraint-index-association` |
+| `p30` | 30–31 | Named NOT NULL catalog representation and NOT ENFORCED CHECK/FK in 18; NOT VALID and VALIDATE | `cap.not-null-constraint`, `cap.constraint-enforcement-control`, `cap.constraint-validation-control`, `cap.constraint-inheritance`, `cap.constraint-optimizer-trust` |
+| `p32` | 32–33 | FK MATCH SIMPLE/FULL, referential actions, eligible unique referenced keys; no automatic index | `cap.foreign-key`, `cap.referential-action`, `cap.constraint-index-association` |
+| `p34` | 34–35 | NULLS NOT DISTINCT (15+), partial unique indexes; WITHOUT OVERLAPS and PERIOD (18+), | `cap.unique-constraint`, `cap.conditional-uniqueness`, `cap.exclusion-constraint`, `cap.predicate-index`, `cap.temporal-nonoverlap`, `cap.temporal-foreign-key` |
+| `p36` | 36–38 | B-tree, hash, GiST, SP-GiST, GIN, BRIN; bloom extension and custom access methods/operator classes. | `cap.index`, `cap.composite-index`, `cap.expression-index`, `cap.predicate-index`, `cap.covering-index`, `cap.index-optimizer-exclusion`, `cap.index-operator-class`, `cap.index-storage-options`, `cap.index-online-maintenance`, `cap.index-rebuild` |
+| `p39` | 39–40 | Discovery: pg_constraint (including conenforced/conperiod in 18), pg_index, pg_class, pg_am, | `cap.catalog-introspection`, `cap.definition-extraction` |
+| `p44` | 44–45 | Permanent, temporary (ON COMMIT PRESERVE/DELETE/DROP), unlogged, foreign, inherited, typed, | `cap.table`, `cap.temporary-table`, `cap.unlogged-table`, `cap.external-table`, `cap.inherited-table`, `cap.typed-table`, `cap.crash-recovery` |
+| `p46` | 46–47 | Heap is the default table access method; custom methods may be installed. Columnar storage is not | `cap.storage-engine`, `cap.columnar-storage`, `cap.tablespace`, `cap.table-storage-options`, `cap.parallel-execution` |
+| `p48` | 48–49 | Multiple inheritance and ONLY; inherited columns and eligible CHECK/NOT NULL constraints do not | `cap.inherited-table`, `cap.constraint-inheritance` |
+| `p50` | 50–52 | TOAST storage PLAIN/MAIN/EXTERNAL/EXTENDED; large objects have independent OIDs, ACL and lifecycle. | `cap.large-binary-type`, `cap.physical-row-locator`, `cap.large-object-storage`, `cap.table-storage-options`, `cap.storage-compression` |
+| `p53` | 53–54 | FDW, foreign servers, user mappings, IMPORT FOREIGN SCHEMA; postgres_fdw/file_fdw bundled, | `cap.external-table`, `cap.foreign-table-integrity-declaration`, `cap.remote-query`, `cap.query-rewrite-optimization` |
+| `p55` | 55–57 | Discovery: pg_class, pg_namespace, pg_am, pg_tablespace, pg_inherits, pg_foreign_table, | `cap.catalog-introspection`, `cap.storage-management` |
+| `p61` | 61–62 | Declarative RANGE/LIST/HASH, expression keys, multicolumn range/hash, default range/list, | `cap.partitioning`, `cap.subpartitioning`, `cap.partition-boundary-control`, `cap.automatic-partition-creation` |
+| `p63` | 63–65 | Root has no row storage; leaves are independent relations with local indexes and settings. | `cap.partition-index-alignment`, `cap.partition-lifecycle`, `cap.partition-exchange`, `cap.partition-storage-options` |
+| `p66` | 66–68 | Unique/primary keys must include partition keys and cannot use expression partition keys; | `cap.index-online-maintenance`, `cap.partition-index-alignment` |
+| `p69` | 69–70 | Automatic routing and row movement on update; direct leaf access, default partition or error | `cap.partition-routing`, `cap.partition-explicit-access` |
+| `p71` | 71–71 | Plan/execution pruning distinct from inheritance constraint exclusion; pruning need not use indexes. | `cap.partition-pruning`, `cap.query-rewrite-optimization` |
+| `p72` | 72–73 | Discovery: pg_partitioned_table, pg_inherits, pg_class.relispartition/relpartbound, | `cap.catalog-introspection` |
+| `p77` | 77–78 | Ordinary, temporary, recursive and automatically updatable views; LOCAL/CASCADED CHECK OPTION, | `cap.view`, `cap.updatable-view`, `cap.partitioned-view`, `cap.statement-rewrite-rule` |
+| `p79` | 79–81 | Materialized views persist results, support indexes, tablespace/access method and WITH NO DATA; | `cap.materialized-view` |
+| `p82` | 82–84 | Functions and procedures (11+): overloads by input signature, named/default/variadic arguments, | `cap.stored-function`, `cap.stored-procedure`, `cap.routine-overloading`, `cap.routine-package`, `cap.routine-parameter`, `cap.routine-result`, `cap.routine-exception-handling`, `cap.dynamic-sql`, `cap.autonomous-transaction` |
+| `p85` | 85–87 | SQL, PL/pgSQL, C/internal; bundled PL/Perl, PL/Python, PL/Tcl and external languages depend on | `cap.stored-function`, `cap.external-routine`, `cap.routine-language`, `cap.routine-execution-properties`, `cap.execution-security-context` |
+| `p88` | 88–89 | Functions cannot control transactions; procedures/DO can under eligible CALL/DO contexts, | `cap.stored-procedure`, `cap.routine-exception-handling`, `cap.routine-execution-properties` |
+| `p90` | 90–92 | BEFORE/AFTER/INSTEAD OF, row/statement triggers, INSERT/UPDATE/DELETE/TRUNCATE (statement only), | `cap.dml-trigger` |
+| `p93` | 93–94 | Event triggers for DDL start/end, sql_drop, table_rewrite and login (17+); privileged creation. | `cap.type-cast`, `cap.user-defined-aggregate`, `cap.event-trigger`, `cap.statement-rewrite-rule`, `cap.custom-operator` |
+| `p95` | 95–95 | No core SQL event scheduler; pg_cron/pgAgent external. LISTEN/NOTIFY is not a durable queue. | `cap.scheduled-job`, `cap.durable-message-queue`, `cap.event-notification` |
+| `p96` | 96–98 | Discovery: pg_proc/prokind, pg_language, pg_aggregate, pg_operator, pg_cast, pg_trigger, | `cap.routine-dependency-management`, `cap.catalog-introspection`, `cap.definition-extraction`, `cap.object-dependency-discovery` |
+| `p102` | 102–104 | DATE/TIME/TIMESTAMP variants, INTERVAL, infinity where supported; TIMESTAMPTZ preserves an | `cap.date-type`, `cap.timestamp-type`, `cap.interval-type`, `cap.range-type`, `cap.multirange-type`, `cap.temporal-arithmetic`, `cap.time-zone-conversion`, `cap.range-operations` |
+| `p105` | 105–106 | WITHOUT OVERLAPS and PERIOD foreign keys (18+) enforce non-overlap and complete referenced | `cap.application-period`, `cap.temporal-nonoverlap`, `cap.temporal-foreign-key` |
+| `p107` | 107–109 | No core system-versioned tables, FOR SYSTEM_TIME, FOR PORTION OF DML or declarative bitemporality. | `cap.system-versioning`, `cap.portion-of-period-mutation`, `cap.bitemporal-data`, `cap.system-time-query` |
+| `p110` | 110–111 | Transaction, statement and wall-clock timestamps differ; none inherently gives commit time. | `cap.temporal-arithmetic`, `cap.time-zone-conversion`, `cap.database-clock` |
+| `p112` | 112–113 | Discovery: pg_type, pg_range, pg_constraint.conperiod, pg_get_constraintdef, pg_timezone_names, | `cap.catalog-introspection` |
+| `p117` | 117–119 | Core planar point, line, lseg, box, path, polygon, circle; not a full GIS/SRID model. | `cap.spatial-type`, `cap.spatial-index`, `cap.spatial-serialization`, `cap.spatial-predicate`, `cap.spatial-measurement`, `cap.spatial-operation`, `cap.spatial-transform`, `cap.spatial-topology`, `cap.raster-operations` |
+| `p120` | 120–122 | JSON preserves input text/order/duplicate keys; JSONB normalizes representation (last duplicate | `cap.json-type`, `cap.json-index`, `cap.partial-value-update`, `cap.json-validation`, `cap.json-query`, `cap.json-mutation`, `cap.json-containment` |
+| `p123` | 123–124 | SQL/JSON paths, constructors, extraction, aggregation, JSON_EXISTS/QUERY/VALUE and JSON_TABLE | `cap.json-validation`, `cap.json-schema-validation`, `cap.json-query`, `cap.json-construction`, `cap.json-relational-projection` |
+| `p125` | 125–126 | XML (libxml build), documents/fragments, XPath 1.0, XMLTABLE, XML constructors/serialization; | `cap.xml-type`, `cap.dynamic-key-value-type`, `cap.key-value-operations`, `cap.xml-validation`, `cap.xml-schema-validation`, `cap.xml-query`, `cap.xml-construction`, `cap.xml-relational-projection` |
+| `p127` | 127–128 | TSVECTOR/TSQUERY, parsers, dictionaries, stemming, stop words, phrase/prefix search, ranking, | `cap.text-search-representation`, `cap.fulltext-index`, `cap.fuzzy-string-matching`, `cap.fulltext-search`, `cap.text-analysis` |
+| `p129` | 129–131 | External pgvector: dense/half/sparse/binary representations, distance operators, exact search, | `cap.vector-type`, `cap.vector-index`, `cap.vector-distance`, `cap.vector-exact-search`, `cap.vector-approximate-search`, `cap.embedding-generation` |
+| `p132` | 132–133 | Discovery: pg_type, pg_extension, pg_available_extensions/versions, pg_depend, pg_opclass, | `cap.catalog-introspection`, `cap.effective-capability-detection`, `cap.component-lifecycle` |
+| `p137` | 137–139 | Unified roles with LOGIN, SUPERUSER, CREATEDB, CREATEROLE, REPLICATION, BYPASSRLS, limits and | `cap.principal`, `cap.account-lifecycle`, `cap.role-membership`, `cap.privilege-management` |
+| `p140` | 140–142 | RLS policies per role/command, permissive OR/restrictive AND, USING/WITH CHECK, default deny; | `cap.row-level-security` |
+| `p143` | 143–144 | Schema USAGE/CREATE and search_path; database/schema/row/instance isolation are distinct. | `cap.namespace`, `cap.privilege-management`, `cap.execution-security-context`, `cap.session-context` |
+| `p145` | 145–146 | pg_hba authentication: SCRAM, deprecated MD5, password, peer/ident, certificates, GSS/SSPI, | `cap.authentication` |
+| `p147` | 147–148 | TLS, certificate verification, pgcrypto extension, external storage encryption; no core general TDE. | `cap.data-masking`, `cap.transport-encryption`, `cap.storage-encryption`, `cap.cryptographic-functions`, `cap.security-label` |
+| `p149` | 149–150 | Connection/statement/error/slow-query logging, statistics, external pgaudit; functional audit | `cap.security-audit`, `cap.object-description`, `cap.statement-history`, `cap.diagnostic-log` |
+| `p151` | 151–152 | Database/client encodings; database/column/expression collations, libc/ICU/builtin providers, | `cap.character-encoding`, `cap.collation` |
+| `p153` | 153–155 | Discovery: pg_roles, pg_auth_members, pg_database, pg_namespace, pg_class, pg_attribute, | `cap.effective-permission-check`, `cap.catalog-introspection`, `cap.metadata-visibility-control` |
+| `p159` | 159–161 | Full outer joins, lateral, set operations, recursive and modifying CTEs, SEARCH/CYCLE, | `cap.projection`, `cap.predicate`, `cap.subquery`, `cap.inner-join`, `cap.left-right-outer-join`, `cap.full-outer-join`, `cap.cross-join`, `cap.lateral-join`, `cap.set-union`, `cap.set-intersection`, `cap.set-difference`, `cap.distinct`, `cap.grouping`, `cap.aggregate-function`, `cap.grouping-sets`, `cap.ordered-aggregation`, `cap.window-function`, `cap.common-table-expression`, `cap.recursive-query`, `cap.ordering`, `cap.offset-pagination`, `cap.sampling` |
+| `p162` | 162–163 | Multirow INSERT, UPDATE FROM, DELETE USING, RETURNING (OLD/NEW explicit in 18), ON CONFLICT, | `cap.insert`, `cap.update`, `cap.delete`, `cap.truncate`, `cap.conflict-target-upsert`, `cap.merge`, `cap.insert-returning`, `cap.update-returning`, `cap.delete-returning`, `cap.merge-returning` |
+| `p164` | 164–166 | BEGIN/COMMIT/ROLLBACK, savepoints, chaining, read-only and eligible deferrable transactions; | `cap.transaction-lifecycle`, `cap.savepoint`, `cap.nested-transaction`, `cap.read-only-transaction`, `cap.transaction-isolation`, `cap.multiversion-concurrency`, `cap.transaction-consistent-snapshot` |
+| `p167` | 167–168 | Table/row/page/predicate/object locks; FOR UPDATE/NO KEY UPDATE/SHARE/KEY SHARE, NOWAIT, | `cap.transaction-locking`, `cap.explicit-row-lock`, `cap.lock-wait-policy`, `cap.advisory-lock` |
+| `p169` | 169–170 | SQLSTATE diagnostics, serialization/deadlock retries require transaction-level reasoning; | `cap.deadlock-detection`, `cap.transaction-error-state` |
+| `p171` | 171–172 | PREPARE TRANSACTION/COMMIT PREPARED/ROLLBACK PREPARED (2PC, configuration and external | `cap.distributed-transaction` |
+| `p173` | 173–174 | Most DDL transactional; CREATE/DROP DATABASE, CREATE TABLESPACE, concurrent index creation | `cap.object-create`, `cap.object-alter`, `cap.object-drop`, `cap.index-online-maintenance`, `cap.transactional-ddl` |
+| `p175` | 175–176 | COPY text/CSV/binary, STDIN/STDOUT, prepared statements, positional parameters, server cursors, | `cap.prepared-statement`, `cap.cursor`, `cap.bulk-load`, `cap.client-protocol` |
+| `p177` | 177–178 | Discovery: pg_stat_activity, pg_locks, pg_prepared_xacts, pg_settings, pg_prepared_statements, | `cap.catalog-introspection`, `cap.effective-capability-detection`, `cap.server-monitoring` |
+| `p182` | 182–183 | EXPLAIN estimated and ANALYZE actual execution, buffers/WAL, JSON/XML/YAML, parallelism, | `cap.estimated-plan`, `cap.actual-execution-plan`, `cap.optimizer-control`, `cap.plan-cache`, `cap.parallel-execution`, `cap.jit-execution` |
+| `p184` | 184–185 | ANALYZE, histograms, most-common values, correlation, distinct counts, extended statistics | `cap.optimizer-statistics` |
+| `p186` | 186–186 | VACUUM/autovacuum, VACUUM FULL, REINDEX/concurrent, CLUSTER, CHECKPOINT, amcheck extension. | `cap.clustered-row-storage`, `cap.index-rebuild`, `cap.table-maintenance`, `cap.checkpoint-management` |
+| `p187` | 187–188 | Monitoring: pg_stat_activity/database/all_tables/all_indexes/io/wal/replication/subscription, | `cap.server-monitoring`, `cap.statement-history` |
+| `p189` | 189–190 | Physical WAL streaming, synchronous/asynchronous/cascading replication, slots, warm/hot standby, | `cap.transaction-log`, `cap.physical-replication`, `cap.replication-topology`, `cap.replication-apply`, `cap.high-availability`, `cap.failover` |
+| `p191` | 191–193 | Logical publications/subscriptions, row filters, column lists, replica identity, initial sync, | `cap.logical-replication`, `cap.replication-apply`, `cap.replication-filtering` |
+| `p194` | 194–195 | Logical decoding, slots, output plugins, pgoutput, transaction boundaries and WAL positions; | `cap.change-data-capture` |
+| `p196` | 196–197 | External failover orchestration, pooling, load balancing and sharding (e.g. Patroni, PgBouncer, | `cap.replication-topology`, `cap.high-availability`, `cap.failover`, `cap.read-routing`, `cap.connection-pooling`, `cap.sharding` |
+| `p198` | 198–199 | pg_dump/dumpall/restore, pg_basebackup, incremental physical backup and pg_combinebackup (17+), | `cap.logical-backup`, `cap.physical-backup`, `cap.backup-validation`, `cap.restore`, `cap.point-in-time-recovery`, `cap.database-upgrade` |
+| `p200` | 200–201 | Global/database/role/session/transaction settings, connection limits, statement/lock/transaction | `cap.configuration-management`, `cap.session-context`, `cap.connection-management`, `cap.resource-limits`, `cap.resource-governance` |
+
+### sqlserver.md
+
+| Ref. | Líneas | Inicio de viñeta | Capacidades o regla |
+|---|---:|---|---|
+| `s10` | 10–11 | TINYINT (unsigned 8 bits), SMALLINT/INT/BIGINT (signed), DECIMAL/NUMERIC (precision up to 38), | `cap.integer-type`, `cap.decimal-type`, `cap.floating-point-type`, `cap.monetary-type`, `cap.boolean-type`, `cap.bit-string-type` |
+| `s12` | 12–13 | CHAR/VARCHAR, NCHAR/NVARCHAR, BINARY/VARBINARY and MAX variants; legacy TEXT/NTEXT/IMAGE | `cap.character-type`, `cap.large-text-type`, `cap.binary-type`, `cap.large-binary-type`, `cap.character-encoding`, `cap.type-cast` |
+| `s14` | 14–15 | DATE, TIME, DATETIME, SMALLDATETIME, DATETIME2, DATETIMEOFFSET (offset, not zone identity); | `cap.date-type`, `cap.time-type`, `cap.timestamp-type`, `cap.interval-type` |
+| `s16` | 16–17 | XML, GEOMETRY, GEOGRAPHY, HIERARCHYID, SQL_VARIANT, JSON and VECTOR (2025 feature gates below). | `cap.uuid-type`, `cap.object-type`, `cap.variant-type`, `cap.user-defined-type`, `cap.table-valued-type`, `cap.json-type`, `cap.xml-type`, `cap.spatial-type`, `cap.vector-type` |
+| `s18` | 18–19 | IDENTITY seed/increment, IDENTITY_INSERT, DBCC CHECKIDENT; no automatic uniqueness or gaplessness. | `cap.identity-column`, `cap.generated-value-retrieval` |
+| `s20` | 20–21 | Independent sequences (2012+), NEXT VALUE FOR, bounds, cache, cycle, restart and range allocation; | `cap.sequence` |
+| `s22` | 22–23 | Computed columns, virtual or PERSISTED; indexing depends on determinism, precision, type and SET options. | `cap.column-default`, `cap.automatic-update-value`, `cap.generated-column` |
+| `s24` | 24–25 | ROWGUIDCOL is not a uniqueness or generation guarantee. ROWVERSION supports optimistic concurrency, | `cap.row-version-token`, `cap.optimistic-concurrency` |
+| `s26` | 26–27 | SPARSE, XML COLUMN_SET, FILESTREAM, COLLATE, HIDDEN system-managed columns, GENERATED ALWAYS | `cap.column`, `cap.invisible-column`, `cap.sparse-column`, `cap.client-side-encryption` |
+| `s28` | 28–29 | Discovery: sys.columns/types/identity_columns/computed_columns/default_constraints/sequences, | `cap.catalog-introspection` |
+| `s33` | 33–34 | PRIMARY KEY, UNIQUE, CHECK, NOT NULL, FOREIGN KEY; named and composite constraints. CHECK UNKNOWN | `cap.primary-key`, `cap.unique-constraint`, `cap.not-null-constraint`, `cap.check-constraint`, `cap.constraint-deferral`, `cap.constraint-index-association` |
+| `s35` | 35–36 | FK references eligible unique keys/indexes; NO ACTION, CASCADE, SET NULL/DEFAULT; multiple cascade paths | `cap.foreign-key`, `cap.referential-action` |
+| `s37` | 37–37 | Unique indexes treat NULL as a key value; filtered unique indexes can enforce uniqueness only on non-NULL… | `cap.unique-constraint`, `cap.conditional-uniqueness` |
+| `s38` | 38–39 | Disabled versus untrusted constraints, WITH NOCHECK and WITH CHECK CHECK; replication exemptions. | `cap.constraint-enforcement-control`, `cap.constraint-validation-control`, `cap.constraint-optimizer-trust` |
+| `s40` | 40–41 | Clustered/nonclustered rowstore, heap, unique, composite, ASC/DESC, INCLUDE, filtered indexes; | `cap.clustered-row-storage`, `cap.constraint-index-association`, `cap.index`, `cap.composite-index`, `cap.expression-index`, `cap.predicate-index`, `cap.covering-index`, `cap.index-optimizer-exclusion`, `cap.index-disable` |
+| `s42` | 42–43 | Clustered/nonclustered columnstore, ordered columnstore (version-dependent), memory-optimized hash/range, | `cap.columnar-storage`, `cap.index`, `cap.columnstore-index`, `cap.fulltext-index`, `cap.spatial-index`, `cap.xml-index`, `cap.json-index`, `cap.vector-index` |
+| `s44` | 44–45 | Fill factor, compression, IGNORE_DUP_KEY, online/resumable maintenance and partition alignment; | `cap.index-storage-options`, `cap.index-online-maintenance`, `cap.ignore-mutation-error` |
+| `s46` | 46–47 | Discovery: sys.key_constraints/check_constraints/foreign_keys/foreign_key_columns/indexes/index_columns, | `cap.catalog-introspection` |
+| `s51` | 51–52 | Permanent, heap, clustered rowstore/columnstore, memory-optimized, temporary (# local, ## global), | `cap.namespace`, `cap.table`, `cap.temporary-table`, `cap.external-table`, `cap.storage-engine`, `cap.columnar-storage`, `cap.graph-definition` |
+| `s53` | 53–54 | Data/log files, PRIMARY and additional filegroups, file growth, read-only/default groups, separate | `cap.tablespace`, `cap.table-storage-options`, `cap.storage-management` |
+| `s55` | 55–56 | In-Memory OLTP (2014+), SCHEMA_AND_DATA/SCHEMA_ONLY, optimistic concurrency, hash and ordered indexes, | `cap.storage-engine`, `cap.memory-optimized-storage`, `cap.optimistic-concurrency`, `cap.jit-execution` |
+| `s57` | 57–58 | In-row, row-overflow and LOB storage; MAX values and partial .WRITE updates. FILESTREAM transactional | `cap.large-binary-type`, `cap.external-file-value`, `cap.large-object-storage`, `cap.partial-value-update` |
+| `s59` | 59–60 | Table variables are not necessarily memory-resident; deferred compilation (2019+, compatibility 150). | `cap.table-valued-type`, `cap.table-variable`, `cap.bulk-bind-mutation`, `cap.adaptive-execution` |
+| `s61` | 61–62 | External tables, PolyBase, external data sources/file formats/scoped credentials, linked servers, | `cap.external-table`, `cap.remote-query` |
+| `s63` | 63–64 | NONE/ROW/PAGE/COLUMNSTORE/COLUMNSTORE_ARCHIVE compression and XML compression (2022+); | `cap.table-storage-options`, `cap.storage-compression`, `cap.columnstore-index` |
+| `s65` | 65–66 | Typical limits: 8 KiB pages, 1,024 ordinary columns, 128-character identifiers, 2,100 routine parameters; | `cap.sparse-column`, `cap.table-storage-options` |
+| `s67` | 67–68 | Discovery: sys.tables/objects/schemas/indexes/partitions/allocation_units/database_files/filegroups, | `cap.catalog-introspection` |
+| `s72` | 72–73 | Horizontal single-column RANGE LEFT/RIGHT, independent reusable partition functions and schemes; | `cap.partitioning`, `cap.subpartitioning`, `cap.partition-storage-options` |
+| `s74` | 74–75 | N boundaries produce N+1 partitions; NULL normally maps leftmost, except explicit NULL boundary with | `cap.partition-boundary-control` |
+| `s76` | 76–77 | Automatic row routing, partition elimination at compile/runtime, $PARTITION function; partition numbers | `cap.partition-routing`, `cap.partition-pruning`, `cap.partition-explicit-access` |
+| `s78` | 78–79 | Aligned/nonaligned indexes; unique partitioned indexes require their partition column in the key. | `cap.partition-index-alignment` |
+| `s80` | 80–82 | ALTER PARTITION FUNCTION SPLIT/MERGE affects dependent objects; NEXT USED per scheme; data movement, | `cap.partition-lifecycle`, `cap.partition-exchange`, `cap.truncate` |
+| `s83` | 83–84 | Per-partition maintenance, compression, incremental statistics and lock escalation; up to 15,000 | `cap.partition-lifecycle`, `cap.partition-storage-options` |
+| `s85` | 85–85 | Partitioned UNION ALL views are a separate mechanism, including distributed variants under restrictions. | `cap.distributed-table`, `cap.partitioned-view` |
+| `s86` | 86–87 | Discovery: sys.partition_functions/partition_parameters/partition_range_values/partition_schemes, | `cap.catalog-introspection` |
+| `s91` | 91–92 | Views, conditional updatability, CHECK OPTION, SCHEMABINDING, VIEW_METADATA and ENCRYPTION; | `cap.view`, `cap.updatable-view`, `cap.object-create`, `cap.object-alter`, `cap.routine-dependency-management`, `cap.metadata-visibility-control` |
+| `s93` | 93–94 | Indexed views: unique clustered index first, synchronous maintenance, deterministic/schema-bound definiti… | `cap.materialized-view`, `cap.view-query-rewrite` |
+| `s95` | 95–96 | T-SQL/CLR/native-compiled procedures, temporary procedures, input/output/default/named parameters, | `cap.stored-procedure`, `cap.external-routine`, `cap.routine-overloading`, `cap.routine-package`, `cap.routine-parameter`, `cap.routine-result`, `cap.multiple-result-sets`, `cap.jit-execution` |
+| `s97` | 97–98 | Scalar, inline and multistatement table-valued functions; CLR functions and aggregates. T-SQL functions | `cap.stored-function`, `cap.user-defined-aggregate`, `cap.external-routine`, `cap.routine-result`, `cap.routine-execution-properties` |
+| `s99` | 99–100 | Statement-level DML AFTER/INSTEAD OF triggers, inserted/deleted row sets, multiple events, first/last ord… | `cap.dml-trigger`, `cap.event-trigger` |
+| `s101` | 101–102 | Synonyms, dynamic SQL via EXEC/sp_executesql, QUOTENAME for identifiers; procedural variables, cursors, | `cap.synonym`, `cap.external-routine`, `cap.routine-language`, `cap.routine-exception-handling`, `cap.dynamic-sql`, `cap.cursor`, `cap.component-lifecycle` |
+| `s103` | 103–104 | SQL Server Agent jobs/schedules/alerts (not Express); Service Broker transactional queues, services, | `cap.scheduled-job`, `cap.durable-message-queue` |
+| `s105` | 105–107 | Discovery: sys.objects/views/procedures/sql_modules/parameters/triggers/trigger_events/server_triggers, | `cap.routine-dependency-management`, `cap.catalog-introspection`, `cap.metadata-visibility-control`, `cap.definition-extraction`, `cap.object-dependency-discovery` |
+| `s108` | 108–109 | sp_describe_first_result_set, sys.dm_exec_describe_first_result_set[_for_object], | `cap.result-metadata-inference` |
+| `s113` | 113–114 | System-versioned tables (2016+), current/history pair, DATETIME2 GENERATED ALWAYS ROW START/END, | `cap.system-versioning` |
+| `s115` | 115–116 | UTC transaction-start timestamps, half-open periods; zero-duration versions excluded from temporal | `cap.database-clock`, `cap.system-versioning`, `cap.system-time-query` |
+| `s117` | 117–118 | History table creation/reuse, independent indexes/partitioning/compression, consistency checks, | `cap.system-versioning`, `cap.history-retention`, `cap.history-storage-management` |
+| `s119` | 119–120 | History retention (2017+), asynchronous cleanup, partition switching under conditions; no general | `cap.application-period`, `cap.temporal-nonoverlap`, `cap.temporal-foreign-key`, `cap.portion-of-period-mutation`, `cap.history-retention` |
+| `s121` | 121–121 | Bitemporal design combines system versioning with application-defined validity and additional integrity. | `cap.bitemporal-data` |
+| `s122` | 122–124 | Ledger (2022+): updatable and append-only, transaction/sequence metadata, ledger views, chained hashes, | `cap.immutable-data`, `cap.tamper-evident-history` |
+| `s125` | 125–126 | GETDATE/SYSDATETIME/SYSUTCDATETIME, DATETIMEOFFSET, AT TIME ZONE (Windows identifiers), | `cap.temporal-arithmetic`, `cap.time-zone-conversion`, `cap.database-clock` |
+| `s127` | 127–128 | Discovery: sys.tables temporal/ledger/history/retention properties, sys.periods, sys.columns, | `cap.catalog-introspection` |
+| `s132` | 132–133 | GEOMETRY (planar), GEOGRAPHY (ellipsoidal), SRIDs, WKT/WKB, spatial predicates, distances, areas, | `cap.spatial-type`, `cap.spatial-index`, `cap.spatial-serialization`, `cap.spatial-predicate`, `cap.spatial-measurement`, `cap.spatial-operation`, `cap.spatial-transform` |
+| `s134` | 134–135 | XML typed/untyped, XML schema collections, XQuery subset, query/value/exist/nodes/modify, | `cap.xml-type`, `cap.xml-index`, `cap.xml-validation`, `cap.xml-schema-validation`, `cap.xml-query`, `cap.xml-mutation`, `cap.xml-construction`, `cap.xml-relational-projection` |
+| `s136` | 136–137 | JSON textual functions (2016+, OPENJSON requires compatibility 130), ISJSON, JSON_VALUE/QUERY/MODIFY, | `cap.json-index`, `cap.partial-value-update`, `cap.json-validation`, `cap.json-schema-validation`, `cap.json-query`, `cap.json-construction`, `cap.json-mutation`, `cap.json-relational-projection` |
+| `s138` | 138–140 | Native binary JSON and specialized JSON indexing in the 2025 feature family; verify exact GA/preview, | `cap.json-type`, `cap.json-index`, `cap.json-mutation` |
+| `s141` | 141–143 | VECTOR and exact distance operations in 2025; dimension/precision limits, approximate indexing, | `cap.vector-type`, `cap.vector-index`, `cap.vector-distance`, `cap.vector-exact-search`, `cap.vector-approximate-search`, `cap.embedding-generation` |
+| `s144` | 144–145 | Full-text catalogs/indexes, CONTAINS/FREETEXT and tabular ranking variants, languages, stoplists, | `cap.fulltext-index`, `cap.fulltext-search`, `cap.text-analysis` |
+| `s146` | 146–146 | LIKE/PATINDEX, regular expressions and fuzzy string functions in recent releases; verify CU status. | `cap.regular-expression`, `cap.fuzzy-string-matching` |
+| `s147` | 147–148 | HIERARCHYID tree paths and traversal methods, not automatic parent integrity or uniqueness. | `cap.hierarchical-path-type`, `cap.hierarchy-traversal`, `cap.graph-definition`, `cap.graph-pattern-query`, `cap.graph-shortest-path` |
+| `s149` | 149–151 | Discovery: sys.types/columns/spatial_reference_systems/spatial_indexes/spatial_index_tessellations, | `cap.catalog-introspection` |
+| `s155` | 155–156 | Server logins and database users, contained users, Windows/Kerberos, SQL authentication and Entra | `cap.principal`, `cap.authentication`, `cap.account-lifecycle`, `cap.role-membership` |
+| `s157` | 157–158 | GRANT/DENY/REVOKE, delegation, EXECUTE AS, ownership chains and signed modules; effective permissions | `cap.privilege-management`, `cap.effective-permission-check`, `cap.execution-security-context` |
+| `s159` | 159–160 | Row-Level Security (2016+), FILTER/BLOCK predicates and security policies; SESSION_CONTEXT can support | `cap.row-level-security`, `cap.column-sensitive-policy`, `cap.session-context`, `cap.connection-pooling` |
+| `s161` | 161–162 | Dynamic Data Masking (not encryption), granular UNMASK (2022+), TLS, TDE, backup encryption, | `cap.data-masking`, `cap.transport-encryption`, `cap.storage-encryption`, `cap.client-side-encryption`, `cap.key-management` |
+| `s163` | 163–163 | SQL Server Audit, Extended Events, DDL/LOGON triggers, CDC, Change Tracking and ledger have distinct purp… | `cap.security-audit` |
+| `s164` | 164–166 | Extended properties (including MS_Description convention), sensitivity classifications; descriptive metad… | `cap.collation`, `cap.security-label`, `cap.object-description`, `cap.object-annotation` |
+| `s167` | 167–170 | Discovery: sys.server_principals/database_principals/server_role_members/database_role_members, | `cap.effective-permission-check`, `cap.catalog-introspection` |
+| `s174` | 174–175 | Joins including FULL OUTER and CROSS/OUTER APPLY, set operations, recursive CTEs, window functions, | `cap.projection`, `cap.predicate`, `cap.subquery`, `cap.inner-join`, `cap.left-right-outer-join`, `cap.full-outer-join`, `cap.cross-join`, `cap.lateral-join`, `cap.set-union`, `cap.set-intersection`, `cap.set-difference`, `cap.grouping`, `cap.aggregate-function`, `cap.grouping-sets`, `cap.window-function`, `cap.common-table-expression`, `cap.recursive-query`, `cap.ordering`, `cap.offset-pagination`, `cap.sampling`, `cap.pivot`, `cap.unpivot` |
+| `s176` | 176–177 | INSERT/UPDATE FROM/DELETE with joins, MERGE, SELECT INTO, INSERT EXEC, BULK INSERT, BCP and TVPs; | `cap.table-create-as-query`, `cap.insert`, `cap.update`, `cap.delete`, `cap.conflict-target-upsert`, `cap.merge`, `cap.replace-on-conflict`, `cap.bulk-load`, `cap.bulk-bind-mutation` |
+| `s178` | 178–179 | OUTPUT INSERTED/DELETED and OUTPUT INTO, generated values, $action for MERGE; unordered results, | `cap.insert-returning`, `cap.update-returning`, `cap.delete-returning`, `cap.merge-returning`, `cap.affected-row-count` |
+| `s180` | 180–181 | Autocommit, implicit/explicit transactions, SAVE TRANSACTION (no RELEASE), nested BEGIN/COMMIT counters, | `cap.transaction-lifecycle`, `cap.savepoint`, `cap.nested-transaction`, `cap.distributed-transaction`, `cap.transactional-ddl` |
+| `s182` | 182–183 | READ UNCOMMITTED/COMMITTED, REPEATABLE READ, SERIALIZABLE, SNAPSHOT; RCSI is statement-level versioning, | `cap.transaction-isolation`, `cap.multiversion-concurrency`, `cap.transaction-consistent-snapshot` |
+| `s184` | 184–186 | Shared/exclusive/update/intent/key-range/schema locks, escalation, UPDLOCK/HOLDLOCK/NOWAIT/READPAST, | `cap.transaction-locking`, `cap.explicit-row-lock`, `cap.lock-wait-policy`, `cap.advisory-lock`, `cap.deadlock-detection` |
+| `s187` | 187–189 | Optimistic ROWVERSION checks, TRY/CATCH, THROW, XACT_ABORT, XACT_STATE and @@TRANCOUNT; | `cap.routine-exception-handling`, `cap.optimistic-concurrency`, `cap.transaction-error-state` |
+| `s190` | 190–191 | Session SET options, SESSION_CONTEXT/CONTEXT_INFO, prepared statements, multiple results, cursors, | `cap.prepared-statement`, `cap.multiple-result-sets`, `cap.configuration-management`, `cap.session-context`, `cap.client-protocol` |
+| `s192` | 192–193 | Discovery: sys.dm_exec_sessions/connections/requests, sys.dm_tran_locks/active_transactions, | `cap.catalog-introspection`, `cap.server-monitoring`, `cap.connection-management` |
+| `s197` | 197–199 | Cost-based optimizer, estimated/actual XML plans, STATISTICS IO/TIME, cache, parallel/batch execution, | `cap.estimated-plan`, `cap.actual-execution-plan`, `cap.optimizer-control`, `cap.plan-cache`, `cap.plan-management`, `cap.adaptive-execution`, `cap.parallel-execution`, `cap.query-rewrite-optimization` |
+| `s200` | 200–201 | Automatic/manual/filtered/incremental statistics, sampling/FULLSCAN, first-column histograms and density; | `cap.optimizer-statistics`, `cap.statement-history` |
+| `s202` | 202–204 | Index rebuild/reorganize, online/resumable operations, low-priority waits, compression, DBCC CHECKDB, | `cap.index-online-maintenance`, `cap.index-rebuild`, `cap.crash-recovery`, `cap.resource-limits`, `cap.resource-governance`, `cap.table-maintenance`, `cap.storage-management` |
+| `s205` | 205–207 | SIMPLE/FULL/BULK_LOGGED recovery, full/differential/log/file/filegroup/partial backups, COPY_ONLY, | `cap.logical-backup`, `cap.physical-backup`, `cap.backup-validation`, `cap.restore`, `cap.crash-recovery`, `cap.point-in-time-recovery`, `cap.database-snapshot` |
+| `s208` | 208–209 | Always On availability groups (including Basic/distributed variants), failover cluster instances, | `cap.physical-replication`, `cap.replication-topology`, `cap.replication-apply`, `cap.high-availability`, `cap.failover` |
+| `s210` | 210–211 | Snapshot/transactional/merge/peer-to-peer replication; CDC and Change Tracking retention and consumers, | `cap.logical-replication`, `cap.replication-topology`, `cap.replication-apply`, `cap.replication-filtering`, `cap.change-data-capture`, `cap.change-tracking` |
+| `s212` | 212–212 | Linked servers and distributed queries; no general transparent native sharding of conventional tables. | `cap.remote-query`, `cap.sharding` |
+| `s213` | 213–216 | Monitoring: Extended Events, error logs, wait statistics, deadlock graphs, Query Store, DMVs, | `cap.server-monitoring`, `cap.statement-history`, `cap.diagnostic-log` |
+| `s222` | 222–224 | Discover product identity with SERVERPROPERTY (ProductVersion, ProductLevel, ProductUpdateLevel, | `cap.effective-capability-detection` |
+
+### oracle.md
+
+| Ref. | Líneas | Inicio de viñeta | Capacidades o regla |
+|---|---:|---|---|
+| `o10` | 10–12 | NUMBER with optional precision (up to 38 declared digits) and scale, including negative scale; | `cap.integer-type`, `cap.decimal-type`, `cap.floating-point-type`, `cap.monetary-type`, `cap.boolean-type` |
+| `o13` | 13–15 | CHAR/VARCHAR2, NCHAR/NVARCHAR2, CLOB/NCLOB, RAW/BLOB, external read-only BFILE; legacy LONG/LONG RAW. | `cap.character-type`, `cap.large-text-type`, `cap.binary-type`, `cap.large-binary-type`, `cap.character-encoding`, `cap.external-file-value` |
+| `o16` | 16–18 | DATE includes time to seconds; TIMESTAMP with optional precision, WITH TIME ZONE (offset or region), | `cap.date-type`, `cap.time-type`, `cap.timestamp-type`, `cap.interval-type`, `cap.time-zone-conversion` |
+| `o19` | 19–21 | Native JSON (21c, compatibility gate), XMLTYPE, VECTOR (23ai), SDO_GEOMETRY, SDO_GEORASTER, | `cap.uuid-type`, `cap.physical-row-locator`, `cap.enumerated-value-set`, `cap.reusable-domain`, `cap.array-type`, `cap.nested-collection-type`, `cap.composite-type`, `cap.object-type`, `cap.reference-type`, `cap.range-type`, `cap.variant-type`, `cap.user-defined-type`, `cap.json-type`, `cap.xml-type`, `cap.spatial-type`, `cap.vector-type`, `cap.uuid-generation`, `cap.uuid-validation`, `cap.raster-operations` |
+| `o22` | 22–25 | Identity columns (12c): ALWAYS, BY DEFAULT, BY DEFAULT ON NULL; one numeric identity per table, | `cap.default-on-null`, `cap.identity-column`, `cap.sequence` |
+| `o26` | 26–28 | DEFAULT expressions, DEFAULT ON NULL, virtual columns and invisible columns; virtual-column indexing | `cap.invisible-column`, `cap.column-default`, `cap.default-on-null`, `cap.automatic-update-value`, `cap.generated-column`, `cap.expression-index` |
+| `o29` | 29–30 | Column collation, encryption, domain association, system-generated hidden columns and comments. | `cap.collation`, `cap.physical-row-locator`, `cap.row-version-token`, `cap.reusable-domain`, `cap.column`, `cap.invisible-column`, `cap.optimistic-concurrency` |
+| `o31` | 31–32 | Discovery: ALL_TAB_COLUMNS versus ALL_TAB_COLS (hidden columns), ALL_TAB_IDENTITY_COLS, ALL_SEQUENCES, | `cap.catalog-introspection`, `cap.metadata-visibility-control` |
+| `o36` | 36–38 | Named/system-named PRIMARY KEY, UNIQUE, CHECK, NOT NULL and FOREIGN KEY; composite keys supported. | `cap.primary-key`, `cap.unique-constraint`, `cap.not-null-constraint`, `cap.foreign-key`, `cap.check-constraint` |
+| `o39` | 39–40 | ON DELETE CASCADE/SET NULL or default restrictive behavior; no general ON UPDATE CASCADE or SET DEFAULT | `cap.referential-action` |
+| `o41` | 41–42 | Unique keys allow multiple all-NULL keys; partially NULL composite keys with identical non-NULL component… | `cap.unique-constraint`, `cap.exclusion-constraint` |
+| `o43` | 43–44 | DEFERRABLE/NOT DEFERRABLE, INITIALLY IMMEDIATE/DEFERRED and SET CONSTRAINTS for eligible constraints; | `cap.constraint-deferral`, `cap.constraint-index-association` |
+| `o45` | 45–47 | ENABLE/DISABLE and VALIDATE/NOVALIDATE are independent constraint states with distinct DML effects. | `cap.constraint-enforcement-control`, `cap.constraint-validation-control`, `cap.constraint-optimizer-trust` |
+| `o48` | 48–50 | Conventional B-tree, unique/nonunique, composite, ascending/descending, reverse-key, bitmap, bitmap join, | `cap.index`, `cap.composite-index`, `cap.expression-index`, `cap.index-operator-class`, `cap.index-storage-options` |
+| `o51` | 51–52 | Conditional uniqueness via CASE expressions returning NULL outside the condition; no general WHERE-filter… | `cap.conditional-uniqueness`, `cap.predicate-index`, `cap.covering-index` |
+| `o53` | 53–54 | Invisible indexes remain maintained; uniqueness still enforced. Unusable indexes have different semantics… | `cap.index-optimizer-exclusion`, `cap.index-disable`, `cap.index-storage-options`, `cap.index-online-maintenance`, `cap.automatic-index-management` |
+| `o55` | 55–55 | Constraint-backed indexes and independent unique indexes are distinct; USING INDEX and KEEP INDEX affect… | `cap.constraint-index-association` |
+| `o56` | 56–57 | Discovery: ALL_CONSTRAINTS/ALL_CONS_COLUMNS (referenced owner/name, delete rule, deferrability, status, | `cap.catalog-introspection` |
+| `o61` | 61–64 | Heap tables, index-organized tables (IOT, overflow/mapping), indexed/hash clusters and object tables. | `cap.table`, `cap.temporary-table`, `cap.external-table`, `cap.typed-table`, `cap.storage-engine`, `cap.clustered-row-storage`, `cap.table-cluster-storage`, `cap.hybrid-partition-storage` |
+| `o65` | 65–67 | Nested-table storage, XML and LOB storage, immutable/blockchain tables, sharded and duplicated tables. | `cap.nested-collection-type`, `cap.distributed-table`, `cap.tablespace`, `cap.table-storage-options`, `cap.immutable-data`, `cap.storage-management`, `cap.sharding` |
+| `o68` | 68–69 | SecureFiles versus BasicFiles LOBs; inline/out-of-line storage, compression, deduplication and encryption | `cap.large-binary-type`, `cap.external-file-value`, `cap.large-object-storage`, `cap.storage-compression`, `cap.storage-deduplication`, `cap.storage-encryption` |
+| `o70` | 70–71 | Basic/advanced table compression, hybrid columnar compression (platform-dependent), optional In-Memory | `cap.columnar-storage`, `cap.memory-optimized-storage`, `cap.storage-compression`, `cap.columnstore-index` |
+| `o72` | 72–74 | LOGGING/NOLOGGING/FORCE LOGGING, row movement, PCTFREE/PCTUSED/INITRANS, parallel/cache/read-only propert… | `cap.unlogged-table`, `cap.table-storage-options`, `cap.object-create`, `cap.object-alter`, `cap.table-create-as-query`, `cap.truncate`, `cap.parallel-execution` |
+| `o75` | 75–77 | Discovery: ALL_TABLES, ALL_OBJECT_TABLES, ALL_NESTED_TABLES, ALL_CLUSTERS, ALL_EXTERNAL_TABLES, | `cap.catalog-introspection`, `cap.definition-extraction`, `cap.storage-management` |
+| `o81` | 81–83 | Range, list, hash, interval, reference, system, automatic list and supported composite partitioning. | `cap.partitioning`, `cap.subpartitioning`, `cap.automatic-partition-creation`, `cap.hybrid-partition-storage` |
+| `o84` | 84–85 | Multi-column/virtual-column keys where supported, MAXVALUE/DEFAULT boundaries, row movement and per-parti… | `cap.partition-boundary-control`, `cap.partition-routing`, `cap.partition-storage-options` |
+| `o86` | 86–88 | Local prefixed/nonprefixed indexes, global nonpartitioned and global range/hash partitioned indexes. | `cap.partition-index-alignment`, `cap.partition-indexing-control` |
+| `o89` | 89–90 | ADD/DROP/SPLIT/MERGE/COALESCE/EXCHANGE/TRUNCATE/MOVE/RENAME/MODIFY and index rebuild operations; | `cap.object-rename`, `cap.index-online-maintenance`, `cap.index-rebuild`, `cap.partition-lifecycle`, `cap.partition-exchange` |
+| `o91` | 91–92 | Static/dynamic partition pruning, subpartition pruning, partition-wise joins, incremental statistics, | `cap.partition-pruning`, `cap.partition-explicit-access`, `cap.partition-storage-options`, `cap.partition-wise-execution`, `cap.parallel-execution` |
+| `o93` | 93–94 | Discovery: ALL_PART_TABLES, ALL_TAB_PARTITIONS/SUBPARTITIONS, ALL_PART_KEY_COLUMNS, | `cap.catalog-introspection` |
+| `o98` | 98–99 | Conventional views, eligible updatable/key-preserved views, CHECK OPTION, READ ONLY, FORCE/NOFORCE, | `cap.view`, `cap.updatable-view`, `cap.object-create`, `cap.routine-dependency-management` |
+| `o100` | 100–102 | Materialized views: COMPLETE/FAST/FORCE refresh, ON DEMAND/COMMIT and restricted ON STATEMENT modes, | `cap.materialized-view`, `cap.view-query-rewrite` |
+| `o103` | 103–105 | PL/SQL procedures/functions/packages (specification/body), public/private members, overloads, defaults, | `cap.stored-function`, `cap.stored-procedure`, `cap.routine-overloading`, `cap.routine-package`, `cap.routine-parameter`, `cap.routine-language`, `cap.routine-exception-handling`, `cap.routine-execution-properties`, `cap.result-cache` |
+| `o106` | 106–107 | Table/pipelined/polymorphic functions, SQL macros (release and scalar/table gates), object methods, | `cap.external-routine`, `cap.routine-result`, `cap.sql-macro`, `cap.cursor`, `cap.multiple-result-sets` |
+| `o108` | 108–109 | Row/statement BEFORE/AFTER triggers, INSTEAD OF, compound triggers, DDL and database events; | `cap.dml-trigger`, `cap.event-trigger`, `cap.autonomous-transaction` |
+| `o110` | 110–110 | EXECUTE IMMEDIATE, DBMS_SQL, OPEN FOR, DBMS_ASSERT; bind values separately from dynamic identifiers. | `cap.dynamic-sql`, `cap.prepared-statement` |
+| `o111` | 111–111 | Private/public synonyms and database links; synonyms do not grant privileges. Remote operations have rest… | `cap.synonym`, `cap.remote-query` |
+| `o112` | 112–112 | DBMS_SCHEDULER jobs/programs/schedules/chains, legacy DBMS_JOB, AQ/TxEventQ, DBMS_ALERT and DBMS_PIPE. | `cap.scheduled-job`, `cap.durable-message-queue`, `cap.event-notification` |
+| `o113` | 113–113 | Edition-Based Redefinition, editionable objects, editioning views and crossedition triggers; not commerci… | `cap.edition-based-object-evolution` |
+| `o114` | 114–117 | Discovery: ALL_VIEWS, ALL_UPDATABLE_COLUMNS, ALL_MVIEWS, ALL_MVIEW_LOGS, ALL_PROCEDURES, ALL_ARGUMENTS, | `cap.routine-dependency-management`, `cap.catalog-introspection`, `cap.definition-extraction`, `cap.object-dependency-discovery`, `cap.result-metadata-inference` |
+| `o121` | 121–123 | SCN is a logical consistency reference, not a business timestamp; SCN/time conversion is approximate and… | `cap.database-clock`, `cap.system-versioning`, `cap.system-time-query`, `cap.historical-snapshot-query`, `cap.historical-transaction-query` |
+| `o124` | 124–126 | Flashback Data Archive (Flashback Time Travel) preserves history with configured retention, storage and q… | `cap.system-versioning`, `cap.system-time-query`, `cap.historical-snapshot-query`, `cap.historical-transaction-query`, `cap.history-retention`, `cap.history-storage-management`, `cap.transaction-compensation` |
+| `o127` | 127–129 | Temporal Validity PERIOD FOR, explicit/implicit period columns, AS OF/VERSIONS PERIOD FOR and session val… | `cap.application-period`, `cap.temporal-nonoverlap`, `cap.temporal-foreign-key`, `cap.portion-of-period-mutation`, `cap.bitemporal-data`, `cap.valid-time-query` |
+| `o130` | 130–130 | Flashback Table, Drop/recycle bin and Database are distinct recovery operations, not ordinary historical… | `cap.object-drop`, `cap.object-recovery`, `cap.database-snapshot` |
+| `o131` | 131–132 | Immutable and blockchain tables restrict updates/deletes and support retention; blockchain tables add cry… | `cap.immutable-data`, `cap.tamper-evident-history` |
+| `o133` | 133–134 | SYSDATE/SYSTIMESTAMP, CURRENT_DATE/CURRENT_TIMESTAMP/LOCALTIMESTAMP, ADD_MONTHS, MONTHS_BETWEEN, | `cap.temporal-arithmetic`, `cap.time-zone-conversion`, `cap.database-clock` |
+| `o135` | 135–137 | Discovery: DBA_FLASHBACK_ARCHIVE, DBA_FLASHBACK_ARCHIVE_TABLES, DBA_FLASHBACK_ARCHIVE_TS, | `cap.catalog-introspection` |
+| `o141` | 141–143 | Spatial SDO_GEOMETRY, SRID, dimensionality, spatial indexes, validation, distance, area, relationships, | `cap.spatial-type`, `cap.spatial-index`, `cap.spatial-validation`, `cap.spatial-serialization`, `cap.spatial-predicate`, `cap.spatial-measurement`, `cap.spatial-operation`, `cap.spatial-transform`, `cap.spatial-nearest-neighbor`, `cap.spatial-topology`, `cap.raster-operations` |
+| `o144` | 144–145 | XMLTYPE, XML schema validation, XQuery/XPath, XMLTABLE/XMLQUERY/XMLEXISTS/XMLCAST, XML generation, | `cap.xml-type`, `cap.xml-index`, `cap.xml-validation`, `cap.xml-schema-validation`, `cap.xml-query`, `cap.xml-construction`, `cap.xml-relational-projection`, `cap.xml-transformation` |
+| `o146` | 146–148 | Text JSON with IS JSON and native binary JSON (OSON, 21c with compatibility requirement); JSON_VALUE, | `cap.json-type`, `cap.json-index`, `cap.multi-valued-index`, `cap.partial-value-update`, `cap.json-validation`, `cap.json-schema-validation`, `cap.json-query`, `cap.json-construction`, `cap.json-mutation`, `cap.json-relational-projection`, `cap.json-containment` |
+| `o149` | 149–150 | JSON Relational Duality Views (23ai): document representation over relational tables, eligible document D… | `cap.optimistic-concurrency`, `cap.document-relational-duality` |
+| `o151` | 151–153 | VECTOR (23ai), FLOAT32/FLOAT64/INT8, binary and sparse formats with release gates; dimensions and distanc… | `cap.vector-type`, `cap.vector-index`, `cap.vector-distance`, `cap.vector-exact-search`, `cap.vector-approximate-search`, `cap.embedding-generation` |
+| `o154` | 154–155 | Oracle Text CONTEXT/CTXCAT/CTXRULE (check deprecation/lifecycle), linguistic, fuzzy, proximity and ranked… | `cap.fulltext-index`, `cap.fuzzy-string-matching`, `cap.fulltext-search`, `cap.text-analysis` |
+| `o156` | 156–158 | CONNECT BY hierarchies, cycle handling; SQL property graphs/GRAPH_TABLE (23ai), graph pattern matching, | `cap.object-type`, `cap.reference-type`, `cap.hierarchy-traversal`, `cap.graph-definition`, `cap.graph-pattern-query`, `cap.graph-shortest-path`, `cap.graph-analytics`, `cap.rdf-query` |
+| `o159` | 159–161 | Discovery: ALL_SDO_GEOM_METADATA, ALL_SDO_INDEX_INFO, ALL_XML_TAB_COLS, ALL_XML_SCHEMAS, | `cap.catalog-introspection` |
+| `o165` | 165–166 | Users own same-named schemas; schema-only accounts, passwords, external/centralized/proxy authentication, | `cap.namespace`, `cap.principal`, `cap.authentication`, `cap.account-lifecycle`, `cap.resource-limits` |
+| `o167` | 167–168 | System/object/eligible column privileges, nested roles, default/active roles, GRANT/REVOKE, GRANT/ADMIN O… | `cap.role-membership`, `cap.privilege-management`, `cap.execution-security-context` |
+| `o169` | 169–171 | AUTHID DEFINER/CURRENT_USER, SESSION_USER, CURRENT_SCHEMA, PROXY_USER, CLIENT_IDENTIFIER; changing schema | `cap.execution-security-context`, `cap.session-context`, `cap.connection-pooling` |
+| `o172` | 172–174 | VPD (DBMS_RLS) dynamically applies predicates, including eligible DML and column-sensitive policies; | `cap.row-level-security`, `cap.column-sensitive-policy`, `cap.data-masking`, `cap.security-label` |
+| `o175` | 175–176 | TDE tablespace/column encryption, LOB encryption, keystores/key rotation, TLS/native network encryption, | `cap.data-masking`, `cap.transport-encryption`, `cap.storage-encryption`, `cap.cryptographic-functions`, `cap.key-management` |
+| `o177` | 177–178 | Unified Auditing, legacy auditing, FGA, policy activation, success/failure and retention; security audit, | `cap.security-audit` |
+| `o179` | 179–180 | CDB root, seed, PDB and application containers; non-CDB architecture unsupported from 21c. PDB counts and | `cap.namespace`, `cap.multitenant-container-management` |
+| `o181` | 181–182 | COMMENT on tables/columns/views/materialized views and supported objects; SQL domains and structured anno… | `cap.reusable-domain`, `cap.object-description`, `cap.object-annotation` |
+| `o183` | 183–185 | Database/national character sets, Unicode, BYTE/CHAR, NLS_LANGUAGE/TERRITORY/SORT/COMP/LENGTH_SEMANTICS, | `cap.character-encoding`, `cap.collation`, `cap.type-cast`, `cap.session-context` |
+| `o186` | 186–188 | Discovery: ALL_USERS, DBA_USERS/ROLES/ROLE_PRIVS/SYS_PRIVS, ALL_TAB_PRIVS/ALL_COL_PRIVS, SESSION_ROLES/PR… | `cap.effective-permission-check`, `cap.catalog-introspection` |
+| `o192` | 192–194 | ACID, implicit transaction start, COMMIT/ROLLBACK/SAVEPOINT/ROLLBACK TO; no general RELEASE SAVEPOINT | `cap.transaction-lifecycle`, `cap.savepoint`, `cap.nested-transaction`, `cap.autonomous-transaction`, `cap.distributed-transaction`, `cap.transactional-ddl`, `cap.crash-recovery` |
+| `o195` | 195–196 | READ COMMITTED (statement snapshot), SERIALIZABLE (transaction snapshot, ORA-08177 conflicts), READ ONLY; | `cap.read-only-transaction`, `cap.transaction-isolation`, `cap.multiversion-concurrency`, `cap.transaction-consistent-snapshot`, `cap.transaction-log` |
+| `o197` | 197–198 | Row/table locks, SELECT FOR UPDATE NOWAIT/WAIT/SKIP LOCKED, LOCK TABLE, DBMS_LOCK, deadlock detection, | `cap.transaction-locking`, `cap.explicit-row-lock`, `cap.lock-wait-policy`, `cap.advisory-lock`, `cap.deadlock-detection` |
+| `o199` | 199–201 | INSERT SELECT, INSERT ALL/FIRST (conditional multitable), multirow VALUES in newer releases, direct-path… | `cap.insert`, `cap.multi-table-insert`, `cap.update`, `cap.delete`, `cap.multi-table-mutation`, `cap.conflict-target-upsert`, `cap.merge`, `cap.bulk-load`, `cap.bulk-bind-mutation` |
+| `o202` | 202–203 | RETURNING INTO for eligible INSERT/UPDATE/DELETE, multiple columns and bulk collections; output binds and | `cap.insert-returning`, `cap.update-returning`, `cap.delete-returning`, `cap.merge-returning`, `cap.generated-value-retrieval` |
+| `o204` | 204–205 | Inner/outer/cross/natural joins, APPLY/LATERAL, correlated subqueries, CTE and recursive factoring (no RE… | `cap.projection`, `cap.predicate`, `cap.subquery`, `cap.inner-join`, `cap.left-right-outer-join`, `cap.full-outer-join`, `cap.cross-join`, `cap.lateral-join`, `cap.set-union`, `cap.set-intersection`, `cap.set-difference`, `cap.common-table-expression`, `cap.recursive-query` |
+| `o206` | 206–207 | ORDER BY NULLS FIRST/LAST, OFFSET/FETCH (12c), WITH TIES/percent, ROWNUM, analytic and keyset pagination. | `cap.ordering`, `cap.offset-pagination`, `cap.keyset-pagination` |
+| `o208` | 208–210 | GROUP BY/HAVING, ROLLUP/CUBE/GROUPING SETS, LISTAGG, JSON/XML aggregates, approximate/statistical aggrega… | `cap.user-defined-aggregate`, `cap.sql-macro`, `cap.grouping`, `cap.aggregate-function`, `cap.grouping-sets`, `cap.ordered-aggregation`, `cap.window-function`, `cap.sampling`, `cap.pivot`, `cap.unpivot`, `cap.row-pattern-matching`, `cap.relational-model-calculation`, `cap.regular-expression` |
+| `o211` | 211–212 | DBMS_ERRLOG/LOG ERRORS/REJECT LIMIT, FORALL/SAVE EXCEPTIONS/BULK COLLECT and array DML; partial success | `cap.bulk-bind-mutation`, `cap.mutation-error-logging` |
+| `o213` | 213–214 | PHP OCI8 and PDO_OCI require separate qualification: binds (including output), arrays, LOB locators, REF… | `cap.bulk-bind-mutation`, `cap.connection-pooling`, `cap.client-protocol` |
+| `o215` | 215–217 | Preserve native error and functional category: ORA-00001 unique, 01400 not-null, 02290 check, 02291/02292… | `cap.affected-row-count`, `cap.transaction-error-state` |
+| `o218` | 218–219 | Observation: V$TRANSACTION/SESSION/LOCK/LOCKED_OBJECT/SQL/SQL_BIND_CAPTURE, DBA_BLOCKERS/WAITERS/2PC_PEND… | `cap.catalog-introspection`, `cap.server-monitoring` |
+| `o223` | 223–225 | Cost-based optimizer, join transformations, predicate pushdown, pruning, query rewrite, adaptive plans/cu… | `cap.view-query-rewrite`, `cap.estimated-plan`, `cap.actual-execution-plan`, `cap.plan-cache`, `cap.result-cache`, `cap.adaptive-execution`, `cap.query-rewrite-optimization`, `cap.statement-history` |
+| `o226` | 226–227 | DBMS_STATS table/column/index/partition statistics, histograms, extended column/expression statistics, | `cap.optimizer-statistics`, `cap.table-maintenance` |
+| `o228` | 228–230 | Hints, SQL Plan Management/baselines, profiles/patches, tuning/access advisors and automatic indexing; | `cap.automatic-index-management`, `cap.optimizer-control`, `cap.plan-management`, `cap.statement-history`, `cap.diagnostic-log` |
+| `o231` | 231–231 | Resource Manager, consumer groups, CPU/session/parallel limits, PDB resource plans and cancellation/termi… | `cap.connection-management`, `cap.resource-limits`, `cap.resource-governance` |
+| `o232` | 232–234 | RMAN physical full/incremental backups, redo/archive recovery, PITR/SCN, tablespace/PDB/block recovery, | `cap.transaction-log`, `cap.logical-backup`, `cap.physical-backup`, `cap.backup-validation`, `cap.database-cloning`, `cap.restore`, `cap.crash-recovery`, `cap.point-in-time-recovery`, `cap.object-recovery`, `cap.checkpoint-management`, `cap.multitenant-container-management` |
+| `o235` | 235–237 | RAC shared database instances, RAC One Node, Data Guard standby, Active Data Guard, fast-start failover, | `cap.physical-replication`, `cap.replication-topology`, `cap.replication-apply`, `cap.high-availability`, `cap.failover`, `cap.read-routing`, `cap.application-replay`, `cap.sharding` |
+| `o238` | 238–239 | GoldenGate (separate product), LogMiner, XStream (license gate), materialized-view replication, AQ/TxEven… | `cap.durable-message-queue`, `cap.logical-replication`, `cap.replication-filtering`, `cap.change-data-capture` |
+| `o240` | 240–243 | Discovery: V$SQL_PLAN/SQL_PLAN_STATISTICS_ALL, ALL_TAB_STATISTICS/ALL_IND_STATISTICS, DBMS_XPLAN, | `cap.catalog-introspection`, `cap.effective-capability-detection`, `cap.server-monitoring`, `cap.configuration-management`, `cap.component-lifecycle`, `cap.database-upgrade` |
+| `o247` | 247–248 | Keep product, release/update, installation/edition/license, object properties and connection/driver/privi… | `cap.metadata-visibility-control`, `cap.effective-capability-detection` |

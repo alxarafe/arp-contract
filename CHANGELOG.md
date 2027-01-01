@@ -6,6 +6,10 @@ Changes follow the policy in [`docs/versioning.md`](docs/versioning.md). A relea
 
 ## Unreleased
 
+- Consolidate the native capability research into 370 stable capability IDs and 1,850 engine comparisons,
+  recording 25 scoped classification changes and retaining unresolved evidence. No runtime qualification,
+  MVP selection, release or executable contract change. See [research](docs/design/native-capabilities/README.md).
+
 - Add the preliminary Oracle native capability inventory and primary reference targets.
   No runtime qualification, MVP selection or contract changes.
 

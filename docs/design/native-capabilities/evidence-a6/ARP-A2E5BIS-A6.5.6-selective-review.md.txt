@@ -1,0 +1,180 @@
+# ARP — A6.5.6: revisión selectiva
+
+Estado: cribado documental, no normativo. Sin reclasificaciones ni pruebas experimentales.
+
+Fuente: ARP-A2E5BIS-A6.4E-comparative-matrix.md; SHA-256 `bafa97f1776075a7db4381a54bbad71e0ab27b8e262d1b2c62a1dbfb3410bdea`.
+
+## Balance
+
+| Familia | Celdas | Pendientes | Emulables |
+|---|---:|---:|---:|
+| METADATA | 45 | 1 | 2 |
+| OPTIMIZATION | 80 | 4 | 2 |
+| RESILIENCE | 115 | 10 | 12 |
+| ADMINISTRATION | 70 | 4 | 0 |
+
+## Revisión de METADATA
+
+Los nueve IDs se conservan. Requisitos propuestos, no evidencia nueva.
+
+- `cap.catalog-introspection`: Descubrir tablas, columnas, claves y restricciones con adaptadores específicos; preservar atributos desconocidos.
+- `cap.metadata-visibility-control`: Distinguir ausencia, acceso denegado y visibilidad indeterminada.
+- `cap.definition-extraction`: Distinguir DDL reconstruido del texto original; no ejecutar DDL durante descubrimiento.
+- `cap.data-dictionary-serialization`: Aplazar formatos internos del fabricante; no confundirlos con metadatos ARP.
+- `cap.object-description`: Preservar comentarios sin inferir automáticamente semántica de negocio.
+- `cap.object-annotation`: Separar anotaciones físicas y enriquecimiento lógico; controlar identidad y ciclo de vida.
+- `cap.object-dependency-discovery`: Descubrir FK declaradas primero; no garantizar dependencias dinámicas completas.
+- `cap.result-metadata-inference`: Verificar preparación y descripción sin ejecución efectiva; aplazar inferencia avanzada.
+- `cap.effective-capability-detection`: Detectar perfil y contexto efectivo; no inferir licencia ni soporte ARP.
+
+## Celdas pendientes y emulables (35)
+
+Se conserva el estado original. Cribado por familia, no contraste independiente de fuentes.
+
+### cap.data-dictionary-serialization — MariaDB
+**pending** — Metadatos de motores y archivos no acreditan diccionario transaccional/serializado comparable. [P: sin referencia específica; consultar registro]
+Decisión: conservar; evaluar alcance de descubrimiento y preservación de metadatos.
+
+### cap.object-annotation — MariaDB
+**emulable** — Tabla auxiliar keyed por objeto, sin identidad automática tras rename/drop. [I: `m101`]
+Decisión: conservar; evaluar alcance de descubrimiento y preservación de metadatos.
+
+### cap.object-annotation — PostgreSQL
+**emulable** — Tabla auxiliar o extensión; OID y lifecycle deben controlarse, comments no etiquetas tipadas. [I: `p149`]
+Decisión: conservar; evaluar alcance de descubrimiento y preservación de metadatos.
+
+### cap.result-cache — PostgreSQL
+**emulable** — Materialized view/refresco o cache externo con invalidación propia, no cache transparente general. [I: `p71`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.result-cache — SQL Server
+**emulable** — Materialización/cache aplicativo, invalidez y consistencia explícitas; no inferir Azure/Fabric. [I: `s93`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.plan-management — MariaDB
+**pending** — Hints no prueban gestión persistente de baseline/evolución, mecanismos versión por verificar. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.parallel-execution — MariaDB
+**pending** — InnoDB operaciones de mantenimiento/paralelismo de réplica no acreditan query parallel general. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.jit-execution — MariaDB
+**pending** — No evidencia específica de JIT en perfil InnoDB. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.jit-execution — MySQL
+**pending** — No evidencia específica de JIT en Community InnoDB. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.physical-replication — MariaDB
+**pending** — Replicación binlog lógica y Galera writesets no prueban streaming físico continuo, copia física distinta. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.physical-replication — MySQL
+**pending** — Clone físico inicial y binlog no prueban replicación física continua; NDB distinto. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-tracking — MariaDB
+**emulable** — Tabla de cambios/versión con triggers o binlog consumidor, retención y avance transaccional propios. [I: `m133`, `m136`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-tracking — MySQL
+**emulable** — Trigger/version table o consumidor binlog, tombstones y concurrencia por probar. [I: `y152`, `y157`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-tracking — PostgreSQL
+**emulable** — Logical decoding o tabla de cambios, cursor/retención propios; no CT equivalente core. [I: `p194`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-tracking — Oracle
+**emulable** — LogMiner o tabla de tracking propia, SCN y retención; ORA_ROWSCN no historial de borrados. [I: `o238`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-event-streaming — MySQL
+**pending** — Binlog fuente para conector externo, no HeatWave/cloud; entrega no probada. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-event-streaming — PostgreSQL
+**pending** — Logical decoding permite consumidor externo, sin puente destino streaming específico comprobado. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.change-event-streaming — Oracle
+**pending** — GoldenGate/AQ candidatos, destino streaming y producto/gates específicos por comprobar. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.application-replay — MySQL
+**pending** — Router failover/reconnect no acredita replay ni commit outcome. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.application-replay — PostgreSQL
+**pending** — Reconexión/Patroni no acredita replay transparente seguro; cliente debe manejar ambigüedad. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.application-replay — SQL Server
+**pending** — Connect retry y AG failover no garantizan replay transaccional; driver y límites pendientes. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.object-recovery — MariaDB
+**emulable** — Restore aislado + extracción/import de objeto, dependencias e integridad temporal; no recycle bin equivalente acreditado. [D: `m142`, `D-E-MPITR`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.object-recovery — MySQL
+**emulable** — Backup/PITR aislado y export de objeto, metadata/constraints y concurrencia. [I: `y162`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.object-recovery — PostgreSQL
+**emulable** — PITR en instancia separada y pg_dump de objeto, dependencia/roles y WAL. [I: `p198`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.object-recovery — SQL Server
+**emulable** — Restore a base separada y extracción o filegroup restore condicionado; no Flashback Drop directo. [I: `s205`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.transaction-compensation — MariaDB
+**emulable** — Operación inversa aplicativo basada en binlog/historia, dependencia/concurrencia y efecto externo no reversible. [I: `m133`, `m136`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.transaction-compensation — MySQL
+**emulable** — Compensación derivada de row images o lógica de dominio; no rollback de commit ni garantía automática. [I: `y152`, `y157`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.transaction-compensation — PostgreSQL
+**emulable** — Logical decoding/historia y transacción inversa diseñada; integridad y externalidades. [I: `p194`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.transaction-compensation — SQL Server
+**emulable** — CDC/temporal y lógica inversa controlada; no rollback de commit, efectos adversos. [I: `s210`]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.database-snapshot — MariaDB
+**pending** — Snapshot filesystem/SAN no acredita objeto nativo de base consistente y reversible, coordinación necesaria. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.database-snapshot — MySQL
+**pending** — Clone y snapshots storage no son objeto snapshot dependiente nativo, consistencia pendiente. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.multitenant-container-management — MariaDB
+**pending** — Databases/schemas separados no acreditan root/PDB lifecycle ni aislamiento equivalente. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.multitenant-container-management — MySQL
+**pending** — Databases/schemas no acreditan PDB root/clone/resource plan equivalente. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.multitenant-container-management — PostgreSQL
+**pending** — Cluster y databases independientes no acreditan PDB container lifecycle. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+### cap.multitenant-container-management — SQL Server
+**pending** — Instancia/bases/contained users no acreditan PDB lifecycle, Azure fuera perfil. [P: sin referencia específica; consultar registro]
+Decisión: conservar; aplazar contraste específico hasta que un caso funcional lo requiera; no asumir equivalencia ni disponibilidad.
+
+## Requisitos transversales
+
+- Primer CRUD: descubrimiento no destructivo, prototipo lógico, diagnóstico de visibilidad y perfil, ida y vuelta sin pérdida silenciosa.
+- Optimización: distinguir planes estimados y reales; no ejecutar consultas con efectos para obtener métricas sin autorización.
+- Resiliencia: no confundir réplica con copia de seguridad, failover con replay seguro ni backup verificado con restauración probada.
+- Administración: separar configuración del servidor, sesión y conexión; no modificar automáticamente parámetros globales.
+- Pendiente: contraste primario y cualificación experimental según incremento.

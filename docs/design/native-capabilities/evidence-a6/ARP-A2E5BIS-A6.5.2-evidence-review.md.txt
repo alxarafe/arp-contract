@@ -1,0 +1,144 @@
+# ARP — A2E5BIS-A6.5.2: DATA, STRUCTURE and INTEGRITY evidence review
+
+**Estado:** contraste incremental provisional, 2027-01-01. Bloque A exclusivamente. No modifica A6.4A ni el repositorio. Español de trabajo con nomenclatura canónica en inglés.
+
+## 1. Baseline y método
+
+Se reutilizan los archivos recuperados de Library en fases anteriores, con hashes verificados contra A6.5.1, y se ha recuperado A6.5.1 íntegro (versión 0). AGENTS.md y methodology.md conservados. Se aplican los perfiles A6.4A sin cambios: MariaDB 11.8 LTS Community/InnoDB, MySQL 8.4 LTS Community/InnoDB, PostgreSQL 18, SQL Server 2025 17.x instalado y Oracle 26ai, con las condiciones originales. No se certifica instalación, licencia, RU/CU ni funcionamiento experimental.
+
+| Entrada | SHA-256 |
+|---|---|
+| ARP-A2E5BIS-A6-base.tar.gz | `64b1ef07f728e610cd0186250ac11916ff505a3b3a11a399bddfe90ec71ef2a3` |
+| ARP-A2E5BIS-A6.3-capability-catalog.md | `19c523e4526833f0ef5720854b1a54d631ca567fc5c83352eb651b3f8ed1718e` |
+| ARP-A2E5BIS-A6.4A-comparative-matrix.md | `83440f76dceb0b0f5da5f8487cd5aae8f579d4cbd2fba4885eaef0aba89081ee` |
+| ARP-A2E5BIS-A6.5.1-evidence-baseline.md | `015a23a233389fa0d2920e769f94aade0b3e03caa609eceb13909e015c1a0af0` |
+
+Se verificaron mediante Python 105 IDs y sus definiciones exactas, 525 pares únicos ID/motor, sus estados y marcas de evidencia; se cribaron las 105 filas según los estados. Se agruparon contrastes por catálogo de tipos, DDL, restricciones y mecanismos compartidos. Las propuestas de ausencia se limitan a un tipo dedicado incorporado cuando se consulta el listado oficial; no implican ausencia de emulación o extensión. Las fuentes genéricas o móviles no se convierten en garantía de versión. Las restantes comparaciones conservan íntegra su evidencia anterior; no se presentan como revalidadas semánticamente.
+
+## 2. Cobertura real
+
+| Familia | Filas | Celdas | D previa | I previa | P previa | Celdas con nota/delta | Sin nuevo contraste | Pending original | Pending si se aceptan deltas |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| DATA | 48 | 240 | 14 | 151 | 75 | 27 | 213 | 76 | 56 |
+| STRUCTURE | 41 | 205 | 4 | 151 | 50 | 7 | 198 | 52 | 47 |
+| INTEGRITY | 16 | 80 | 6 | 56 | 18 | 17 | 63 | 18 | 17 |
+
+PASS estructural: 105/105 IDs y 525/525 pares sin duplicados. **51 celdas con nota o delta** (27 propuestas de reclasificación, 24 precisiones/confirmaciones), de ellas 5 exclusivamente reutilizan el piloto de A6.5.1 y 46 se vinculan a consulta primaria de esta fase. **474 sin nuevo contraste específico**; ninguna celda se declara completamente cualificada por una sola proposición. Los recuentos de estados propuestos no se aplican hasta reconciliación.
+
+| Estado | A6.4A | Propuesta | Diferencia |
+|---|---:|---:|---:|
+| native | 323 | 332 | +9 |
+| partial | 29 | 31 | +2 |
+| equivalent | 4 | 4 | +0 |
+| emulable | 3 | 3 | +0 |
+| unavailable | 20 | 35 | +15 |
+| pending | 146 | 120 | -26 |
+
+## 3. Deltas y nuevas evidencias
+
+El ID y la línea remiten a la matriz inmutable A6.4A, con su evidencia original. Los códigos de la columna final remiten a §4. La evidencia D nueva es selectiva y no sustituye sin más las referencias originales. Las notas R-MONEY recuperan el piloto anterior; las fuentes que solo apoyan parte de una cuestión no cierran los extremos pendientes. Las ausencias de tipos se refieren exclusivamente al tipo dedicado incorporado; evaluar equivalencias construidas sigue siendo una cuestión aparte.
+
+| ID | Motor | Línea | Estado anterior → propuesto | Hallazgo y límites | Fuente |
+|---|---|---:|---|---|---|
+| `cap.monetary-type` | MariaDB | 65 | pending (I) → pending | A6.5.1: DECIMAL es numérico genérico; la referencia MariaDB móvil no fija 11.8. Se conserva pending para tipo monetario dedicado; candidato unavailable de la fase anterior no promovido. | R-MONEY |
+| `cap.monetary-type` | MySQL | 65 | pending (P) → unavailable | La clasificación oficial de tipos 8.4 y sección 13.1 documentan DECIMAL genérico, no un tipo monetario incorporado; no excluye representar importes con DECIMAL. | R-MONEY,Y-TYPES |
+| `cap.monetary-type` | PostgreSQL | 65 | native (I) → native | Se reutiliza §8.2 de A6.5.1: precisión fraccionaria depende de lc_monetary, no igual a MONEY de SQL Server. No reconsulta. | R-MONEY |
+| `cap.monetary-type` | SQL Server | 65 | native (I) → native | Se reutiliza A6.5.1: cuatro decimales; no persiste símbolo/código de moneda. No reconsulta. | R-MONEY |
+| `cap.monetary-type` | Oracle | 65 | unavailable (I) → unavailable | Se reutiliza A6.5.1: catálogo de tipos incorporados 26ai, NUMBER no es tipo monetario dedicado. No reconsulta. | R-MONEY |
+| `cap.year-type` | PostgreSQL | 77 | pending (P) → unavailable | Tabla 8.1 declara el conjunto de tipos incorporados de propósito general: no tipo YEAR especializado. Un dominio/entero sería construcción distinta. | P-TYPES |
+| `cap.year-type` | SQL Server | 77 | pending (P) → unavailable | La lista de tipos de fecha y hora del producto no incluye YEAR dedicado. Esto no impide guardar el año en un entero. | S-TYPES |
+| `cap.year-type` | Oracle | 77 | pending (P) → unavailable | La tabla de tipos incorporados 26ai consultada en A6.5.1 no contiene YEAR; extracción de DATE/NUMBER no es el tipo especializado. Reutilización. | R-MONEY |
+| `cap.interval-type` | MySQL | 78 | pending (P) → unavailable | Catálogo SQL 8.4: tipos DATE/TIME/DATETIME/TIMESTAMP/YEAR, no tipo INTERVAL almacenable. Expresiones INTERVAL y TIME no reproducen la semántica general. | Y-TYPES |
+| `cap.enumerated-value-set` | SQL Server | 83 | pending (P) → unavailable | No tipo enum incorporado; la lista de tipos y CREATE TYPE distinguen tipos alias, CLR y tabla. CHECK sobre etiqueta permite otra representación, no enum directo. | S-TYPES,S-CTYPE |
+| `cap.array-type` | MySQL | 87 | pending (P) → unavailable | JSON admite arreglos heterogéneos, pero el catálogo de tipos no incluye colección SQL tipada indexada como tipo incorporado (8.4 Community). | Y-TYPES |
+| `cap.array-type` | SQL Server | 87 | pending (P) → unavailable | No array SQL tipado incorporado; JSON, tabla y CLR son vías diferentes no cualificadas como sustitución. | S-TYPES,S-CTYPE |
+| `cap.range-type` | MySQL | 92 | pending (P) → unavailable | La clasificación de tipos 8.4 no incluye rango tipado con límites abiertos/cerrados y vacío; dos columnas no preservan automáticamente la semántica. | Y-TYPES |
+| `cap.range-type` | SQL Server | 92 | pending (P) → unavailable | No tipo rango incorporado en el catálogo 17.x; tipos diseñados por usuario requieren contraste distinto. | S-TYPES |
+| `cap.multirange-type` | MySQL | 93 | pending (P) → unavailable | El conjunto de tipos 8.4 no incluye multirange normalizado; JSON no acredita operaciones especializadas. | Y-TYPES |
+| `cap.multirange-type` | SQL Server | 93 | pending (P) → unavailable | No multirange incorporado; no se califica simulación CLR/relacional. | S-TYPES |
+| `cap.multi-valued-enumeration` | SQL Server | 84 | pending (P) → unavailable | Sin SET escalar incorporado como el de MySQL; tabla relacional o CLR serían mecanismos diferentes. | S-TYPES,S-CTYPE |
+| `cap.network-address-type` | SQL Server | 80 | pending (P) → unavailable | Sin INET/CIDR/MACADDR incorporado en categorías SQL 2025; almacenar bytes no es semántica de dirección. | S-TYPES |
+| `cap.text-search-representation` | SQL Server | 104 | pending (P) → unavailable | La lista de tipos SQL no contiene un tipo almacenable dedicado tsvector/tsquery; no se afirma ausencia de búsqueda textual ni se evalúan índices internos. | S-TYPES |
+| `cap.reusable-domain` | SQL Server | 85 | pending (P) → partial | Alias CREATE TYPE FROM con tipo base y nulabilidad; no equivale a dominio SQL con CHECK y DEFAULT integrados. CLR/legado requieren evaluación separada. | S-CTYPE |
+| `cap.user-defined-type` | SQL Server | 95 | native (I) → native | Distinguir alias, tipo implementado con ensamblado CLR registrado y AS TABLE; CLR deshabilitado por defecto y dependiente de configuración/plataforma. | S-CTYPE |
+| `cap.table-valued-type` | SQL Server | 97 | native (I) → native | CREATE TYPE AS TABLE define estructura y restricciones; binding de TVP por driver no comprobado aquí. | S-CTYPE |
+| `cap.anchored-type` | PostgreSQL | 96 | pending (P) → native | PL/pgSQL %TYPE de columna/variable y %ROWTYPE de tabla/vista. Alcance procedimental; no inferir DDL de columna anclada. | P-DECL |
+| `cap.anchored-type` | Oracle | 96 | pending (P) → native | PL/SQL %TYPE/%ROWTYPE; referencia a variable/columna o fila, restricciones y valores iniciales de columna no heredados automáticamente; condiciones de collation. | O-TYPE,O-ROW |
+| `cap.hierarchical-path-type` | PostgreSQL | 103 | pending (P) → native | ltree existe como módulo suministrado, extensión instalada en la base; no tipo del núcleo sin extensión. No equiparar con hierarchyid ni afirmar disponibilidad efectiva. | P-LTREE |
+| `cap.uuid-generation` | SQL Server | 107 | pending (P) → native | NEWID produce uniqueidentifier conforme RFC4122; NEWSEQUENTIALID solo en DEFAULT de columna uniqueidentifier, no consultas ni orden global garantizado. | S-NEWID,S-SEQID |
+| `cap.uuid-validation` | SQL Server | 108 | native (I) → partial | CONVERT a uniqueidentifier admite truncamiento de sufijos al límite textual; conversión exitosa no valida estrictamente el texto completo. Queda por cualificar política de versión/formato y validación en driver. | S-UUID |
+| `cap.unlogged-table` | SQL Server | 118 | pending (P) → native | MEMORY_OPTIMIZED=ON con DURABILITY=SCHEMA_ONLY conserva esquema, no filas ante reinicio/failover. Es modalidad nativa de durabilidad reducida, no equivalente exacta a UNLOGGED; edición/recursos condicionan. | S-CTABLE |
+| `cap.memory-optimized-storage` | SQL Server | 143 | native (I) → native | MEMORY_OPTIMIZED y modalidades SCHEMA_AND_DATA/SCHEMA_ONLY; durabilidad no viene determinada solo por residir en memoria. | S-CTABLE |
+| `cap.table-clone-definition` | PostgreSQL | 153 | pending (P) → native | LIKE copia nombres, tipos y NOT NULL; INCLUDING ALL incluye opciones enumeradas, no todos los objetos/dependencias ni FK. Copia desacoplada, sin datos ni herencia posterior. | P-CTABLE |
+| `cap.table-create-as-query` | PostgreSQL | 154 | pending (P) → native | CREATE TABLE AS ejecuta consulta inicialmente y admite WITH NO DATA. Tipos y nombres proceden del resultado, sin seguimiento posterior de la fuente. | P-CTAS |
+| `cap.object-rename` | PostgreSQL | 152 | pending (P) → native | ALTER TABLE RENAME admite tabla/columna/constraint y formas para otros objetos; no modifica datos, índice asociado puede cambiar nombre. No asumir reescritura de clientes. | P-ALTER |
+| `cap.object-drop` | SQL Server | 151 | pending (P) → native | DROP TABLE elimina definición, datos y objetos asociados; FK entrante bloquea hasta quitar referencia. No se generaliza esa regla a todos los tipos de objetos. | S-DROP |
+| `cap.inherited-table` | PostgreSQL | 121 | native (I) → native | INHERITS hereda columnas; cambios de esquema normalmente propagan, consulta padre incluye hijos por defecto; no equivale a LIKE ni asegura unicidad global. | P-CTABLE |
+| `cap.constraint-inheritance` | PostgreSQL | 173 | native (I) → native | CHECK y NOT NULL elegibles se heredan con excepciones NO INHERIT; no extender a PK/UNIQUE/FK; verificar reglas por clase. | P-CTABLE |
+| `cap.constraint-enforcement-control` | PostgreSQL | 170 | native (D) → native | NOT ENFORCED está limitado a FK y CHECK en PostgreSQL 18; no presupone NOT NULL ni PK. Distinto de NOT VALID. | P-CTABLE |
+| `cap.constraint-validation-control` | PostgreSQL | 171 | native (I) → native | VALIDATE CONSTRAINT permite FK/CHECK/NOT NULL previamente NOT VALID; rechaza NOT ENFORCED, tiene locks y examina filas previas. | P-ALTER |
+| `cap.constraint-optimizer-trust` | PostgreSQL | 174 | partial (I) → partial | NOT ENFORCED puede ayudar al optimizador solo cuando no cambia la corrección del resultado. No hay aquí evidencia de conmutador trust-only equivalente a RELY. | P-CTABLE,P-ALTER |
+| `cap.constraint-deferral` | PostgreSQL | 172 | native (I) → native | DEFERRABLE controla momento de comprobación en tipos elegibles; no es NOT ENFORCED ni desactivación de comprobaciones. | P-CTABLE |
+| `cap.constraint-deferral` | MySQL | 172 | unavailable (I) → unavailable | Manual 8.4 §1.7.3.2 indica que no hay comprobación diferida general; NO ACTION equivalente a RESTRICT en InnoDB. NDB fuera de la decisión. | Y-FK |
+| `cap.referential-action` | MySQL | 166 | native (I) → native | MATCH explícito puede hacer ignorar ON UPDATE/ON DELETE, y SET DEFAULT resulta inválido en InnoDB; NO ACTION no implica aplazamiento. Precisar generación sin traducir MATCH literalmente. | Y-FK |
+| `cap.referential-action` | MariaDB | 166 | native (I) → native | RESTRICT/NO ACTION inmediatos, SET DEFAULT no soportado según referencia; las cascadas no disparan triggers. Fuente móvil, confirmar detalle en 11.8 antes de promover. | M-FK |
+| `cap.constraint-deferral` | MariaDB | 172 | pending (P) → pending | La referencia acredita acción NO ACTION equivalente a RESTRICT y desactivación de FK; no demuestra de manera exhaustiva la inexistencia de cualquier mecanismo diferible en 11.8. Mantener pending. | M-FK |
+| `cap.constraint-enforcement-control` | SQL Server | 170 | native (I) → native | NOCHECK de FK y posterior CHECK controlan DML; is_disabled diferente de is_not_trusted. | S-TRUST |
+| `cap.constraint-validation-control` | SQL Server | 171 | native (I) → native | WITH CHECK CHECK valida datos existentes y recupera confianza; habilitar sin comprobación no basta. Contraste específico FK. | S-TRUST |
+| `cap.constraint-optimizer-trust` | SQL Server | 174 | native (I) → native | is_not_trusted informa falta de confianza para simplificaciones del plan, separado de habilitación; no inferir misma semántica de todas las restricciones. | S-TRUST |
+| `cap.foreign-table-integrity-declaration` | Oracle | 175 | pending (P) → native | Oracle 26ai documenta PK/UNIQUE/FK declarativas en external tables bajo RELY DISABLE; NOT NULL sí se aplica. QUERY_REWRITE_INTEGRITY trusted/stale_tolerated para aprovechar declaraciones. Riesgo si los datos contradicen la restricción. | O-CON |
+| `cap.constraint-optimizer-trust` | Oracle | 174 | native (I) → native | RELY/NORELY se usa para query rewrite en NOVALIDATE, condicionado por QUERY_REWRITE_INTEGRITY; no equivale a validar/enforce datos. | O-CON |
+| `cap.constraint-deferral` | Oracle | 172 | native (I) → native | INITIALLY DEFERRED difiere chequeo al final de transacciones; solo para restricciones elegibles, no cualquier constraint. | O-CON |
+| `cap.constraint-index-association` | Oracle | 176 | native (I) → native | USING INDEX para PK/UNIQUE habilitadas; posible índice especificado o creado automáticamente, condicionado por idoneidad. | O-CON |
+| `cap.referential-action` | Oracle | 166 | partial (I) → partial | La referencia consultada documenta ON DELETE; no se resolvió el alcance de nuevas acciones UPDATE en RU concreto. No inferir disponibilidad ni ausencia total. | O-CON |
+
+## 4. Fuentes agrupadas
+
+Consulta documental 2027-01-01; los manuales versionados se prefieren a current/latest. R-MONEY no es fuente nueva. La consulta primaria se refiere a las proposiciones de §3 y no a toda la documentación de cada fabricante.
+
+| Código | Fuente | Alcance |
+|---|---|---|
+| R-MONEY | [A6.5.1 §4 (reutilización, no nueva consulta)](https://dev.mysql.com/doc/refman/8.4/en/numeric-types.html) | MariaDB Numeric Data Type Overview/DECIMAL, PostgreSQL §8.2 MONEY, SQL Server money/smallmoney, Oracle Built-In Data Types; enlaces exactos en A6.5.1. |
+| Y-TYPES | [MySQL 8.4 §13 Data Types](https://dev.mysql.com/doc/refman/8.4/en/data-types.html) | Categorías y tipos SQL incorporados. Ausencias acotadas a tipos dedicados del servidor base, no a equivalencias construidas. |
+| Y-FK | [MySQL 8.4 §1.7.3.2 FOREIGN KEY Constraints](https://dev.mysql.com/doc/refman/8.4/en/constraint-foreign-key.html) | Acciones, MATCH, ausencia de deferral general. Condiciones específicas InnoDB; no extrapolar NDB. |
+| M-FK | [MariaDB Foreign Keys](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/foreign-keys) | Acciones y foreign_key_checks, efectos de cascadas sobre triggers. Referencia móvil. |
+| P-TYPES | [PostgreSQL 18 §8 Data Types, Table 8.1](https://www.postgresql.org/docs/18/datatype.html) | Listado oficial de tipos incorporados de propósito general; excluye algunos internos/deprecados. |
+| P-DECL | [PostgreSQL 18 §41.3.3–4 Declarations](https://www.postgresql.org/docs/18/plpgsql-declarations.html) | Tipos anclados PL/pgSQL. |
+| P-LTREE | [PostgreSQL 18 §F.22 ltree](https://www.postgresql.org/docs/18/ltree.html) | Tipo jerárquico y módulo suministrado (instalación requerida). |
+| P-CTABLE | [PostgreSQL 18 CREATE TABLE](https://www.postgresql.org/docs/18/sql-createtable.html) | LIKE/INHERITS, NOT ENFORCED, DEFERRABLE y restricciones elegibles. |
+| P-ALTER | [PostgreSQL 18 ALTER TABLE](https://www.postgresql.org/docs/18/sql-altertable.html) | RENAME, NOT VALID/VALIDATE CONSTRAINT. |
+| P-CTAS | [PostgreSQL 18 CREATE TABLE AS](https://www.postgresql.org/docs/18/sql-createtableas.html) | WITH NO DATA e inferencia de columnas. |
+| S-TYPES | [SQL Server 17.x Data types, categories](https://learn.microsoft.com/en-us/sql/t-sql/data-types/data-types-transact-sql?view=sql-server-ver17) | Enumeración oficial de tipos incorporados; no excluye construcciones específicas CLR. |
+| S-CTYPE | [SQL Server 17.x CREATE TYPE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-type-transact-sql?view=sql-server-ver17) | Alias/CLR/table; restricciones y dependencias. |
+| S-NEWID | [SQL Server 17.x NEWID](https://learn.microsoft.com/en-us/sql/t-sql/functions/newid-transact-sql?view=sql-server-ver17) | Generación uniqueidentifier conforme RFC4122. |
+| S-SEQID | [SQL Server NEWSEQUENTIALID](https://learn.microsoft.com/en-us/sql/t-sql/functions/newsequentialid-transact-sql) | Restricción DEFAULT/uniqueidentifier, dependencias; no orden global. |
+| S-UUID | [SQL Server uniqueidentifier, Examples](https://learn.microsoft.com/sql/t-sql/data-types/uniqueidentifier-transact-sql) | Truncamiento en conversión textual. |
+| S-CTABLE | [SQL Server 17.x CREATE TABLE, DURABILITY](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-table-transact-sql?view=sql-server-ver17) | SCHEMA_ONLY vs SCHEMA_AND_DATA con MEMORY_OPTIMIZED. |
+| S-DROP | [SQL Server DROP TABLE, Remarks](https://learn.microsoft.com/en-us/sql/t-sql/statements/drop-table-transact-sql) | Dependencias de FK y objetos asociados. |
+| S-TRUST | [SQL Server 17.x Disable foreign key constraints](https://learn.microsoft.com/en-us/sql/relational-databases/tables/disable-foreign-key-constraints-with-insert-and-update-statements?view=sql-server-ver17) | Estado is_not_trusted/is_disabled y WITH CHECK CHECK. |
+| O-TYPE | [Oracle 26 PL/SQL %TYPE Attribute](https://docs.oracle.com/en/database/oracle/oracle-database/26/lnpls/TYPE-attribute.html) | Tipo referenciado, restricciones de collation. |
+| O-ROW | [Oracle 26 PL/SQL %ROWTYPE Attribute](https://docs.oracle.com/en/database/oracle/oracle-database/26/lnpls/ROWTYPE-attribute.html) | Fila/visibilidad, restricciones no heredadas. |
+| O-CON | [Oracle 26 SQL Language Reference constraint](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/constraint.html) | External Table Constraints, RELY, DEFERRABLE, USING INDEX. |
+
+## 5. Conclusiones de arquitectura y cuestiones que permanecen abiertas
+
+- Separar tipo físico, alias, dominio reusable, valor convertido, validación estricta y código de moneda. No usar conversión UNIQUEIDENTIFIER como validación textual estricta; la representación de UUID no implica generación, versión ni orden.
+- Los tipos especializados ausentes en el núcleo pueden tener alternativas; no dar por hecho equivalencia entre JSON y ARRAY tipado, ni entre un intervalo temporal y un rango de valores. Los perfiles de extensión se declaran de modo explícito, por ejemplo ltree suministrado pero instalable.
+- Distinguir tipo anclado procedural de tipo de columna, y clonación de definición de herencia o CTAS. Un clon no copia indiscriminadamente todas las restricciones, identidad, permisos y dependencias.
+- Durabilidad de tabla no equivale a residencia en memoria; SCHEMA_ONLY y PostgreSQL UNLOGGED son mecanismos con diferencias de reinicio, recuperación y réplica.
+- Integridad: enforcement, validación histórica, deferral y optimizer trust deben conservarse como capacidades independientes. External tables Oracle RELY DISABLE no garantizan integridad; la excepción NOT NULL sí se aplica. No inferir soporte por mera sintaxis.
+- Conservar las incertidumbres sobre localizadores físicos no públicos, tokens de concurrencia, tipos especiales, dominios múltiples, identidad/PK efectiva, semántica de tablas externas, restricciones diferibles y confianza, enumeraciones, tipos opcionales y versiones. No se han revisado exhaustivamente perfiles históricos, licencias, granulares límites físicos, semántica de NULL, coerción, collation, ni pruebas de concurrencia.
+
+Los casos pendientes restantes están identificados individualmente en la cola A6.5.1, bloque A. Aplicar solo los deltas de §3 al calcular el saldo; no se regenera la cola ni se transforma falta de documentación en ausencia. Las siguientes son cuentas por motor (no prioridad de MVP):
+
+| Motor | pending baseline | pending propuesto | Celdas con nota/delta |
+|---|---:|---:|---:|
+| MariaDB | 35 | 35 | 3 |
+| MySQL | 36 | 31 | 7 |
+| PostgreSQL | 28 | 22 | 13 |
+| SQL Server | 31 | 19 | 20 |
+| Oracle | 16 | 13 | 8 |
+
+## 6. Control de cierre de esta entrega
+
+Se ha completado la revisión selectiva y el cribado estructural del bloque A con metodología incremental. No se considera cualificación documental exhaustiva de las 525 celdas; quedan contrastes específicos y pruebas no realizadas. Los estados de A6.4A permanecen intactos, deltas candidatos a reconciliación. No selección MVP, no contratos ejecutables, no cambios en arp-contract, no avance a A6.5.3.

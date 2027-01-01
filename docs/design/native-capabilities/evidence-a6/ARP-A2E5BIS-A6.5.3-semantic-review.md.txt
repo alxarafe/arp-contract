@@ -1,0 +1,74 @@
+# ARP A2E5BIS-A6.5.3 — Semantic disposition
+
+Working review, 2027-01-01. Documentary only; no engine tests or new retrieval. D denotes direct support for the cited proposition, not the entire cell. Original OpenCode findings and sources remain authoritative inputs, not accepted wholesale.
+
+| Finding | Capability | Engine | Original | Proposed | Retained | Evidence | Disposition |
+|---|---|---|---|---|---|---|---|
+| F-001 | cap.index | MariaDB | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-002 | cap.index | MySQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-003 | cap.index | PostgreSQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-004 | cap.index | SQL Server | native | native | native | D | Limit to single nullable column; composite semantics require separate evidence. |
+| F-005 | cap.index | Oracle | native | native | native | D | Limit to ascending/descending unique index distinction; composite/all-null scope unresolved. |
+| F-006 | cap.expression-index | MySQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-007 | cap.expression-index | MariaDB | equivalent | equivalent | equivalent | I | Generated column definition alone does not establish index eligibility; retain I. |
+| F-008 | cap.expression-index | SQL Server | equivalent | equivalent | equivalent | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-009 | cap.predicate-index | MariaDB | pending | emulable | pending | I | Conditional uniqueness is not predicate indexing. |
+| F-010 | cap.predicate-index | MySQL | unavailable | emulable | unavailable | I | Retain original provisional unavailable; conditional uniqueness belongs to separate capability. |
+| F-011 | cap.predicate-index | PostgreSQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-012 | cap.predicate-index | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-013 | cap.covering-index | MariaDB | pending | unavailable | unavailable | D | Accept only absence of explicit non-key INCLUDE in reviewed syntax; not absence of covering query plans. |
+| F-014 | cap.covering-index | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-015 | cap.index-optimizer-exclusion | MariaDB | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-016 | cap.index-optimizer-exclusion | SQL Server | pending | unavailable | pending | I | DISABLE is not optimizer exclusion; absence of alternative not established. |
+| F-017 | cap.index-optimizer-exclusion | Oracle | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-018 | cap.index-disable | PostgreSQL | pending | unavailable | pending | P | Invalid index after failure is not declarative disable. |
+| F-019 | cap.index-disable | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-020 | cap.index-operator-class | MariaDB | pending | unavailable | pending | P | Access method syntax does not prove absence of operator classes. |
+| F-021 | cap.index-operator-class | MySQL | pending | unavailable | pending | P | Access method syntax does not prove absence of operator classes. |
+| F-022 | cap.index-operator-class | SQL Server | pending | unavailable | pending | P | Syntax excerpt alone insufficient. |
+| F-023 | cap.index-operator-class | Oracle | equivalent | equivalent | equivalent | I | Operator bindings do not establish full equivalence; retain I. |
+| F-024 | cap.multi-valued-index | MySQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-025 | cap.multi-valued-index | MariaDB | pending | unavailable | pending | I | Access method list does not prove absence of multivalued indexing. |
+| F-026 | cap.multi-valued-index | SQL Server | pending | partial | partial | D | Partial: array search optimization; physical per-element semantics and release maturity not established. |
+| F-027 | cap.multi-valued-index | Oracle | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-028 | cap.columnstore-index | MySQL | pending | unavailable | pending | P | Engine chapter and syntax insufficient. |
+| F-029 | cap.partition-wise-execution | MariaDB | pending | unavailable | pending | D | Parallel execution is not partition-wise execution. |
+| F-030 | cap.automatic-partition-creation | SQL Server | pending | unavailable | unavailable | D | Only reviewed native boundary management; external automation separate. |
+| F-031 | cap.partitioned-view | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-032 | cap.partitioned-view | MariaDB | pending | unavailable | unavailable | D | Unavailable for transparent writes via UNION ALL view in reviewed scope; read-only union possible. |
+| F-033 | cap.partitioned-view | MySQL | pending | unavailable | pending | I | One-to-one criterion alone insufficient for full capability. |
+| F-034 | cap.partitioned-view | PostgreSQL | pending | emulable | pending | I | Trigger association does not establish routing and integrity. |
+| F-035 | cap.partitioned-view | Oracle | pending | emulable | pending | I | Updatability alone does not establish routing and integrity. |
+| F-036 | cap.partition-index-alignment | MariaDB | partial | partial | partial | I | Preserve USING HASH exception; FK quote fragment incomplete. |
+| F-037 | cap.partition-index-alignment | MySQL | partial | partial | partial | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-038 | cap.partition-index-alignment | PostgreSQL | partial | partial | partial | I | Quote supports unique/PK only; exclusion requires separate evidence. |
+| F-039 | cap.partition-index-alignment | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-040 | cap.partition-index-alignment | Oracle | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-041 | cap.partition-exchange | MySQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-042 | cap.partition-boundary-control | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-043 | cap.event-trigger | MariaDB | pending | unavailable | pending | I | Table trigger and scheduler documentation does not exclude other event mechanisms. |
+| F-044 | cap.event-trigger | MySQL | pending | unavailable | pending | I | Table trigger and scheduler documentation does not exclude other event mechanisms. |
+| F-045 | cap.statement-rewrite-rule | SQL Server | pending | unavailable | pending | I | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-046 | cap.statement-rewrite-rule | PostgreSQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-047 | cap.event-notification | SQL Server | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-048 | cap.event-notification | PostgreSQL | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+| F-049 | cap.event-trigger | PostgreSQL | native | native | native | I | Quote establishes DDL, not login. |
+| F-050 | cap.event-trigger | Oracle | native | native | native | I | Quote fragment supports scope only, not full event semantics. |
+| F-051 | cap.custom-operator | Oracle | native | native | native | D | Retain classification; direct quotation supports the specific proposition, not all attributes. |
+
+## Totals
+
+Original: {'native': 191, 'emulable': 6, 'equivalent': 9, 'pending': 46, 'unavailable': 17, 'partial': 11}
+Reviewed: {'native': 191, 'emulable': 6, 'equivalent': 9, 'pending': 42, 'unavailable': 20, 'partial': 12}
+Evidence: {'D': 75, 'I': 192, 'P': 13}
+
+## Architecture carry-forward
+
+- Separate conditional uniqueness from predicate indexing, including NULL semantics and composite keys.
+- Separate key expressions, non-key payload, access method, visibility, maintenance and integrity.
+- Preserve partition strategy and key/FK compatibility as separate constraints.
+- Distinguish trigger, rewrite, scheduled job and notification timing and transaction scope.
+
+## Limitations
+
+The prior provisional acceptance of F-016, F-043 and F-044 is withdrawn: the cited mechanisms do not establish general absence. Four changes retained, sixteen original classifications preserved. F-013, F-030 and F-032 are scoped negative classifications, not general product-wide absence. No repository changes. Remaining uncertainties are deferred unless they affect design.

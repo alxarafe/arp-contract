@@ -1,0 +1,852 @@
+# ARP-A2E5BIS-A6.5.3 — Revisión de evidencia documental selectiva
+
+- Fecha de consulta de fuentes: 2027-01-01.
+- Documento generado a partir de `findings.jsonl`, `sources.jsonl`, `validation.json`, `audit.json` y `cells.csv`.
+- Estado global: **PARTIAL** (cobertura real 253/280 = 90.4%; 27 celdas permanecen `pending`).
+
+## 1. Resumen ejecutivo
+
+- Capacidades ARP revisadas: **56** (INDEX 20, PARTITION 15, PROGRAM 21); comparaciones: **280**.
+- Auditoría base: **PASS** (56 capacidades, 280 celdas, sin duplicados, IDs y orden coincidentes).
+- Hallazgos incrementales: **51** — 31 confirmaciones, 19 reclasificaciones y 1 corrección semántica.
+- Celdas `pending` antes: **46**; resueltas: **19**; permanecen: **27** (INDEX 8, PARTITION 6, PROGRAM 13).
+- Cobertura real: **253/280 (90.4%)**: INDEX 92/100 (92.0%), PARTITION 69/75 (92.0%), PROGRAM 92/105 (87.6%).
+- Fuentes oficiales registradas: **60**; todas las citas de los 51 hallazgos se verificaron por subcadena contra el texto local normalizado.
+- Validación estructural: **17/17 PASS**.
+- No se modificó `arp-contract`, ni el esquema, IDs, taxonomía o catálogo; no se seleccionó MVP ni se avanzó a A6.5.4.
+
+## 2. Alcance, método y límites
+
+### 2.1 Alcance
+- Familia INDEX (20 capacidades × 5 motores = 100 celdas): índices, expresión, predicado, cobertura, exclusión del optimizador, deshabilitación, operator classes, multivalor y columnstore.
+- Familia PARTITION (15 capacidades × 5 motores = 75 celdas): poda, ejecución partition-wise, creación automática, partitioned views, alineación de índices, exchange, límites y storage híbrido, entre otras.
+- Familia PROGRAM (21 capacidades × 5 motores = 105 celdas): triggers de evento, reglas de reescritura, notificaciones de evento, operadores personalizados, macros y programación avanzada.
+- Motores y perfiles: MariaDB 11.8 LTS, MySQL 8.4 LTS Community, PostgreSQL 18, SQL Server 2025 (17.x), Oracle 26ai.
+- `cap.autonomous-transaction` pertenece a TRANSACTION y queda fuera de las 56 capacidades; se registra como límite de alcance y no se crea ni mueve ninguna capacidad.
+
+### 2.2 Método
+1. Auditoría determinista de catálogo y matriz (`audit.py`): integridad, estados, evidencia, referencias y celdas pendientes.
+2. Descarga de documentación oficial a `sources/html` y extracción de texto a `sources/text`; registro de URL, título, sección, fecha, estado HTTP, SHA-256 y limitaciones.
+3. Revisión selectiva de celdas: solo se emiten hallazgos incrementales cuando existe nueva evidencia directa, reclasificación justificada, corrección semántica, precisión o incertidumbre justificada.
+4. Clasificación separada de la calidad de evidencia: `D` (evidencia directa localizada), `I` (inferencia), `P` (pendiente/insuficiente). Una clasificación `unavailable` no demuestra imposibilidad universal; significa no soportado o no acreditado en la versión y documentación oficial revisadas.
+5. Generación de registros estructurados (`build_records.py`) y validación de integridad, conservación, fuentes y citas (`validate.py`).
+
+### 2.3 Límites y bloqueos
+- `dev.mysql.com` respondió HTTP 403; se usó la copia oficial de Oracle del MySQL 8.4 Reference Manual (`docs.oracle.com/cd/E17952_01/mysql-8.4-en/`), documentado como espejo oficial.
+- La página específica de Partitioned Views de SQL Server devolvió 404; la confirmación se obtuvo de `CREATE VIEW` (R-SVIEW), sección Partitioned views.
+- La URL de la guía VLDB de partitioning de Oracle devolvió 404; se usaron SQL Reference de tablas, índices y vistas (R-OTABLE, R-OINDEX, R-OVIEW).
+- La URL original de CREATE TRIGGER de MariaDB devolvió 404; se usó la variante Markdown oficial. R-YEVENT se sustituyó por R-YEVENT2 (CREATE EVENT).
+- Las fuentes fallidas no se usaron como evidencia (ver `validation.json` → `blocked_attempts`).
+- Las celdas no investigadas o sin evidencia suficiente conservan su estado previo; el informe no convierte ausencia de documentación en prueba de ausencia.
+
+## 3. Cobertura real y validación
+
+### 3.1 Distribución de estados
+| Estado | Antes | Después |
+|---|---:|---:|
+| `native` | 191 | 191 |
+| `partial` | 11 | 12 |
+| `equivalent` | 9 | 9 |
+| `emulable` | 6 | 10 |
+| `unavailable` | 17 | 31 |
+| `pending` | 46 | 27 |
+
+### 3.2 Evidencia después de la revisión
+| Evidencia | Celdas |
+|---|---:|
+| `D` | 96 |
+| `I` | 176 |
+| `P` | 8 |
+
+### 3.3 Cobertura por familia
+| Familia | Celdas | Pending antes | Pending después | Cobertura |
+|---|---:|---:|---:|---:|
+| INDEX | 100 | 18 | 8 | 92/100 (92.0%) |
+| PARTITION | 75 | 12 | 6 | 69/75 (92.0%) |
+| PROGRAM | 105 | 16 | 13 | 92/105 (87.6%) |
+
+### 3.4 Validaciones ejecutadas
+| Check | Estado | Detalle |
+|---|---|---|
+| `audit_pass` | PASS | {"56_capabilities": true, "280_comparisons": true, "no_duplicate_ids": true, "ids_match": true, "valid_classifications": true, "valid_evidence": true, "internal_refs_resolve": t... |
+| `catalog_56_caps` | PASS | caps=56 |
+| `matrix_280_cells` | PASS | cells=280 |
+| `unique_finding_ids` | PASS |  |
+| `unique_finding_targets` | PASS |  |
+| `finding_targets_exist` | PASS |  |
+| `previous_matches_audit` | PASS |  |
+| `previous_valid` | PASS |  |
+| `proposed_valid` | PASS |  |
+| `finding_sources_exist` | PASS |  |
+| `quotes_verified_in_local_sources` | PASS |  |
+| `unique_source_ids` | PASS | n=60 |
+| `unique_source_codes` | PASS | n=60 |
+| `source_registry_complete` | PASS |  |
+| `pending_count_conserved` | PASS | before=46 after=27 |
+| `no_duplicate_cells_after_apply` | PASS | n=280 |
+| `no_new_capabilities` | PASS | keys_equal |
+
+Resultado: **17/17 checks PASS**; 51 hallazgos únicos, 280 celdas conservadas y todas las citas verificadas en fuentes locales normalizadas.
+
+## 4. Lectura arquitectónica
+
+### 4.1 Hallazgos P1
+| ID | Capacidad | Motor | Cambio | Título |
+|---|---|---|---|---|
+| F-004 | `cap.index` | SQL Server | `native/I` → `native/D` | SQL Server UNIQUE trata NULL como valor: como máximo un NULL por índice |
+| F-005 | `cap.index` | Oracle | `native/I` → `native/D` | Oracle: único ascendente admite múltiples NULL; único descendente los considera duplicados |
+| F-009 | `cap.predicate-index` | MariaDB | `pending/I` → `emulable/D` | MariaDB: solo unicidad condicional emulable; no hay índice filtrado general |
+| F-010 | `cap.predicate-index` | MySQL | `unavailable/I` → `emulable/D` | MySQL: unavailable general se precisa a emulable solo para unicidad condicional |
+| F-024 | `cap.multi-valued-index` | MySQL | `native/I` → `native/D` | MySQL multi-valued index: array JSON indexado por elemento con CAST AS ARRAY |
+| F-029 | `cap.partition-wise-execution` | MariaDB | `pending/D` → `unavailable/D` | MariaDB declara que las consultas nunca se paralelizan, ni entre particiones |
+| F-031 | `cap.partitioned-view` | SQL Server | `native/I` → `native/D` | SQL Server partitioned view nativa y actualizable con restricciones |
+| F-038 | `cap.partition-index-alignment` | PostgreSQL | `partial/I` → `partial/D` | PostgreSQL: unique/PK y exclusion deben incluir todas las partition keys |
+
+### 4.2 Síntesis de consecuencias para ARP
+- **Semántica de NULL en unicidad:** SQL Server UNIQUE trata NULL como valor (como máximo un NULL por índice), mientras MariaDB y MySQL permiten múltiples NULL, PostgreSQL usa `NULLS DISTINCT` por defecto con opción `NULLS NOT DISTINCT`, y Oracle admite múltiples NULL en índice único ascendente pero los considera duplicados en descendente. Cualquier generador de DDL no puede asumir uniformidad.
+- **Índices de predicado:** PostgreSQL y SQL Server tienen índice filtrado/parcial nativo; MariaDB y MySQL solo permiten emulación acotada para unicidad condicional (columnas generadas), no un índice filtrado general. MySQL se corrige de `unavailable` a `emulable` con ese alcance explícito; no debe presentarse como equivalencia general.
+- **Exclusión y deshabilitación:** Oracle INVISIBLE y MariaDB Ignored Index mantienen el índice pero lo excluyen del optimizador; SQL Server DISABLE deja el índice sin datos y requiere REBUILD; PostgreSQL no ofrece deshabilitación declarativa y `INVALID` no equivale a esa semántica.
+- **Partitioned views:** SQL Server las ofrece nativamente con restricciones; PostgreSQL y Oracle las emulan con `UNION ALL` + trigger `INSTEAD OF`; MariaDB y MySQL no las soportan en el perfil revisado.
+- **Alineación de partición e índices:** todos los motores exigen que las claves únicas/primarias incluyan las columnas de partición (con matices de expresiones y claves locales); MariaDB y MySQL restringen además claves foráneas en tablas particionadas.
+- **Programabilidad:** PostgreSQL y Oracle ofrecen triggers de evento; MariaDB y MySQL no los documentan. PostgreSQL rewrite rules y SQL Server Event Notifications tienen semánticas distintas (reescritura DML frente a notificación asíncrona fuera de transacción). En SQL Server, `CREATE RULE` es una restricción heredada de columna/tipo, no una regla de reescritura DML.
+
+## 5. Hallazgos detallados
+
+### 5.1 Familia INDEX
+
+| ID | Capacidad | Motor | Estado | Evidencia | Tipo | Prio | Confianza | Título |
+|---|---|---|---|---|---|---|---|---|
+| F-001 | `cap.index` | MariaDB | `native` → `native` | `D` → `D` | confirmation | P2 | high | MariaDB UNIQUE admite múltiples NULL y la unicidad se aplica salvo NULL |
+| F-002 | `cap.index` | MySQL | `native` → `native` | `I` → `D` | confirmation | P2 | high | MySQL UNIQUE permite múltiples NULL |
+| F-003 | `cap.index` | PostgreSQL | `native` → `native` | `I` → `D` | confirmation | P2 | high | PostgreSQL trata NULL como distinto por defecto y permite NULLS NOT DISTINCT opcional |
+| F-004 | `cap.index` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P1 | high | SQL Server UNIQUE trata NULL como valor: como máximo un NULL por índice |
+| F-005 | `cap.index` | Oracle | `native` → `native` | `I` → `D` | confirmation | P1 | high | Oracle: único ascendente admite múltiples NULL; único descendente los considera duplicados |
+| F-006 | `cap.expression-index` | MySQL | `native` → `native` | `I` → `D` | confirmation | P2 | high | MySQL functional key parts indexan expresiones y se implementan como columnas virtuales ocultas |
+| F-007 | `cap.expression-index` | MariaDB | `equivalent` → `equivalent` | `I` → `D` | confirmation | P2 | high | MariaDB no ofrece key part de expresión directa en CREATE INDEX; usa columnas generadas |
+| F-008 | `cap.expression-index` | SQL Server | `equivalent` → `equivalent` | `I` → `D` | confirmation | P2 | high | SQL Server indexa expresiones mediante columnas calculadas |
+| F-009 | `cap.predicate-index` | MariaDB | `pending` → `emulable` | `I` → `D` | reclassification | P1 | medium | MariaDB: solo unicidad condicional emulable; no hay índice filtrado general |
+| F-010 | `cap.predicate-index` | MySQL | `unavailable` → `emulable` | `I` → `D` | semantic_correction | P1 | medium | MySQL: unavailable general se precisa a emulable solo para unicidad condicional |
+| F-011 | `cap.predicate-index` | PostgreSQL | `native` → `native` | `D` → `D` | confirmation | P2 | high | PostgreSQL confirma partial index con WHERE y restricciones de inmutabilidad |
+| F-012 | `cap.predicate-index` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P2 | high | SQL Server filtered index: WHERE no clustered y predicado simple |
+| F-013 | `cap.covering-index` | MariaDB | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | medium | MariaDB no ofrece INCLUDE en CREATE INDEX |
+| F-014 | `cap.covering-index` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P2 | high | SQL Server INCLUDE agrega columnas no clave al índice no clustered |
+| F-015 | `cap.index-optimizer-exclusion` | MariaDB | `native` → `native` | `D` → `D` | confirmation | P2 | high | MariaDB Ignored Indexes se mantienen pero el optimizador no las usa |
+| F-016 | `cap.index-optimizer-exclusion` | SQL Server | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | medium | SQL Server no ofrece exclusión persistente manteniendo el índice |
+| F-017 | `cap.index-optimizer-exclusion` | Oracle | `native` → `native` | `I` → `D` | confirmation | P2 | high | Oracle INVISIBLE mantiene el índice y lo excluye del optimizador salvo parámetro |
+| F-018 | `cap.index-disable` | PostgreSQL | `pending` → `unavailable` | `P` → `D` | reclassification | P2 | medium | PostgreSQL no tiene disable declarativo de índice; INVALID no es un disable semántico |
+| F-019 | `cap.index-disable` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P2 | high | SQL Server DISABLE deja el índice sin datos y REBUILD lo habilita |
+| F-020 | `cap.index-operator-class` | MariaDB | `pending` → `unavailable` | `P` → `D` | reclassification | P3 | medium | MariaDB no expone clases de operadores extensibles por índice |
+| F-021 | `cap.index-operator-class` | MySQL | `pending` → `unavailable` | `P` → `D` | reclassification | P3 | medium | MySQL no ofrece operator classes; solo index_type BTREE/HASH y SPATIAL |
+| F-022 | `cap.index-operator-class` | SQL Server | `pending` → `unavailable` | `P` → `D` | reclassification | P3 | medium | SQL Server no expone operator classes en CREATE INDEX |
+| F-023 | `cap.index-operator-class` | Oracle | `equivalent` → `equivalent` | `I` → `D` | confirmation | P2 | medium | Oracle emula operator class mediante CREATE OPERATOR e indextypes |
+| F-024 | `cap.multi-valued-index` | MySQL | `native` → `native` | `I` → `D` | confirmation | P1 | high | MySQL multi-valued index: array JSON indexado por elemento con CAST AS ARRAY |
+| F-025 | `cap.multi-valued-index` | MariaDB | `pending` → `unavailable` | `I` → `D` | reclassification | P3 | medium | MariaDB no documenta índice multivalor por elemento de array |
+| F-026 | `cap.multi-valued-index` | SQL Server | `pending` → `partial` | `I` → `D` | reclassification | P2 | medium | SQL Server 2025 JSON INDEX permite optimización de búsqueda en arrays JSON |
+| F-027 | `cap.multi-valued-index` | Oracle | `native` → `native` | `I` → `D` | confirmation | P2 | medium | Oracle MULTIVALUE indexa elementos de arrays JSON |
+| F-028 | `cap.columnstore-index` | MySQL | `pending` → `unavailable` | `P` → `D` | reclassification | P3 | medium | MySQL 8.4 Community no ofrece índice columnar en los motores revisados |
+
+#### F-001 — MariaDB UNIQUE admite múltiples NULL y la unicidad se aplica salvo NULL
+- **Capacidad / motor:** `cap.index` / MariaDB.
+- **Cambio:** `native/D` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** Se confirma con fuente directa la semántica de NULL en índices UNIQUE de MariaDB: la unicidad rechaza duplicados salvo NULL, por lo que varios NULL pueden coexistir en una columna nullable.
+- **Condiciones:** Aplica a índices UNIQUE; la PRIMARY KEY es NOT NULL; las restricciones NOT NULL eliminan la excepción. No se generaliza a todos los motores de almacenamiento sin revisar su documentación.
+- **Impacto arquitectónico:** El generador no puede asumir una única fila NULL por índice UNIQUE; la semántica coincide con MySQL y difiere de SQL Server y de Oracle descendente.
+- **Limitaciones:** La documentación consultada es la página de CREATE TABLE de MariaDB; no se probó en una instancia 11.8 LTS.
+- **Fuentes y extractos verificados:**
+  - `R-MCTABLE` — MariaDB CREATE TABLE — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-table.md> — sección: MariaDB CREATE TABLE; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCTABLE.txt`.
+    - Extracto: "the index will not accept duplicated values, except for NULLs"
+
+#### F-002 — MySQL UNIQUE permite múltiples NULL
+- **Capacidad / motor:** `cap.index` / MySQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** MySQL documenta que un índice UNIQUE permite múltiples NULL en columnas nullable; la consecuencia es que la unicidad no trata NULL como valor en este caso.
+- **Condiciones:** Columnas que admiten NULL; las tablas InnoDB/MyISAM/MEMORY/NBB tienen características de índice propias; las PRIMARY KEY no admiten NULL.
+- **Impacto arquitectónico:** Mismo tratamiento que MariaDB y PostgreSQL por defecto; requiere estrategia distinta de SQL Server para unicidad condicional con NULL.
+- **Limitaciones:** No se recuperó dev.mysql.com por HTTP 403; se usó la copia oficial Oracle del manual 8.4.
+- **Fuentes y extractos verificados:**
+  - `R-YCREATE` — MySQL 8.4 CREATE INDEX — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> — sección: MySQL 8.4 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YCREATE.txt`.
+    - Extracto: "A UNIQUE index permits multiple NULL values for columns that can contain NULL."
+
+#### F-003 — PostgreSQL trata NULL como distinto por defecto y permite NULLS NOT DISTINCT opcional
+- **Capacidad / motor:** `cap.index` / PostgreSQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** En PostgreSQL 18, NULLS DISTINCT es el comportamiento por defecto de los índices únicos y permite múltiples NULL; NULLS NOT DISTINCT se solicita explícitamente para considerar iguales los NULL.
+- **Condiciones:** CREATE UNIQUE INDEX o restricción única; NULLS NOT DISTINCT es una opción de la definición; la semántica se combina con WHERE para índices parciales.
+- **Impacto arquitectónico:** La emulación de unicidad condicional puede usar el NULL por defecto, pero una decisión portable debe declarar la semántica deseada en lugar de heredarla.
+- **Limitaciones:** La opción NULLS NOT DISTINCT es una precisión añadida; no se verificó en servidor 18.
+- **Fuentes y extractos verificados:**
+  - `R-PINDEX` — PostgreSQL 18 CREATE INDEX — <https://www.postgresql.org/docs/18/sql-createindex.html> — sección: PostgreSQL 18 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PINDEX.txt`.
+    - Extracto: "The default is that they are distinct, so that a unique index could contain multiple null values in a column."
+
+#### F-004 — SQL Server UNIQUE trata NULL como valor: como máximo un NULL por índice
+- **Capacidad / motor:** `cap.index` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P1`; confianza `high`.
+- **Justificación:** SQL Server documenta que una restricción UNIQUE trata NULL como valor; en una columna nullable solo se admite una fila con NULL. La excepción práctica es un índice único filtrado que excluya NULL.
+- **Condiciones:** Restricción UNIQUE o índice único sobre columna nullable; un índice único filtrado con predicado IS NOT NULL puede excluir las filas NULL; la semántica de filtrado tiene restricciones de predicado.
+- **Impacto arquitectónico:** Cambio de mayor impacto para generación portable: una columna nullable con UNIQUE no admite múltiples NULL en SQL Server; el modelo debe usar filtro o columna calculada si necesita el comportamiento de MySQL/MariaDB/PostgreSQL.
+- **Limitaciones:** No se verificó el comportamiento de índices únicos creados con CREATE UNIQUE INDEX frente a restricciones UNIQUE en una instancia viva; la frase oficial cubre la restricción.
+- **Fuentes y extractos verificados:**
+  - `R-SINDEX` — SQL Server 17.x CREATE INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SINDEX.txt`.
+    - Extracto: "A UNIQUE constraint treats NULL as a value. If a column is nullable and a UNIQUE constraint exists on the column, at most one row with a NULL is allowed."
+
+#### F-005 — Oracle: único ascendente admite múltiples NULL; único descendente los considera duplicados
+- **Capacidad / motor:** `cap.index` / Oracle.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P1`; confianza `high`.
+- **Justificación:** Oracle hace depender la unicidad de NULL de la dirección del índice: en índices únicos ascendentes se permiten múltiples NULL; en índices únicos descendentes los múltiples NULL se tratan como duplicados. Además, las filas con todas las claves NULL no se indexan salvo en bitmap.
+- **Condiciones:** Índice B-tree único ascendente o descendente; la dirección puede ser por columna; las filas totalmente NULL no están en el índice B-tree; los índices bitmap tienen otra regla.
+- **Impacto arquitectónico:** El generador no debe tratar la dirección solo como orden de recorrido: una columna DESC en un índice único Oracle cambia la admisión de NULL. Es una incompatibilidad semántica entre motores y entre direcciones.
+- **Limitaciones:** La documentación SQL Reference es directa; no se ejecutó una prueba en 26ai. El efecto de NULLS FIRST/LAST no se usó como sinónimo de dirección.
+- **Fuentes y extractos verificados:**
+  - `R-OINDEX` — Oracle 26 CREATE INDEX — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html> — sección: Oracle 26 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OINDEX.txt`.
+    - Extracto: "Ascending unique indexes allow multiple NULL values. However, in descending unique indexes, multiple NULL values are treated as duplicate values and therefore are not permitted."
+
+#### F-006 — MySQL functional key parts indexan expresiones y se implementan como columnas virtuales ocultas
+- **Capacidad / motor:** `cap.expression-index` / MySQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** CREATE INDEX de MySQL 8.4 admite key parts funcionales con sintaxis (expr), mezclables con columnas y prefijos. Se implementan como columnas generadas virtuales ocultas; UNIQUE está soportado, pero la PRIMARY KEY no puede incluir key parts funcionales.
+- **Condiciones:** Las expresiones deben cumplir las reglas de columnas generadas y ser deterministas; no se permiten subconsultas, parámetros, variables, funciones almacenadas ni loadable functions; no se permiten prefijos dentro de la expresión; SPATIAL/FULLTEXT no admiten key parts funcionales.
+- **Impacto arquitectónico:** Permite índice de expresión nativo para consultas que repitan exactamente la expresión, con limitaciones de tipo, colación y columnas; no equivale a un índice funcional genérico sin restricciones.
+- **Limitaciones:** La cita conserva el error tipográfico 'canalso' del documento; el manual advierte que la expresión debe coincidir con la consulta.
+- **Fuentes y extractos verificados:**
+  - `R-YCREATE` — MySQL 8.4 CREATE INDEX — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> — sección: MySQL 8.4 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YCREATE.txt`.
+    - Extracto: "Functional key parts that index expression values canalso be used in place of column or column prefix values."
+
+#### F-007 — MariaDB no ofrece key part de expresión directa en CREATE INDEX; usa columnas generadas
+- **Capacidad / motor:** `cap.expression-index` / MariaDB.
+- **Cambio:** `equivalent/I` → `equivalent/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** La sintaxis de CREATE INDEX de MariaDB solo admite column_name[(length)] [ASC|DESC]; el índice de una expresión requiere definir antes una columna generada y indexarla. Por eso la clasificación equivalent se confirma, no native.
+- **Condiciones:** Columna generada VIRTUAL/PERSISTENT/STORED definida en CREATE TABLE; la indexación se hace sobre la columna generada; las restricciones de la expresión son las de la columna generada.
+- **Impacto arquitectónico:** Un generador debe añadir una columna generada al esquema para expresiones; no puede asumir CREATE INDEX ((expr)) portable desde MySQL o PostgreSQL.
+- **Limitaciones:** No se localizó una sección de 'functional index' en la página consultada; la conclusión se apoya en la sintaxis oficial y en la página de columnas generadas.
+- **Fuentes y extractos verificados:**
+  - `R-MCREATE` — MariaDB CREATE INDEX — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index.md> — sección: MariaDB CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCREATE.txt`.
+    - Extracto: "index_col_name: col_name [(length)] [ASC | DESC]"
+  - `R-MCTABLE` — MariaDB CREATE TABLE — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-table.md> — sección: MariaDB CREATE TABLE; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCTABLE.txt`.
+    - Extracto: "A generated column is a column in a table that cannot explicitly be set to a specific value"
+
+#### F-008 — SQL Server indexa expresiones mediante columnas calculadas
+- **Capacidad / motor:** `cap.expression-index` / SQL Server.
+- **Cambio:** `equivalent/I` → `equivalent/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** SQL Server permite crear índices sobre columnas calculadas (computed columns); la computed column puede ser PERSISTED y el motor actualiza el valor. No es una cláusula de expresión directa en CREATE INDEX, por lo que se confirma equivalent.
+- **Condiciones:** Columna calculada con expresión determinista y tipos admitidos; PERSISTED cuando se requiere almacenamiento; las columnas calculadas también pueden incluirse con INCLUDE si cumplen condiciones; el predicado de índice filtrado no puede referenciar una computed column.
+- **Impacto arquitectónico:** El esquema portable debe materializar una columna calculada; el generador no debe esperar la misma sintaxis que PostgreSQL/MySQL ni usar computed columns en el WHERE de un índice filtrado.
+- **Limitaciones:** No se consultó la página dedicada a índices en columnas calculadas; la frase y las restricciones adyacentes de CREATE INDEX sustentan la equivalencia.
+- **Fuentes y extractos verificados:**
+  - `R-SINDEX` — SQL Server 17.x CREATE INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SINDEX.txt`.
+    - Extracto: "Indexes can be created on computed columns."
+
+#### F-009 — MariaDB: solo unicidad condicional emulable; no hay índice filtrado general
+- **Capacidad / motor:** `cap.predicate-index` / MariaDB.
+- **Cambio:** `pending/I` → `emulable/D`; tipo `reclassification`; prioridad `P1`; confianza `medium`.
+- **Justificación:** La sintaxis de CREATE INDEX de MariaDB no ofrece WHERE ni INCLUDE. La combinación documentada de columna generada condicional (CASE que devuelve NULL fuera de la condición), índice UNIQUE y semántica de múltiples NULL permite emular unicidad condicional, no un índice parcial general ni correspondencia automática con predicados de consulta.
+- **Condiciones:** La emulación sirve para la propiedad de unicidad sobre filas que cumplen una condición; las filas fuera de la condición deben producir NULL; la consulta debe usar la columna generada o una expresión equivalente; no hay filtrado físico general ni mantenimiento selectivo de filas no NULL.
+- **Impacto arquitectónico:** Cambio de estado de pending a emulable con alcance restringido: el generador puede obtener unicidad condicional sin índice filtrado, pero no debe presentarlo como soporte de predicate-index nativo ni usarlo para consultas generales por predicado.
+- **Limitaciones:** La emulación es una construcción de esquema a partir de primitivas documentadas, no un ejemplo oficial de índice parcial; la cita de unicidad se valida contra R-MCTABLE. No hay evidencia de correspondencia de consultas con el predicado original.
+- **Fuentes y extractos verificados:**
+  - `R-MCREATE` — MariaDB CREATE INDEX — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index.md> — sección: MariaDB CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCREATE.txt`.
+    - Extracto: "index_col_name: col_name [(length)] [ASC | DESC]"
+  - `R-MCTABLE` — MariaDB CREATE TABLE — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-table.md> — sección: MariaDB CREATE TABLE; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCTABLE.txt`.
+    - Extracto: "A generated column is a column in a table that cannot explicitly be set to a specific value"
+
+#### F-010 — MySQL: unavailable general se precisa a emulable solo para unicidad condicional
+- **Capacidad / motor:** `cap.predicate-index` / MySQL.
+- **Cambio:** `unavailable/I` → `emulable/D`; tipo `semantic_correction`; prioridad `P1`; confianza `medium`.
+- **Justificación:** MySQL no tiene cláusula WHERE en CREATE INDEX, por lo que el índice filtrado general sigue unavailable. Sin embargo, un key part funcional UNIQUE que devuelva NULL fuera de la condición, con la regla de múltiples NULL, emula unicidad condicional. La corrección semántica es de subconjunto, no de capacidad general.
+- **Condiciones:** Expresión funcional determinista; índice UNIQUE con key part funcional; las filas que no cumplen la condición devuelven NULL; la PRIMARY KEY no puede incluir key parts funcionales; el coste de una columna virtual oculta y la coincidencia exacta de expresión aplican; no hay filtering general para consultas.
+- **Impacto arquitectónico:** El generador puede conseguir unicidad condicional portable con MySQL/MariaDB/PostgreSQL, pero con SQL Server necesita índice filtrado o columna calculada; no debe confundir esta emulación con un parcial general.
+- **Limitaciones:** No hay ejemplo oficial de esta emulación concreta; se deriva de las dos reglas documentadas. La clasificación emulable tiene alcance explícitamente limitado a unicidad condicional; el índice filtrado general permanece unavailable.
+- **Fuentes y extractos verificados:**
+  - `R-YCREATE` — MySQL 8.4 CREATE INDEX — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> — sección: MySQL 8.4 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YCREATE.txt`.
+    - Extracto: "A UNIQUE index permits multiple NULL values for columns that can contain NULL."
+
+#### F-011 — PostgreSQL confirma partial index con WHERE y restricciones de inmutabilidad
+- **Capacidad / motor:** `cap.predicate-index` / PostgreSQL.
+- **Cambio:** `native/D` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** PostgreSQL crea un índice parcial cuando CREATE INDEX incluye WHERE; el índice contiene solo las filas que satisfacen el predicado. Las funciones y operadores usados en el índice o en el WHERE deben ser IMMUTABLE, y no se permiten subconsultas ni agregados.
+- **Condiciones:** Predicado y expresiones inmutables; no subqueries/aggregates; el predicado se usa para planificación; el mantenimiento solo afecta a filas incluidas; la regla se combina con UNIQUE y NULLS DISTINCT/NOT DISTINCT.
+- **Impacto arquitectónico:** Es la referencia nativa para predicate-index y para inspiración de emulación; el generador debe marcar funciones como IMMUTABLE y no asumir que el predicado acepta funciones volátiles.
+- **Limitaciones:** No se amplía a otros métodos de índice más allá de lo indicado por el manual; la cita de inmutabilidad es general para índices y predicados.
+- **Fuentes y extractos verificados:**
+  - `R-PINDEX` — PostgreSQL 18 CREATE INDEX — <https://www.postgresql.org/docs/18/sql-createindex.html> — sección: PostgreSQL 18 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PINDEX.txt`.
+    - Extracto: "When the WHERE clause is present, a partial index is created."
+
+#### F-012 — SQL Server filtered index: WHERE no clustered y predicado simple
+- **Capacidad / motor:** `cap.predicate-index` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** SQL Server implementa filtered indexes con WHERE sobre un índice no clustered. El predicado es de comparación simple y no puede referenciar columnas calculadas, tipos definidos por el usuario, spatial, hierarchyid, ni comparar NULL con operadores distintos de IS NULL/IS NOT NULL.
+- **Condiciones:** Índice no clustered; filtro simple; no computed column, UDT, spatial o hierarchyid en el predicado; para NULL usar IS NULL/IS NOT NULL; puede ser único y entonces la exclusión de NULL permite múltiples NULL.
+- **Impacto arquitectónico:** Es la alternativa nativa más directa para unicidad condicional portable, pero el generador debe validar el predicado y no puede incluir computed columns en el filtro; el índice filtrado único es una excepción a la regla de un solo NULL.
+- **Limitaciones:** No se probó el plan de consulta para verificar correspondencia con predicados; la documentación de CREATE INDEX es suficiente para la sintaxis y las restricciones.
+- **Fuentes y extractos verificados:**
+  - `R-SINDEX` — SQL Server 17.x CREATE INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SINDEX.txt`.
+    - Extracto: "Creates a filtered index by specifying which rows to include in the index. The filtered index must be a nonclustered index on a table."
+
+#### F-013 — MariaDB no ofrece INCLUDE en CREATE INDEX
+- **Capacidad / motor:** `cap.covering-index` / MariaDB.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** La sintaxis oficial de CREATE INDEX de MariaDB no expone una cláusula INCLUDE ni columnas no clave incluidas. Un índice compuesto puede cubrir una consulta, pero es un mecanismo distinto de las columnas INCLUDE de covering-index.
+- **Condiciones:** No hay INCLUDE en CREATE INDEX; el recubrimiento se obtiene por columnas del índice compuesto, con impacto en clave y unicidad; no se debe presentar como INCLUDE.
+- **Impacto arquitectónico:** El generador debe usar columnas clave compuestas o aceptar unavailable para INCLUDE; no debe traducir INCLUDE de PostgreSQL/SQL Server a una cláusula inexistente.
+- **Limitaciones:** La conclusión es ausencia de INCLUDE en la sintaxis oficial revisada; no se consultó una página dedicada a covering indexes de MariaDB. El recubrimiento por índice compuesto no se clasifica como INCLUDE.
+- **Fuentes y extractos verificados:**
+  - `R-MCREATE` — MariaDB CREATE INDEX — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index.md> — sección: MariaDB CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCREATE.txt`.
+    - Extracto: "index_col_name: col_name [(length)] [ASC | DESC]"
+
+#### F-014 — SQL Server INCLUDE agrega columnas no clave al índice no clustered
+- **Capacidad / motor:** `cap.covering-index` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** SQL Server ofrece INCLUDE para incluir columnas no clave en índices no clustered; las columnas incluidas no se usan para la calificación de búsqueda ni para unicidad. Las computed columns pueden incluirse si cumplen las condiciones de tipo.
+- **Condiciones:** INCLUDE en CREATE INDEX no clustered; las columnas no clave no participan en la clave ni en la unicidad; computed columns deterministas y de tipo admitido; el límite de columnas incluidas y claves debe respetarse.
+- **Impacto arquitectónico:** Confirma native con evidencia D; el generador puede cubrir consultas sin ampliar la clave, a diferencia de MariaDB y Oracle (unavailable para INCLUDE según la matriz).
+- **Limitaciones:** No se verificó el límite máximo de columnas incluidas en esta revisión; la restricción de no clave sí está documentada.
+- **Fuentes y extractos verificados:**
+  - `R-SINDEX` — SQL Server 17.x CREATE INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SINDEX.txt`.
+    - Extracto: "Optionally, a subset of non-key columns can be included using the INCLUDE clause."
+
+#### F-015 — MariaDB Ignored Indexes se mantienen pero el optimizador no las usa
+- **Capacidad / motor:** `cap.index-optimizer-exclusion` / MariaDB.
+- **Cambio:** `native/D` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** MariaDB 10.6+ permite marcar índices como IGNORED; el índice permanece visible y mantenido por DML, pero no se usa para el optimizador. Es un mecanismo equivalente a invisible index, distinto de deshabilitar el índice.
+- **Condiciones:** ALTER TABLE/ALGORITHM de marcado; el índice se mantiene; el optimizador no lo elige por defecto; la integridad y el espacio siguen existiendo; no es una declaración de deshabilitación.
+- **Impacto arquitectónico:** Sirve para pruebas de retirada de índices sin perder mantenimiento; no debe confundirse con index-disable ni con eliminación del índice.
+- **Limitaciones:** No se verificó el comportamiento con consultas que usan index hints; la definición de mantenimiento es la de la página oficial de ignored indexes.
+- **Fuentes y extractos verificados:**
+  - `R-MIGN` — MariaDB Ignored Indexes — <https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/ignored-indexes.md> — sección: MariaDB Ignored Indexes; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MIGN.txt`.
+    - Extracto: "Ignored indexes allow indexes to be visible and maintained without being used by the optimizer."
+
+#### F-016 — SQL Server no ofrece exclusión persistente manteniendo el índice
+- **Capacidad / motor:** `cap.index-optimizer-exclusion` / SQL Server.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** SQL Server no documenta un índice INVISIBLE en CREATE/ALTER INDEX. DISABLE deja el índice sin datos subyacentes y no mantenido; REBUILD lo vuelve a habilitar. Por tanto la exclusión de optimizador con mantenimiento e integridad conservados no está disponible como mecanismo persistente.
+- **Condiciones:** DISABLE elimina los datos del índice y lo deja fuera de uso; REBUILD lo recrea; no es equivalente a mantenimiento continuo; los query hints no son una exclusión persistente del catálogo.
+- **Impacto arquitectónico:** No se debe traducir INVISIBLE/IGNORED a SQL Server DISABLE: el plan de mantenimiento y el coste de reconstrucción cambian; para experimentación se necesita un mecanismo alternativo o aceptar indisponibilidad.
+- **Limitaciones:** La ausencia de INVISIBLE se establece por la sintaxis oficial de CREATE/ALTER INDEX; no se probaron todas las sugerencias de consulta. La distinción principal es que DISABLE no conserva datos del índice.
+- **Fuentes y extractos verificados:**
+  - `R-SALTER` — SQL Server 17.x ALTER INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x ALTER INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SALTER.txt`.
+    - Extracto: "DISABLE Marks the index as disabled and unavailable for use by the Database Engine. Any index can be disabled. The index definition of a disabled index remains in the system catalog with no underlying index data."
+  - `R-SINDEX` — SQL Server 17.x CREATE INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SINDEX.txt`.
+
+#### F-017 — Oracle INVISIBLE mantiene el índice y lo excluye del optimizador salvo parámetro
+- **Capacidad / motor:** `cap.index-optimizer-exclusion` / Oracle.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** Oracle permite declarar un índice INVISIBLE; el índice es mantenido por DML pero no es usado por el optimizador salvo que se active OPTIMIZER_USE_INVISIBLE_INDEXES a nivel de sesión o sistema. Es distinto de UNUSABLE/DISABLED.
+- **Condiciones:** Cláusula VISIBLE|INVISIBLE; el índice invisible se mantiene; para usarlo hay que habilitar el parámetro o hacer visible el índice; no confundir con índice UNUSABLE por fallo o mantenimiento.
+- **Impacto arquitectónico:** Confirma native y sirve como mecanismo de transición para retirar índices sin perder mantenimiento; el generador no debe equipararlo a Oracle UNUSABLE.
+- **Limitaciones:** La cita conserva el texto oficial 'it is not be used'; no se ejecutó el parámetro en una instancia 26ai.
+- **Fuentes y extractos verificados:**
+  - `R-OINDEX` — Oracle 26 CREATE INDEX — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html> — sección: Oracle 26 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OINDEX.txt`.
+    - Extracto: "An invisible index is maintained by DML operations, but it is not be used by the optimizer during queries unless you explicitly set the parameter OPTIMIZER_USE_INVISIBLE_INDEXES to TRUE"
+
+#### F-018 — PostgreSQL no tiene disable declarativo de índice; INVALID no es un disable semántico
+- **Capacidad / motor:** `cap.index-disable` / PostgreSQL.
+- **Cambio:** `pending/P` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** ALTER INDEX de PostgreSQL no incluye una acción DISABLE; sus acciones son rename, tablespace, attach partition, depends on extension, set/reset y alter column statistics. Un índice INVALID solo aparece como residuo de una creación concurrente fallida, se ignora para consultas pero sigue consumiendo mantenimiento, y la recuperación recomendada es DROP/REINDEX.
+- **Condiciones:** No hay disable declarativo; INVALID es un estado de error de CREATE INDEX CONCURRENTLY, no una exclusión operativa deliberada; el índice inválido no se usa y recomienda drop/reindex; no se debe presentar como index-disable.
+- **Impacto arquitectónico:** El generador no debe buscar ALTER INDEX DISABLE en PostgreSQL; el equivalente operativo es eliminar o marcar el índice como no usado por otros medios, con coste de recreación.
+- **Limitaciones:** La ausencia de DISABLE se deduce de la lista de acciones oficial de ALTER INDEX; no se revisaron extensiones de terceros. La cita de INVALID describe un fallo concurrente, no un comando de usuario.
+- **Fuentes y extractos verificados:**
+  - `R-PALTER` — PostgreSQL 18 ALTER INDEX — <https://www.postgresql.org/docs/18/sql-alterindex.html> — sección: PostgreSQL 18 ALTER INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PALTER.txt`.
+    - Extracto: "ALTER INDEX — change the definition of an index"
+  - `R-PINDEX` — PostgreSQL 18 CREATE INDEX — <https://www.postgresql.org/docs/18/sql-createindex.html> — sección: PostgreSQL 18 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PINDEX.txt`.
+    - Extracto: "CREATE INDEX command will fail but leave behind an “invalid” index. This index will be ignored for querying purposes because it might be incomplete; however it will still consume update overhead."
+
+#### F-019 — SQL Server DISABLE deja el índice sin datos y REBUILD lo habilita
+- **Capacidad / motor:** `cap.index-disable` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** ALTER INDEX DISABLE marca el índice como deshabilitado y no disponible; la definición permanece en el catálogo pero sin datos de índice subyacentes. Deshabilitar un índice clustered impide el acceso de usuarios a la tabla. ALTER INDEX REBUILD o CREATE INDEX WITH DROP_EXISTING lo habilitan.
+- **Condiciones:** Cualquier índice puede deshabilitarse; un índice deshabilitado pierde los datos de índice; REBUILD restaura; un clustered index deshabilitado bloquea acceso a la tabla; no hay mantenimiento mientras está deshabilitado.
+- **Impacto arquitectónico:** Confirma native con evidencia D, pero el coste de restauración es alto; no debe usarse como cuasi-invisible sin prever reconstrucción.
+- **Limitaciones:** No se probó el efecto en índices XML/spatial/columnstore; la página enumera exclusiones de operaciones sobre disabled indexes.
+- **Fuentes y extractos verificados:**
+  - `R-SALTER` — SQL Server 17.x ALTER INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x ALTER INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SALTER.txt`.
+    - Extracto: "DISABLE Marks the index as disabled and unavailable for use by the Database Engine. Any index can be disabled. The index definition of a disabled index remains in the system catalog with no underlying index data."
+
+#### F-020 — MariaDB no expone clases de operadores extensibles por índice
+- **Capacidad / motor:** `cap.index-operator-class` / MariaDB.
+- **Cambio:** `pending/P` → `unavailable/D`; tipo `reclassification`; prioridad `P3`; confianza `medium`.
+- **Justificación:** CREATE INDEX de MariaDB solo acepta métodos USING BTREE, HASH o RTREE; no hay cláusula de operator class/family. Un storage engine personalizado o plugin no equivale a una operator class configurable por índice.
+- **Condiciones:** Métodos documentados BTREE/HASH/RTREE; los tipos espaciales usan RTREE; no se ofrece opclass en la DDL; la extensión vía storage engine queda fuera del alcance de operator class.
+- **Impacto arquitectónico:** El generador no debe emitir opclass para MariaDB; debe elegir método de índice y tipo de columna, con posibles límites por motor.
+- **Limitaciones:** La conclusión se basa en la sintaxis oficial de CREATE INDEX; no se investigaron plugins de storage engine que implementen semánticas propias.
+- **Fuentes y extractos verificados:**
+  - `R-MCREATE` — MariaDB CREATE INDEX — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index.md> — sección: MariaDB CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCREATE.txt`.
+    - Extracto: "index_type: USING {BTREE | HASH | RTREE}"
+
+#### F-021 — MySQL no ofrece operator classes; solo index_type BTREE/HASH y SPATIAL
+- **Capacidad / motor:** `cap.index-operator-class` / MySQL.
+- **Cambio:** `pending/P` → `unavailable/D`; tipo `reclassification`; prioridad `P3`; confianza `medium`.
+- **Justificación:** La DDL de MySQL 8.4 usa USING {BTREE | HASH} para el método de índice, con RTREE reservado para SPATIAL; no existe una cláusula de operator class/family. Los storage engines alternativos no convierten esto en opclass.
+- **Condiciones:** BTREE/HASH según motor; SPATIAL usa R-tree; FULLTEXT es otro tipo; no hay opclass; las extensiones de motor quedan fuera del perfil Community.
+- **Impacto arquitectónico:** No hay traducción directa de opclass de PostgreSQL; el generador debe limitarse a tipo de índice y columnas.
+- **Limitaciones:** La conclusión se apoya en la sintaxis de CREATE INDEX y las tablas de tipos de índice; no se revisaron forks externos.
+- **Fuentes y extractos verificados:**
+  - `R-YCREATE` — MySQL 8.4 CREATE INDEX — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> — sección: MySQL 8.4 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YCREATE.txt`.
+    - Extracto: "index_type: USING {BTREE | HASH}"
+
+#### F-022 — SQL Server no expone operator classes en CREATE INDEX
+- **Capacidad / motor:** `cap.index-operator-class` / SQL Server.
+- **Cambio:** `pending/P` → `unavailable/D`; tipo `reclassification`; prioridad `P3`; confianza `medium`.
+- **Justificación:** SQL Server permite índices clustered/nonclustered, columnstore, XML, spatial y hash según tipo, pero CREATE INDEX no ofrece una cláusula de operator class/family. La extensibilidad de tipos CLR no configura clases de operadores por índice.
+- **Condiciones:** La DDL declara columnas, orden, INCLUDE, WHERE y opciones de índice; no opclass; los tipos CLR pueden indexarse si soportan orden binario; XML/spatial tienen sus propios comandos.
+- **Impacto arquitectónico:** El generador no debe emitir opclass para SQL Server; debe usar el tipo de índice y las opciones documentadas.
+- **Limitaciones:** La ausencia de opclass se deduce de la sintaxis oficial; no se revisó la interfaz de tipos CLR.
+- **Fuentes y extractos verificados:**
+  - `R-SINDEX` — SQL Server 17.x CREATE INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> — sección: SQL Server 17.x CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SINDEX.txt`.
+    - Extracto: "CREATE [ UNIQUE ] [ CLUSTERED | NONCLUSTERED ] INDEX index_name ON <object> ( column [ ASC | DESC ] [ ,...n ] )"
+
+#### F-023 — Oracle emula operator class mediante CREATE OPERATOR e indextypes
+- **Capacidad / motor:** `cap.index-operator-class` / Oracle.
+- **Cambio:** `equivalent/I` → `equivalent/D`; tipo `confirmation`; prioridad `P2`; confianza `medium`.
+- **Justificación:** Oracle permite crear operadores definidos por usuario con CREATE OPERATOR y definir sus bindings; los operadores pueden ser referenciados por indextypes y por SQL/DML. La combinación de operador + indextype (domain index) es un mecanismo equivalente, no una opclass idéntica a la de PostgreSQL.
+- **Condiciones:** CREATE OPERATOR requiere funciones/tipos; los indextypes se asocian a operadores; la instalación de un domain index añade complejidad; la clasificación equivalent se mantiene.
+- **Impacto arquitectónico:** La portabilidad de una opclass de PostgreSQL a Oracle no es declarativa: exige operador + indextype y posiblemente paquete de implementación.
+- **Limitaciones:** No se consultó la guía de Data Cartridge para el ciclo de vida completo de un indextype; la evidencia cubre el modelo de operador y la referencia desde indextypes.
+- **Fuentes y extractos verificados:**
+  - `R-OOPER` — Oracle 26 CREATE OPERATOR — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-OPERATOR.html> — sección: Oracle 26 CREATE OPERATOR; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OOPER.txt`.
+    - Extracto: "Use the CREATE OPERATOR statement to create a new operator and define its bindings. Operators can be referenced by indextypes and by SQL queries and DML statements."
+  - `R-OINDEX` — Oracle 26 CREATE INDEX — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html> — sección: Oracle 26 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OINDEX.txt`.
+
+#### F-024 — MySQL multi-valued index: array JSON indexado por elemento con CAST AS ARRAY
+- **Capacidad / motor:** `cap.multi-valued-index` / MySQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P1`; confianza `high`.
+- **Justificación:** InnoDB soporta multi-valued indexes sobre arrays JSON mediante CAST(... AS ... ARRAY); un registro de índice puede referenciar múltiples valores de una fila. Se usa con MEMBER OF(), JSON_CONTAINS() y JSON_OVERLAPS(); puede ser único y tiene límites específicos.
+- **Condiciones:** Índice secundario InnoDB; expresión JSON con CAST AS ARRAY; máximo un key part multivalor por índice; no PK, no ASC/DESC, no covering, no range/index-only, no FK, no prefijos, no BINARY; arrays vacíos no generan entradas; null JSON prohibido; límites de longitud ~65 KB y colaciones admitidas.
+- **Impacto arquitectónico:** Permite consultas de pertenencia/overlap sin tabla hija, pero no es un índice relacional normal: no cubre, no ordena, no sirve para rangos y exige funciones específicas. El generador debe modelar límites y nulabilidad.
+- **Limitaciones:** La página consultada es la de CREATE INDEX de MySQL 8.4; no se probó el límite de 1604 claves ni la creación online en una instancia.
+- **Fuentes y extractos verificados:**
+  - `R-YCREATE` — MySQL 8.4 CREATE INDEX — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> — sección: MySQL 8.4 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YCREATE.txt`.
+    - Extracto: "InnoDB supports multi-valued indexes. A multi-valued index is a secondary index defined on a column that stores an array of values."
+
+#### F-025 — MariaDB no documenta índice multivalor por elemento de array
+- **Capacidad / motor:** `cap.multi-valued-index` / MariaDB.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P3`; confianza `medium`.
+- **Justificación:** La sintaxis de CREATE INDEX de MariaDB enumera métodos BTREE/HASH/RTREE y tipos FULLTEXT/SPATIAL/VECTOR, sin una forma MULTIVALUED o CAST AS ARRAY. No se localizó un mecanismo para indexar cada elemento de un array JSON como entradas separadas en el perfil revisado.
+- **Condiciones:** Solo se documentan índices sobre columnas/prefijos; no hay indexación de elementos de array JSON; una columna generada escalar no indexa múltiples elementos; se requiere tabla hija u otra estrategia.
+- **Impacto arquitectónico:** El generador debe usar tablas hijas o una columna generada para un valor concreto; no puede asumir un multi-valued index nativo.
+- **Limitaciones:** La clasificación unavailable se basa en la ausencia de la capacidad en la sintaxis oficial de CREATE INDEX revisada; no se descartan extensiones o plugins externos. La página de tipos JSON de MariaDB no se consultó en esta sesión.
+- **Fuentes y extractos verificados:**
+  - `R-MCREATE` — MariaDB CREATE INDEX — <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index.md> — sección: MariaDB CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MCREATE.txt`.
+    - Extracto: "index_type: USING {BTREE | HASH | RTREE}"
+
+#### F-026 — SQL Server 2025 JSON INDEX permite optimización de búsqueda en arrays JSON
+- **Capacidad / motor:** `cap.multi-valued-index` / SQL Server.
+- **Cambio:** `pending/I` → `partial/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** SQL Server 2025 ofrece CREATE JSON INDEX sobre una columna JSON, con FOR (sql_json_path...) y la opción OPTIMIZE_FOR_ARRAY_SEARCH = ON|OFF. Esto habilita indexación/optimización de búsquedas de arrays JSON, pero no es un índice multivalor general: requiere columna JSON, PK clustered y tiene restricciones de rutas y vistas indizables.
+- **Condiciones:** Tabla con PK clustered; columna JSON; FOR paths opcional; OPTIMIZE_FOR_ARRAY_SEARCH para arrays; no sobre indexed views; hasta 128 niveles; rutas solapadas no permitidas; ONLINE=OFF; el alcance es JSON, no arrays SQL generales.
+- **Impacto arquitectónico:** Se reconoce una capacidad emergente de SQL Server 2025 para arrays JSON; se clasifica partial para no equipararla al multi-valued index de MySQL ni a GIN de PostgreSQL. El generador debe distinguir JSON INDEX de índices relacionales.
+- **Limitaciones:** La documentación no detalla el formato interno de entradas ni todas las funciones de consulta que aprovechan la opción; la clasificación partial es conservadora. No se probó en SQL Server 2025.
+- **Fuentes y extractos verificados:**
+  - `R-SJSON` — CREATE JSON INDEX — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql?view=sql-server-ver17> — sección: CREATE JSON INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SJSON.txt`.
+    - Extracto: "Specifies if array searches are optimized in the JSON index. The default is OFF."
+
+#### F-027 — Oracle MULTIVALUE indexa elementos de arrays JSON
+- **Capacidad / motor:** `cap.multi-valued-index` / Oracle.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `medium`.
+- **Justificación:** Oracle ofrece CREATE MULTIVALUE INDEX sobre datos JSON con sintaxis de punto; si el campo objetivo es un array, el índice puede usarse para sus elementos numéricos, y si es escalar también. Es la implementación nativa de multi-valued index en el perfil Oracle 26ai.
+- **Condiciones:** Columna JSON; expresión de ruta con dot-notation y, en el ejemplo, numberOnly(); el índice puede servir a arrays de números o escalares; el alcance y las limitaciones de tipos deben consultarse en la guía de JSON.
+- **Impacto arquitectónico:** Confirma native con D; Oracle y MySQL convergen en índice multivalor JSON, pero con sintaxis, funciones y límites distintos; SQL Server queda partial y MariaDB unavailable.
+- **Limitaciones:** La página SQL Reference remite a Indexes for JSON Data para detalles; no se consultó esa guía. El ejemplo mostrado es numberOnly(), no una cobertura general de todos los tipos de array.
+- **Fuentes y extractos verificados:**
+  - `R-OINDEX` — Oracle 26 CREATE INDEX — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html> — sección: Oracle 26 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OINDEX.txt`.
+    - Extracto: "Use the MULTIVALUE keyword to create a multivalue index on JSON data using simple dot-notation syntax to specify the path to the indexed data."
+
+#### F-028 — MySQL 8.4 Community no ofrece índice columnar en los motores revisados
+- **Capacidad / motor:** `cap.columnstore-index` / MySQL.
+- **Cambio:** `pending/P` → `unavailable/D`; tipo `reclassification`; prioridad `P3`; confianza `medium`.
+- **Justificación:** El capítulo oficial de motores de almacenamiento alternativos de MySQL 8.4 enumera MyISAM, MEMORY, CSV, ARCHIVE, BLACKHOLE, MERGE, FEDERATED y NDB; no incluye un storage engine columnar ni una cláusula de índice columnar en CREATE INDEX. HeatWave y productos externos quedan fuera del perfil MySQL 8.4 Community.
+- **Condiciones:** Perfil MySQL 8.4 Community; InnoDB y motores listados; no se encontró columnstore en la documentación revisada; HeatWave/columnstore de terceros no se evaluaron.
+- **Impacto arquitectónico:** Para el perfil evaluado, columnstore-index no debe considerarse disponible; si el despliegue usa HeatWave u otro producto, requiere una revisión separada de alcance y licencia.
+- **Limitaciones:** La ausencia se apoya en el capítulo de motores alternativos y en la DDL de índices; no se consultó una página dedicada de HeatWave. La evidencia es documental y de alcance, no una prueba en servidor.
+- **Fuentes y extractos verificados:**
+  - `R-YENGINES` — Chapter 18 Alternative Storage Engines — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/storage-engines.html> — sección: Chapter 18 Alternative Storage Engines; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YENGINES.txt`.
+    - Extracto: "Chapter 18 Alternative Storage Engines"
+  - `R-YCREATE` — MySQL 8.4 CREATE INDEX — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> — sección: MySQL 8.4 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YCREATE.txt`.
+    - Extracto: "index_type: USING {BTREE | HASH}"
+
+### 5.2 Familia PARTITION
+
+| ID | Capacidad | Motor | Estado | Evidencia | Tipo | Prio | Confianza | Título |
+|---|---|---|---|---|---|---|---|---|
+| F-029 | `cap.partition-wise-execution` | MariaDB | `pending` → `unavailable` | `D` → `D` | reclassification | P1 | high | MariaDB declara que las consultas nunca se paralelizan, ni entre particiones |
+| F-030 | `cap.automatic-partition-creation` | SQL Server | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | medium | SQL Server define límites explícitos y exige SPLIT/MERGE manual |
+| F-031 | `cap.partitioned-view` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P1 | high | SQL Server partitioned view nativa y actualizable con restricciones |
+| F-032 | `cap.partitioned-view` | MariaDB | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | high | MariaDB no permite actualizar vistas con UNION y no admite INSTEAD OF |
+| F-033 | `cap.partitioned-view` | MySQL | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | medium | MySQL: vista actualizable exige relación uno-a-uno y no hay INSTEAD OF |
+| F-034 | `cap.partitioned-view` | PostgreSQL | `pending` → `emulable` | `I` → `D` | reclassification | P2 | medium | PostgreSQL emula partitioned view con UNION ALL + INSTEAD OF trigger |
+| F-035 | `cap.partitioned-view` | Oracle | `pending` → `emulable` | `I` → `D` | reclassification | P2 | medium | Oracle emula partitioned view con UNION ALL + INSTEAD OF trigger |
+| F-036 | `cap.partition-index-alignment` | MariaDB | `partial` → `partial` | `I` → `D` | confirmation | P2 | high | MariaDB: partición en PK/UNIQUE; FK prohibidas en tablas particionadas |
+| F-037 | `cap.partition-index-alignment` | MySQL | `partial` → `partial` | `I` → `D` | confirmation | P2 | high | MySQL: claves de partición en toda UNIQUE/PK y FK no soportadas en InnoDB particionado |
+| F-038 | `cap.partition-index-alignment` | PostgreSQL | `partial` → `partial` | `I` → `D` | confirmation | P1 | high | PostgreSQL: unique/PK y exclusion deben incluir todas las partition keys |
+| F-039 | `cap.partition-index-alignment` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P2 | high | SQL Server: índice único alineado debe incluir la partitioning column |
+| F-040 | `cap.partition-index-alignment` | Oracle | `native` → `native` | `I` → `D` | confirmation | P2 | high | Oracle: unique local nonprefixed debe contener la partitioning key |
+| F-041 | `cap.partition-exchange` | MySQL | `native` → `native` | `I` → `D` | confirmation | P2 | high | MySQL EXCHANGE PARTITION con WITH/WITHOUT VALIDATION y requisitos estructurales |
+| F-042 | `cap.partition-boundary-control` | SQL Server | `native` → `native` | `I` → `D` | confirmation | P2 | high | SQL Server: RANGE LEFT/RIGHT con boundary values explícitos y SPLIT/MERGE |
+
+#### F-029 — MariaDB declara que las consultas nunca se paralelizan, ni entre particiones
+- **Capacidad / motor:** `cap.partition-wise-execution` / MariaDB.
+- **Cambio:** `pending/D` → `unavailable/D`; tipo `reclassification`; prioridad `P1`; confianza `high`.
+- **Justificación:** La página oficial de limitaciones de partitioning de MariaDB afirma que las consultas nunca se paralelizan, incluso cuando involucran múltiples particiones. Por tanto no hay ejecución coordinada/paralela por partición como capacidad de partition-wise execution.
+- **Condiciones:** La limitación es explícita para consultas; la pruning y la selección de particiones existen, pero no equivalen a ejecución paralela ni a partition-wise join; la limitación aplica al perfil documentado.
+- **Impacto arquitectónico:** El generador no debe esperar paralelismo intra-consulta por partición en MariaDB; el diseño de rendimiento debe apoyarse en pruning y acceso explícito, no en partition-wise execution.
+- **Limitaciones:** La frase es directa y suficiente para la negación documentada; no se evaluó una versión futura ni un fork. No se afirma que no existan otras formas de paralelismo externo.
+- **Fuentes y extractos verificados:**
+  - `R-MPLIMIT` — MariaDB Partitioning Limitations — <https://mariadb.com/docs/server/server-usage/partitioning-tables/partitioning-limitations.md> — sección: MariaDB Partitioning Limitations; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MPLIMIT.txt`.
+    - Extracto: "Queries are never parallelized, even when they involve multiple partitions."
+
+#### F-030 — SQL Server define límites explícitos y exige SPLIT/MERGE manual
+- **Capacidad / motor:** `cap.automatic-partition-creation` / SQL Server.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** CREATE PARTITION FUNCTION recibe boundary_value explícitos en FOR VALUES; no hay una cláusula de intervalo automático que cree particiones al crecer los datos. ALTER PARTITION FUNCTION solo permite SPLIT RANGE y MERGE RANGE con un boundary_value concreto, de modo que la creación/retensión automática queda fuera del mecanismo nativo.
+- **Condiciones:** Boundary values explícitos; RANGE LEFT/RIGHT; máximo de particiones; SPLIT/MERGE manual; más de una tabla/índice puede compartir la partition function y un ALTER afecta a todos; no hay creación automática por intervalo.
+- **Impacto arquitectónico:** El generador o el job de mantenimiento deben crear y dividir particiones explícitamente; no se debe documentar como creación automática.
+- **Limitaciones:** La negación de creación automática se deduce de la ausencia de cláusula de intervalo y de las únicas acciones SPLIT/MERGE documentadas; no se revisaron herramientas externas de automatización.
+- **Fuentes y extractos verificados:**
+  - `R-SPFUNC` — SQL Server CREATE PARTITION FUNCTION — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-partition-function-transact-sql?view=sql-server-ver17> — sección: SQL Server CREATE PARTITION FUNCTION; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SPFUNC.txt`.
+    - Extracto: "boundary_value Specifies the boundary values for each partition of a partitioned table or index that uses partition_function_name."
+  - `R-SALTERPF` — ALTER PARTITION FUNCTION — <https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-partition-function-transact-sql?view=sql-server-ver17> — sección: ALTER PARTITION FUNCTION; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SALTERPF.txt`.
+    - Extracto: "Alters a partition function by splitting or merging its boundary values."
+
+#### F-031 — SQL Server partitioned view nativa y actualizable con restricciones
+- **Capacidad / motor:** `cap.partitioned-view` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P1`; confianza `high`.
+- **Justificación:** SQL Server documenta partitioned views como vistas que combinan tablas fragmentadas; distingue local (mismo servidor) y distributed (servidores distintos). La vista es actualizable sujeto a restricciones. La página específica de Partitioned Views devolvió 404, pero CREATE VIEW contiene la sección y la afirmación.
+- **Condiciones:** Vista sobre tablas fragmentadas; actualizable bajo restricciones; variante local/distribuida; no confundir con tabla particionada; las restricciones de actualización y distribución deben consultarse en la sección de partitioned views.
+- **Impacto arquitectónico:** Confirma native con D y cierra el pending de SQL Server; el generador puede usar partitioned views para fragmentación horizontal lógica, pero debe validar la orientación y las restricciones de actualización.
+- **Limitaciones:** La URL original R-SPVIEW devolvió 404; la evidencia proviene de CREATE VIEW (R-SVIEW), sección Partitioned views. No se detalla en esta revisión el mecanismo de routing distribuido.
+- **Fuentes y extractos verificados:**
+  - `R-SVIEW` — SQL Server CREATE VIEW — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql?view=sql-server-ver17> — sección: SQL Server CREATE VIEW; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SVIEW.txt`.
+    - Extracto: "If the view is a partitioned view, the view is updatable, subject to certain restrictions."
+
+#### F-032 — MariaDB no permite actualizar vistas con UNION y no admite INSTEAD OF
+- **Capacidad / motor:** `cap.partitioned-view` / MariaDB.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `high`.
+- **Justificación:** MariaDB excluye UNION y UNION ALL entre las construcciones que impiden actualizar una vista; además los triggers solo se asocian a tablas permanentes, no a vistas, por lo que no hay INSTEAD OF trigger como mecanismo de enrutamiento. No existe una partitioned view nativa en el perfil revisado.
+- **Condiciones:** Vista con UNION/UNION ALL no actualizable; triggers solo en tablas permanentes; no INSTEAD OF; no hay routing nativo de escrituras por fragmento; se necesitaría lógica de aplicación o tabla particionada.
+- **Impacto arquitectónico:** El generador no debe traducir partitioned views a MariaDB; debe usar tabla particionada nativa o enrutar escrituras en la aplicación/otro mecanismo.
+- **Limitaciones:** La cita de UNION ALL es un elemento de la lista de restricciones; la conclusión de unavailable se apoya en la combinación de esa lista y la ausencia de INSTEAD OF. No se probó en MariaDB 11.8.
+- **Fuentes y extractos verificados:**
+  - `R-MX-inserting-and-updating-with-views` — Inserting and Updating with Views — <https://mariadb.com/docs/server/server-usage/views/inserting-and-updating-with-views.md> — sección: Inserting and Updating with Views; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MX-inserting-and-updating-with-views.txt`.
+    - Extracto: "A view cannot be used for updating if it uses any of the following:"
+  - `R-MX-create-trigger` — CREATE TRIGGER — <https://mariadb.com/docs/server/server-usage/triggers-events/triggers/create-trigger.md> — sección: CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MX-create-trigger.txt`.
+    - Extracto: "You cannot associate a trigger with a TEMPORARY table or a view."
+
+#### F-033 — MySQL: vista actualizable exige relación uno-a-uno y no hay INSTEAD OF
+- **Capacidad / motor:** `cap.partitioned-view` / MySQL.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** MySQL exige una relación uno-a-uno entre filas de la vista y de la tabla subyacente para que la vista sea actualizable; los triggers solo se asocian a tablas permanentes y no a vistas. Sin INSTEAD OF trigger ni routing nativo, una vista que combine fragmentos con UNION UNION ALL no puede sostener la semántica de partitioned view.
+- **Condiciones:** Vista actualizable solo si relación 1:1 y otras condiciones; trigger solo en tabla permanente; no INSTEAD OF; no hay partitioned view nativa; las vistas con UNION no se consideran actualizables bajo la regla uno-a-uno.
+- **Impacto arquitectónico:** El generador debe usar tabla particionada o enrutamiento en aplicación; no puede portar partitioned views de SQL Server como vista actualizable.
+- **Limitaciones:** La página de CREATE VIEW revisada no enuncia literalmente 'UNION makes view non-updatable'; la conclusión combina la regla uno-a-uno, la ausencia de INSTEAD OF y la documentación de CREATE TRIGGER. Se marca confianza media.
+- **Fuentes y extractos verificados:**
+  - `R-YVIEW` — MySQL 8.4 CREATE VIEW — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-view.html> — sección: MySQL 8.4 CREATE VIEW; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YVIEW.txt`.
+    - Extracto: "For a view to be updatable, there must be a one-to-one relationship between the rows in the view and the rows in the underlying table."
+  - `R-YTRIG` — MySQL 8.4 CREATE TRIGGER — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-trigger.html> — sección: MySQL 8.4 CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YTRIG.txt`.
+    - Extracto: "You cannot associate a trigger with a TEMPORARY table or a view."
+
+#### F-034 — PostgreSQL emula partitioned view con UNION ALL + INSTEAD OF trigger
+- **Capacidad / motor:** `cap.partitioned-view` / PostgreSQL.
+- **Cambio:** `pending/I` → `emulable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** Una vista PostgreSQL definida con UNION/UNION ALL no es automáticamente actualizable porque la definición contiene una set operation de nivel superior. Sin embargo, INSTEAD OF triggers de fila pueden hacer actualizable una vista y enrutar INSERT/UPDATE/DELETE hacia las tablas base, emulando una vista particionada sin declaración nativa.
+- **Condiciones:** Vista con UNION ALL y tantas ramas como fragmentos; trigger INSTEAD OF por fila; routing manual en el trigger; no hay routing automático; restricciones de unicidad/CHECK no equivalentes a tabla particionada; el trigger debe cubrir todas las operaciones y condiciones.
+- **Impacto arquitectónico:** Permite portar semántica de partitioned view con lógica procedural; el generador debe crear la vista, los triggers y las reglas de routing, y asumir que no es una capacidad declarativa ni tiene el mismo rendimiento/planificación.
+- **Limitaciones:** No se verificó el routing ni el bloqueo en una instancia; la evidencia cubre la no actualizabilidad automática y la existencia de INSTEAD OF. La emulación requiere código de trigger y no es una partitioned view nativa.
+- **Fuentes y extractos verificados:**
+  - `R-PVIEW` — CREATE VIEW — <https://www.postgresql.org/docs/18/sql-createview.html> — sección: CREATE VIEW; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PVIEW.txt`.
+    - Extracto: "The view definition must not contain set operations ( UNION , INTERSECT or EXCEPT ) at the top level."
+  - `R-PTRIG` — PostgreSQL 18 CREATE TRIGGER — <https://www.postgresql.org/docs/18/sql-createtrigger.html> — sección: PostgreSQL 18 CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PTRIG.txt`.
+    - Extracto: "The trigger will be associated with the specified table, view, or foreign table and will execute the specified function function_name when certain operations are performed on that table."
+
+#### F-035 — Oracle emula partitioned view con UNION ALL + INSTEAD OF trigger
+- **Capacidad / motor:** `cap.partitioned-view` / Oracle.
+- **Cambio:** `pending/I` → `emulable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** Oracle distingue vistas inherentemente actualizables de vistas en las que se define un INSTEAD OF trigger para hacerlas actualizables; el trigger se asocia a la vista convencional y enruta DML. Una vista con UNION ALL y triggers INSTEAD OF puede emular una vista particionada, sin ser una partitioned view nativa.
+- **Condiciones:** Vista con UNION ALL; INSTEAD OF trigger sobre la vista; routing hacia tablas base; los triggers INSTEAD OF se eliminan si se recrea la vista; no es una tabla particionada; la lógica de routing y las restricciones de integridad son responsabilidad del diseño.
+- **Impacto arquitectónico:** Se clasifica emulable; el generador debe crear triggers de enrutamiento y documentar que no hay partition pruning automático de la vista ni una declaración nativa.
+- **Limitaciones:** No se consultó la guía PL/SQL completa de INSTEAD OF; la evidencia de CREATE VIEW basta para la emulación. No se probó en 26ai ni se midió el plan de consulta.
+- **Fuentes y extractos verificados:**
+  - `R-OVIEW` — Oracle 26 CREATE VIEW — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-VIEW.html> — sección: Oracle 26 CREATE VIEW; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OVIEW.txt`.
+    - Extracto: "You can create a view to be inherently updatable, or you can create an INSTEAD OF trigger on any view to make it updatable."
+  - `R-OTRIG` — Oracle 26 CREATE TRIGGER — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-TRIGGER.html> — sección: Oracle 26 CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OTRIG.txt`.
+
+#### F-036 — MariaDB: partición en PK/UNIQUE; FK prohibidas en tablas particionadas
+- **Capacidad / motor:** `cap.partition-index-alignment` / MariaDB.
+- **Cambio:** `partial/I` → `partial/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** MariaDB exige que todas las columnas de la expresión de partición formen parte de cada PRIMARY KEY y de cada restricción UNIQUE que no se cree con USING HASH. Las tablas particionadas no pueden contener ni ser referenciadas por foreign keys y todas las particiones deben usar el mismo storage engine.
+- **Condiciones:** La clave de partición debe estar en PK/UNIQUE (salvo UNIQUE USING HASH); FK prohibidas en tablas particionadas; mismo engine en todas las particiones; máximo de particiones; no se garantiza unicidad global fuera de esas reglas.
+- **Impacto arquitectónico:** El generador debe duplicar la partition key en claves únicas y no puede declarar FK en una tabla particionada MariaDB; partial queda confirmado, no native.
+- **Limitaciones:** No se verificó la semántica de UNIQUE USING HASH en una instancia; la excepción está expresamente citada. Las FK quedan fuera del perfil InnoDB particionado.
+- **Fuentes y extractos verificados:**
+  - `R-MPLIMIT` — MariaDB Partitioning Limitations — <https://mariadb.com/docs/server/server-usage/partitioning-tables/partitioning-limitations.md> — sección: MariaDB Partitioning Limitations; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MPLIMIT.txt`.
+    - Extracto: "All columns used in the partitioning expression for a partitioned table must be part of every primary key that the table may have and a part of every unique constraint that is not created with USING HASH"
+
+#### F-037 — MySQL: claves de partición en toda UNIQUE/PK y FK no soportadas en InnoDB particionado
+- **Capacidad / motor:** `cap.partition-index-alignment` / MySQL.
+- **Cambio:** `partial/I` → `partial/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** MySQL exige que todas las columnas de la expresión de partición formen parte de cada unique key, incluida la primary key. En el perfil InnoDB, las tablas particionadas no soportan foreign keys: ninguna tabla InnoDB particionada puede contener referencias FK ni ser referenciada por una tabla con FK.
+- **Condiciones:** Columnas de partición en toda UNIQUE/PK; InnoDB particionado sin FK; otros motores pueden tener reglas distintas; la restricción es de perfil, no de todos los storage engines.
+- **Impacto arquitectónico:** Mismo efecto que MariaDB: la clave de partición debe duplicarse en claves únicas y las FK deben moverse a la aplicación o a otro diseño; partial confirmado.
+- **Limitaciones:** La regla de FK se limita a InnoDB en la página; no se revisaron NDB/otros motores para este perfil. No se probó en servidor.
+- **Fuentes y extractos verificados:**
+  - `R-YPPART` — MySQL 8.4 Partitioning Overview — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/partitioning-overview.html> — sección: MySQL 8.4 Partitioning Overview; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YPPART.txt`.
+    - Extracto: "All columns used in the table's partitioning expression must be part of every unique key that the table may have, including any primary key."
+  - `R-YPLIMIT` — MySQL 8.4 Partitioning Limitations — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/partitioning-limitations.html> — sección: MySQL 8.4 Partitioning Limitations; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YPLIMIT.txt`.
+    - Extracto: "Foreign keys not supported for partitioned InnoDB tables."
+
+#### F-038 — PostgreSQL: unique/PK y exclusion deben incluir todas las partition keys
+- **Capacidad / motor:** `cap.partition-index-alignment` / PostgreSQL.
+- **Cambio:** `partial/I` → `partial/D`; tipo `confirmation`; prioridad `P1`; confianza `high`.
+- **Justificación:** En PostgreSQL, una restricción unique o primary key sobre tabla particionada requiere que las partition keys no incluyan expresiones y que las columnas de la restricción incluyan todas las columnas de partición; la razón es que los índices por partición no pueden imponer unicidad entre particiones. La regla se extiende a exclusion constraints, que deben comparar todas las partition keys por igualdad.
+- **Condiciones:** Sin expresiones en partition key para unique/PK; la restricción incluye todas las partition keys; exclusion debe comparar por igualdad; las particiones pueden tener índices propios; unicidad global depende de la estructura de partición.
+- **Impacto arquitectónico:** Cambio arquitectónico importante: no se puede imponer unicidad global por cualquier columna sin incluir la partition key; el diseño de claves debe alinearse con la estrategia de partición.
+- **Limitaciones:** La cita cubre unique/PK; la extensión a exclusion constraints se apoyó en la frase siguiente del mismo documento. No se probaron particiones anidadas con unique.
+- **Fuentes y extractos verificados:**
+  - `R-PPART` — PostgreSQL 18 Table Partitioning — <https://www.postgresql.org/docs/18/ddl-partitioning.html> — sección: PostgreSQL 18 Table Partitioning; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PPART.txt`.
+    - Extracto: "To create a unique or primary key constraint on a partitioned table, the partition keys must not include any expressions or function calls and the constraint's columns must include all of the partition key columns."
+
+#### F-039 — SQL Server: índice único alineado debe incluir la partitioning column
+- **Capacidad / motor:** `cap.partition-index-alignment` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** SQL Server exige que la clave de un índice clustered único y de un índice nonclustered único particionado contenga la partitioning column. En índices nonclustered no únicos, el motor agrega la partitioning column como columna no clave incluida para alinear. La alineación no exige necesariamente la misma partition function, pero sí argumentos, número y límites compatibles.
+- **Condiciones:** Clustered unique o nonclustered unique particionado: partitioning column en la clave; nonunique: el motor la agrega como included; índice alineado si esquema de partición equivalente; un índice puede ser nonaligned.
+- **Impacto arquitectónico:** Confirma native con D; el generador debe incluir la partitioning column en índices únicos y considerar la columna añadida en nonunique para el tamaño/cobertura.
+- **Limitaciones:** No se detalló el caso de índices columnstore/Azure Synapse; la frase se refiere a rowstore particionado. No se probó en SQL Server 2025.
+- **Fuentes y extractos verificados:**
+  - `R-SPART` — SQL Server Partitioned tables and indexes — <https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes?view=sql-server-ver17> — sección: SQL Server Partitioned tables and indexes; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SPART.txt`.
+    - Extracto: "When partitioning a unique nonclustered index, the index key must contain the partitioning column."
+
+#### F-040 — Oracle: unique local nonprefixed debe contener la partitioning key
+- **Capacidad / motor:** `cap.partition-index-alignment` / Oracle.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** Oracle exige que un índice único local nonprefixed contenga la partitioning key en la clave; además documenta índices locales prefixed/nonprefixed y globales no particionados o particionados por rango/hash. La regla de local nonprefixed es la condición de unicidad global; native se confirma.
+- **Condiciones:** Índice único local nonprefixed: partitioning key en la clave; local prefixed tiene otra estructura; índices globales tienen reglas de prefijo y particionado; máximo de columnas y restricciones de bitmap/global aplican.
+- **Impacto arquitectónico:** Confirma native con D; el generador debe elegir local/global y respetar la inclusión de la partitioning key en unique local nonprefixed.
+- **Limitaciones:** No se consultó la guía VLDB para ejemplos de prefixed/global; la regla de unique local nonprefixed está en SQL Reference. No se probó en 26ai.
+- **Fuentes y extractos verificados:**
+  - `R-OINDEX` — Oracle 26 CREATE INDEX — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html> — sección: Oracle 26 CREATE INDEX; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OINDEX.txt`.
+    - Extracto: "If a unique index is local nonprefixed (see local_partitioned_index), then the index key must contain the partitioning key."
+
+#### F-041 — MySQL EXCHANGE PARTITION con WITH/WITHOUT VALIDATION y requisitos estructurales
+- **Capacidad / motor:** `cap.partition-exchange` / MySQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** MySQL permite ALTER TABLE pt EXCHANGE PARTITION p WITH TABLE nt; nt debe ser una tabla no particionada, no temporal, con estructura idéntica y mismas collation/row format; WITH VALIDATION es el valor por defecto; WITHOUT VALIDATION traslada la responsabilidad de comprobar las filas al administrador.
+- **Condiciones:** Una sola partición/subpartición por operación; nt no particionada y no temporal; estructura idéntica; mismas collation y row format InnoDB; WITH VALIDATION por defecto; WITHOUT VALIDATION no valida filas; los datos fuera de rango quedan bajo responsabilidad del DBA.
+- **Impacto arquitectónico:** Confirma native con D; el generador de migración puede usar EXCHANGE para carga/descarga de particiones, pero debe decidir validación y garantizar equivalencia estructural.
+- **Limitaciones:** No se probó el intercambio en una instancia 8.4 ni con subparticiones; la evidencia es la sección 26.3.3 oficial.
+- **Fuentes y extractos verificados:**
+  - `R-YEXCHANGE` — Exchanging Partitions and Subpartitions with Tables — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/partitioning-management-exchange.html> — sección: Exchanging Partitions and Subpartitions with Tables; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YEXCHANGE.txt`.
+    - Extracto: "Optionally, you can append WITH VALIDATION or WITHOUT VALIDATION."
+
+#### F-042 — SQL Server: RANGE LEFT/RIGHT con boundary values explícitos y SPLIT/MERGE
+- **Capacidad / motor:** `cap.partition-boundary-control` / SQL Server.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** CREATE PARTITION FUNCTION de SQL Server usa RANGE LEFT|RIGHT y una lista explícita de boundary_value; duplicate boundary values producen error y los valores fuera de orden generan advertencia. ALTER PARTITION FUNCTION solo permite SPLIT RANGE(boundary_value) o MERGE RANGE(boundary_value), afectando a todas las tablas/índices que comparten la función.
+- **Condiciones:** Un solo partitioning column; RANGE LEFT/RIGHT; boundary values explícitos y únicos; el orden se normaliza con advertencia; SPLIT/MERGE manual; el ALTER afecta a todos los consumidores de la función en una transacción; límite de particiones.
+- **Impacto arquitectónico:** Confirma native con D, pero la creación y retención de particiones es manual; el generador debe calcular y mantener límites explícitos, no esperar intervalos automáticos.
+- **Limitaciones:** No se probó el impacto de SPLIT/MERGE en tablas con columnstore; la página advierte que solo particiones vacías pueden dividirse en ciertos casos.
+- **Fuentes y extractos verificados:**
+  - `R-SPFUNC` — SQL Server CREATE PARTITION FUNCTION — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-partition-function-transact-sql?view=sql-server-ver17> — sección: SQL Server CREATE PARTITION FUNCTION; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SPFUNC.txt`.
+    - Extracto: "CREATE PARTITION FUNCTION partition_function_name ( input_parameter_type ) AS RANGE [ LEFT | RIGHT ] FOR VALUES ( [ boundary_value [ ,...n ] ] )"
+  - `R-SALTERPF` — ALTER PARTITION FUNCTION — <https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-partition-function-transact-sql?view=sql-server-ver17> — sección: ALTER PARTITION FUNCTION; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SALTERPF.txt`.
+    - Extracto: "ALTER PARTITION FUNCTION partition_function_name() { SPLIT RANGE ( boundary_value ) | MERGE RANGE ( boundary_value ) }"
+
+### 5.3 Familia PROGRAM
+
+| ID | Capacidad | Motor | Estado | Evidencia | Tipo | Prio | Confianza | Título |
+|---|---|---|---|---|---|---|---|---|
+| F-043 | `cap.event-trigger` | MariaDB | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | medium | MariaDB no ofrece triggers de DDL, login o evento de base |
+| F-044 | `cap.event-trigger` | MySQL | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | medium | MySQL no ofrece triggers de DDL, login o evento de base |
+| F-045 | `cap.statement-rewrite-rule` | SQL Server | `pending` → `unavailable` | `I` → `D` | reclassification | P2 | high | SQL Server CREATE RULE es una restricción de columna/tipo, no una regla de reescritura DML |
+| F-046 | `cap.statement-rewrite-rule` | PostgreSQL | `native` → `native` | `I` → `D` | confirmation | P2 | high | PostgreSQL rewrite rules: eventos DML y acción ALSO/INSTEAD |
+| F-047 | `cap.event-notification` | SQL Server | `native` → `native` | `D` → `D` | confirmation | P2 | high | SQL Server Event Notifications: Service Broker asíncrono, fuera de la transacción |
+| F-048 | `cap.event-notification` | PostgreSQL | `native` → `native` | `D` → `D` | confirmation | P2 | medium | PostgreSQL LISTEN/NOTIFY: registro por sesión y entrega al commit |
+| F-049 | `cap.event-trigger` | PostgreSQL | `native` → `native` | `I` → `D` | confirmation | P2 | high | PostgreSQL event triggers: globales a la base y capturan DDL/login |
+| F-050 | `cap.event-trigger` | Oracle | `native` → `native` | `I` → `D` | confirmation | P2 | medium | Oracle CREATE TRIGGER abarca table, schema y database |
+| F-051 | `cap.custom-operator` | Oracle | `native` → `native` | `D` → `D` | confirmation | P2 | high | Oracle CREATE OPERATOR define operadores y bindings usables por indextypes, SQL y DML |
+
+#### F-043 — MariaDB no ofrece triggers de DDL, login o evento de base
+- **Capacidad / motor:** `cap.event-trigger` / MariaDB.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** CREATE TRIGGER de MariaDB asocia triggers a tablas permanentes y ejecuta DML; no se pueden asociar a vistas ni a tablas TEMPORARY, y no existe cláusula INSTEAD OF ni trigger de DDL/logon/evento de base. El Event Scheduler programa tareas temporales, no es un trigger de evento.
+- **Condiciones:** Solo triggers DML sobre tablas permanentes; no vistas, no TEMPORARY, no DDL/logon; Event Scheduler es un planificador de tareas; no se encontró mecanismo nativo de event trigger en el perfil revisado.
+- **Impacto arquitectónico:** El generador no debe traducir event triggers de PostgreSQL/SQL Server/Oracle a MariaDB; la alternativa es el Event Scheduler o lógica de aplicación, con semántica distinta.
+- **Limitaciones:** La ausencia de event triggers se deduce de la DDL de CREATE TRIGGER revisada; no se consultó una página dedicada a eventos DDL (no localizada). El Event Scheduler se cita para distinguir programación de triggers.
+- **Fuentes y extractos verificados:**
+  - `R-MX-create-trigger` — CREATE TRIGGER — <https://mariadb.com/docs/server/server-usage/triggers-events/triggers/create-trigger.md> — sección: CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MX-create-trigger.txt`.
+    - Extracto: "must refer to a permanent table. You cannot associate a trigger with a `TEMPORARY` table or a view."
+  - `R-MEVENT` — MariaDB Event Scheduler — <https://mariadb.com/docs/server/server-usage/triggers-events/event-scheduler.md> — sección: MariaDB Event Scheduler; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-MEVENT.txt`.
+    - Extracto: "Event Scheduler"
+
+#### F-044 — MySQL no ofrece triggers de DDL, login o evento de base
+- **Capacidad / motor:** `cap.event-trigger` / MySQL.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `medium`.
+- **Justificación:** MySQL asocia CREATE TRIGGER a tablas permanentes; no permite triggers en vistas ni tablas TEMPORARY y no tiene INSTEAD OF. No se documenta un trigger de DDL/login/evento de base; CREATE EVENT programa tareas temporales, no dispara eventos DDL.
+- **Condiciones:** Trigger solo sobre tabla permanente; no view/TEMPORARY; no DDL/logon; CREATE EVENT es un scheduler; no hay event trigger nativo en el perfil revisado.
+- **Impacto arquitectónico:** No hay traslación directa desde event triggers de PostgreSQL/SQL Server/Oracle; se necesita Event Scheduler o instrumentación de aplicación.
+- **Limitaciones:** La ausencia de event triggers se deduce de la DDL revisada; no se consultó una página dedicada a triggers de eventos DDL. CREATE EVENT se cita solo para distinguir la programación temporal.
+- **Fuentes y extractos verificados:**
+  - `R-YTRIG` — MySQL 8.4 CREATE TRIGGER — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-trigger.html> — sección: MySQL 8.4 CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YTRIG.txt`.
+    - Extracto: "You cannot associate a trigger with a TEMPORARY table or a view."
+  - `R-YEVENT2` — CREATE EVENT Statement — <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-event.html> — sección: CREATE EVENT Statement; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-YEVENT2.txt`.
+    - Extracto: "CREATE [DEFINER = user] EVENT [IF NOT EXISTS] event_name ON SCHEDULE schedule"
+
+#### F-045 — SQL Server CREATE RULE es una restricción de columna/tipo, no una regla de reescritura DML
+- **Capacidad / motor:** `cap.statement-rewrite-rule` / SQL Server.
+- **Cambio:** `pending/I` → `unavailable/D`; tipo `reclassification`; prioridad `P2`; confianza `high`.
+- **Justificación:** El comando CREATE RULE de SQL Server crea un objeto rule que, al estar bound a una columna o alias data type, especifica los valores aceptables al insertar; es una restricción legado y será removida en una versión futura. No es una regla declarativa de reescritura de operaciones como CREATE RULE de PostgreSQL.
+- **Condiciones:** Rule ligada a columna o alias type; valida valores insertados; no reescribe comandos DML; característica legacy/deprecada; no confundir con trigger ni con rewrite rule de PostgreSQL.
+- **Impacto arquitectónico:** El generador no debe traducir CREATE RULE de PostgreSQL a SQL Server; para validación usar CHECK/constraints; para reescritura no hay equivalente nativo documentado.
+- **Limitaciones:** La página consultada es CREATE RULE; no se revisaron todas las características de SQL Server para reescritura declarativa. La conclusión unavailable es para statement rewrite rule, no para validación de columnas.
+- **Fuentes y extractos verificados:**
+  - `R-SRULE` — CREATE RULE — <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-rule-transact-sql?view=sql-server-ver17> — sección: CREATE RULE; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SRULE.txt`.
+    - Extracto: "When bound to a column or an alias data type, a rule specifies the acceptable values that can be inserted into that column."
+
+#### F-046 — PostgreSQL rewrite rules: eventos DML y acción ALSO/INSTEAD
+- **Capacidad / motor:** `cap.statement-rewrite-rule` / PostgreSQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** PostgreSQL define reglas de reescritura con CREATE RULE; el evento puede ser SELECT, INSERT, UPDATE o DELETE, con condición WHERE y acción ALSO o INSTEAD que puede ser NOTHING, un comando o varios comandos. Es una regla declarativa de reescritura, distinta de un trigger.
+- **Condiciones:** Eventos SELECT/INSERT/UPDATE/DELETE; condición opcional; acción ALSO/INSTEAD; las reglas se aplican en el parser/rewriter; no equivalen a triggers de fila ni a event triggers DDL; el uso de reglas tiene advertencias de mantenimiento.
+- **Impacto arquitectónico:** Confirma native con D; el generador puede modelar reescritura declarativa en PostgreSQL, pero debe diferenciarla de triggers y de vistas.
+- **Limitaciones:** No se revisaron en profundidad las interacciones con vistas y seguridad; la sintaxis confirma la capacidad y sus acciones.
+- **Fuentes y extractos verificados:**
+  - `R-PRULE` — PostgreSQL 18 CREATE RULE — <https://www.postgresql.org/docs/18/sql-createrule.html> — sección: PostgreSQL 18 CREATE RULE; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PRULE.txt`.
+    - Extracto: "CREATE [ OR REPLACE ] RULE name AS ON event TO table_name [ WHERE condition ] DO [ ALSO | INSTEAD ] { NOTHING | command | ( command ; command ... ) }"
+
+#### F-047 — SQL Server Event Notifications: Service Broker asíncrono, fuera de la transacción
+- **Capacidad / motor:** `cap.event-notification` / SQL Server.
+- **Cambio:** `native/D` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** SQL Server Event Notifications envían información de eventos DDL/SQL Trace a un servicio de Service Broker; se ejecutan de forma asíncrona fuera del ámbito de la transacción que causa el evento y ofrecen una alternativa programática a DDL triggers y SQL Trace.
+- **Condiciones:** Requiere Service Broker y objetos de servicio/cola; asíncrono y fuera de la transacción; alcance server/database/queue; no es sincrónico; el consumidor está desacoplado; no soporta EXECUTE AS según la comparación de la página.
+- **Impacto arquitectónico:** Confirma native con D; sirve para observar eventos sin acoplar la transacción; el generador debe provisionar Service Broker y no esperar entrega sincrónica.
+- **Limitaciones:** No se desplegó Service Broker ni se probó entrega; la evidencia es la página oficial de Event Notifications.
+- **Fuentes y extractos verificados:**
+  - `R-SNOTIFY` — SQL Server Event Notifications — <https://learn.microsoft.com/en-us/sql/relational-databases/service-broker/event-notifications?view=sql-server-ver17> — sección: SQL Server Event Notifications; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-SNOTIFY.txt`.
+    - Extracto: "Event notifications send information about events to a Service Broker service."
+
+#### F-048 — PostgreSQL LISTEN/NOTIFY: registro por sesión y entrega al commit
+- **Capacidad / motor:** `cap.event-notification` / PostgreSQL.
+- **Cambio:** `native/D` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `medium`.
+- **Justificación:** LISTEN registra la sesión actual como listener de un canal; NOTIFY notifica a todas las sesiones escuchando el canal. LISTEN toma efecto en el commit de la transacción; las notificaciones se entregan de forma asíncrona a los clientes y una transacción que hizo LISTEN no puede prepararse para two-phase commit.
+- **Condiciones:** Canal por identificador; LISTEN por sesión; efecto al commit; rollback no cambia los canales; no two-phase commit tras LISTEN; race condition al iniciar la escucha; el payload de NOTIFY tiene límite y no es entrega durable por sí solo según la documentación de NOTIFY.
+- **Impacto arquitectónico:** Confirma native con D; es una señal de sesión, no una cola durable ni una notificación entre bases; el generador debe asumir pérdida si el listener no está conectado y gestionar reconexión.
+- **Limitaciones:** No se consultó la página detallada de NOTIFY en esta sesión; las condiciones de payload y durabilidad se mencionan como límite y requieren verificación adicional si se usan para diseño de colas.
+- **Fuentes y extractos verificados:**
+  - `R-PLISTEN` — PostgreSQL 18 LISTEN — <https://www.postgresql.org/docs/18/sql-listen.html> — sección: PostgreSQL 18 LISTEN; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PLISTEN.txt`.
+    - Extracto: "LISTEN registers the current session as a listener on the notification channel named channel."
+
+#### F-049 — PostgreSQL event triggers: globales a la base y capturan DDL/login
+- **Capacidad / motor:** `cap.event-trigger` / PostgreSQL.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** PostgreSQL diferencia los event triggers de los triggers regulares: los event triggers son globales a una base y capturan DDL; la documentación enumera login, ddl_command_start, ddl_command_end, sql_drop y table_rewrite. Los triggers regulares solo capturan DML en una tabla.
+- **Condiciones:** Event trigger global a la base; eventos login/DDL/sql_drop/table_rewrite; no se asocian a una tabla; se escriben en lenguajes procedurales con soporte de event trigger o en C, no en SQL plano; el trigger regular es DML por tabla.
+- **Impacto arquitectónico:** Confirma native con D; el generador debe distinguir event trigger (DDL/login) de trigger DML y no asumirlos intercambiables.
+- **Limitaciones:** No se consultó la página CREATE EVENT TRIGGER para permisos/orden; la evidencia cubre el modelo y los eventos listados. No se probó en PostgreSQL 18.
+- **Fuentes y extractos verificados:**
+  - `R-PEVENT` — PostgreSQL 18 Event Triggers — <https://www.postgresql.org/docs/18/event-triggers.html> — sección: PostgreSQL 18 Event Triggers; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-PEVENT.txt`.
+    - Extracto: "event triggers are global to a particular database and are capable of capturing DDL events."
+
+#### F-050 — Oracle CREATE TRIGGER abarca table, schema y database
+- **Capacidad / motor:** `cap.event-trigger` / Oracle.
+- **Cambio:** `native/I` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `medium`.
+- **Justificación:** Oracle documenta triggers asociados a una tabla, un schema o la base de datos, además de bloques anónimos o llamadas a procedimientos. La existencia de triggers a nivel schema/database sustenta la clasificación native de event-trigger, aunque el SQL Reference remite los eventos concretos al PL/SQL Language Reference.
+- **Condiciones:** Trigger asociado a table, schema o database; PL/SQL o Java; los eventos y el timing concreto están en la guía PL/SQL; no se verificaron permisos/orden de disparo en esta revisión.
+- **Impacto arquitectónico:** Confirma native con D, pero para generar triggers DDL/logon concretos se necesita consultar la referencia PL/SQL; el generador no debe limitarse a la sintaxis SQL Reference.
+- **Limitaciones:** La página SQL Reference de Oracle 26 defiere los eventos y semántica a PL/SQL Language Reference, que no se descargó; la evidencia cubre ámbitos, no la lista de eventos DDL/logon.
+- **Fuentes y extractos verificados:**
+  - `R-OTRIG` — Oracle 26 CREATE TRIGGER — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-TRIGGER.html> — sección: Oracle 26 CREATE TRIGGER; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OTRIG.txt`.
+    - Extracto: "A stored PL/SQL block associated with a table, a schema, or the database or"
+
+#### F-051 — Oracle CREATE OPERATOR define operadores y bindings usables por indextypes, SQL y DML
+- **Capacidad / motor:** `cap.custom-operator` / Oracle.
+- **Cambio:** `native/D` → `native/D`; tipo `confirmation`; prioridad `P2`; confianza `high`.
+- **Justificación:** Oracle permite crear operadores definidos por usuario con CREATE OPERATOR y definir sus bindings; los operadores pueden ser referenciados por indextypes y por consultas SQL y DML. Esto confirma native con evidencia D y aclara su relación con la extensibilidad de índices.
+- **Condiciones:** CREATE OPERATOR define bindings a funciones/paquetes/tipos; los operadores se usan en SQL/DML y en indextypes; requiere objetos subyacentes; no es una cláusula de índice sino un objeto de base.
+- **Impacto arquitectónico:** Confirma native con D; el generador debe modelar operadores como objetos de base y no como una opción de CREATE INDEX.
+- **Limitaciones:** No se consultó la guía de Data Cartridge para ejemplos completos; la página citada describe propósito y uso.
+- **Fuentes y extractos verificados:**
+  - `R-OOPER` — Oracle 26 CREATE OPERATOR — <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-OPERATOR.html> — sección: Oracle 26 CREATE OPERATOR; consultado: 2027-01-01; HTTP 200; evidencia local `sources/text/R-OOPER.txt`.
+    - Extracto: "Use the CREATE OPERATOR statement to create a new operator and define its bindings. Operators can be referenced by indextypes and by SQL queries and DML statements."
+
+## 6. Celdas pendientes restantes
+
+| Familia | Capacidad | Motor | Estado | Evidencia |
+|---|---|---|---|---|
+| INDEX | `cap.automatic-index-management` | MariaDB | `pending` | `P` |
+| INDEX | `cap.automatic-index-management` | MySQL | `pending` | `P` |
+| INDEX | `cap.automatic-index-management` | PostgreSQL | `pending` | `P` |
+| INDEX | `cap.columnstore-index` | MariaDB | `pending` | `I` |
+| INDEX | `cap.columnstore-index` | PostgreSQL | `pending` | `I` |
+| INDEX | `cap.xml-index` | MariaDB | `pending` | `I` |
+| INDEX | `cap.xml-index` | MySQL | `pending` | `I` |
+| INDEX | `cap.xml-index` | PostgreSQL | `pending` | `I` |
+| PARTITION | `cap.hybrid-partition-storage` | SQL Server | `pending` | `P` |
+| PARTITION | `cap.partition-indexing-control` | MariaDB | `pending` | `P` |
+| PARTITION | `cap.partition-indexing-control` | MySQL | `pending` | `P` |
+| PARTITION | `cap.partition-indexing-control` | SQL Server | `pending` | `P` |
+| PARTITION | `cap.partition-wise-execution` | MySQL | `pending` | `I` |
+| PARTITION | `cap.partition-wise-execution` | SQL Server | `pending` | `I` |
+| PROGRAM | `cap.custom-operator` | MariaDB | `pending` | `I` |
+| PROGRAM | `cap.custom-operator` | MySQL | `pending` | `I` |
+| PROGRAM | `cap.custom-operator` | SQL Server | `pending` | `P` |
+| PROGRAM | `cap.event-notification` | MariaDB | `pending` | `I` |
+| PROGRAM | `cap.event-notification` | MySQL | `pending` | `I` |
+| PROGRAM | `cap.routine-overloading` | MariaDB | `pending` | `I` |
+| PROGRAM | `cap.sql-macro` | MariaDB | `pending` | `I` |
+| PROGRAM | `cap.sql-macro` | MySQL | `pending` | `I` |
+| PROGRAM | `cap.sql-macro` | PostgreSQL | `pending` | `I` |
+| PROGRAM | `cap.sql-macro` | SQL Server | `pending` | `I` |
+| PROGRAM | `cap.statement-rewrite-rule` | MariaDB | `pending` | `I` |
+| PROGRAM | `cap.statement-rewrite-rule` | MySQL | `pending` | `I` |
+| PROGRAM | `cap.statement-rewrite-rule` | Oracle | `pending` | `I` |
+
+Estas celdas no reciben clasificación nueva en esta revisión: carecen de evidencia directa suficiente en las fuentes oficiales revisadas o quedan fuera del alcance acotado. Se conserva su estado y evidencia previos.
+
+## 7. Fuentes oficiales registradas
+
+El registro completo, con SHA-256, rutas locales, estado HTTP, alcance de versión y limitaciones, está en `sources.jsonl`. Resumen de fuentes citadas:
+
+| Código | Motor | Título | URL | Citada por |
+|---|---|---|---|---|
+| `R-MCREATE` | MariaDB | MariaDB CREATE INDEX | <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-index.md> | F-007, F-009, F-013, F-020, F-025 |
+| `R-MCTABLE` | MariaDB | MariaDB CREATE TABLE | <https://mariadb.com/docs/server/reference/sql-statements/data-definition/create/create-table.md> | F-001, F-007, F-009 |
+| `R-MPLIMIT` | MariaDB | MariaDB Partitioning Limitations | <https://mariadb.com/docs/server/server-usage/partitioning-tables/partitioning-limitations.md> | F-029, F-036 |
+| `R-MEVENT` | MariaDB | MariaDB Event Scheduler | <https://mariadb.com/docs/server/server-usage/triggers-events/event-scheduler.md> | F-043 |
+| `R-MIGN` | MariaDB | MariaDB Ignored Indexes | <https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/ignored-indexes.md> | F-015 |
+| `R-YCREATE` | MySQL | MySQL 8.4 CREATE INDEX | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-index.html> | F-002, F-006, F-010, F-021, F-024, F-028 |
+| `R-YPPART` | MySQL | MySQL 8.4 Partitioning Overview | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/partitioning-overview.html> | F-037 |
+| `R-YPLIMIT` | MySQL | MySQL 8.4 Partitioning Limitations | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/partitioning-limitations.html> | F-037 |
+| `R-YTRIG` | MySQL | MySQL 8.4 CREATE TRIGGER | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-trigger.html> | F-033, F-044 |
+| `R-YVIEW` | MySQL | MySQL 8.4 CREATE VIEW | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-view.html> | F-033 |
+| `R-PINDEX` | PostgreSQL | PostgreSQL 18 CREATE INDEX | <https://www.postgresql.org/docs/18/sql-createindex.html> | F-003, F-011, F-018 |
+| `R-PALTER` | PostgreSQL | PostgreSQL 18 ALTER INDEX | <https://www.postgresql.org/docs/18/sql-alterindex.html> | F-018 |
+| `R-PPART` | PostgreSQL | PostgreSQL 18 Table Partitioning | <https://www.postgresql.org/docs/18/ddl-partitioning.html> | F-038 |
+| `R-PRULE` | PostgreSQL | PostgreSQL 18 CREATE RULE | <https://www.postgresql.org/docs/18/sql-createrule.html> | F-046 |
+| `R-PTRIG` | PostgreSQL | PostgreSQL 18 CREATE TRIGGER | <https://www.postgresql.org/docs/18/sql-createtrigger.html> | F-034 |
+| `R-PEVENT` | PostgreSQL | PostgreSQL 18 Event Triggers | <https://www.postgresql.org/docs/18/event-triggers.html> | F-049 |
+| `R-PLISTEN` | PostgreSQL | PostgreSQL 18 LISTEN | <https://www.postgresql.org/docs/18/sql-listen.html> | F-048 |
+| `R-SINDEX` | SQL Server | SQL Server 17.x CREATE INDEX | <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql?view=sql-server-ver17> | F-004, F-008, F-012, F-014, F-016, F-022 |
+| `R-SALTER` | SQL Server | SQL Server 17.x ALTER INDEX | <https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-index-transact-sql?view=sql-server-ver17> | F-016, F-019 |
+| `R-SPART` | SQL Server | SQL Server Partitioned tables and indexes | <https://learn.microsoft.com/en-us/sql/relational-databases/partitions/partitioned-tables-and-indexes?view=sql-server-ver17> | F-039 |
+| `R-SPFUNC` | SQL Server | SQL Server CREATE PARTITION FUNCTION | <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-partition-function-transact-sql?view=sql-server-ver17> | F-030, F-042 |
+| `R-SVIEW` | SQL Server | SQL Server CREATE VIEW | <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-view-transact-sql?view=sql-server-ver17> | F-031 |
+| `R-SNOTIFY` | SQL Server | SQL Server Event Notifications | <https://learn.microsoft.com/en-us/sql/relational-databases/service-broker/event-notifications?view=sql-server-ver17> | F-047 |
+| `R-OINDEX` | Oracle | Oracle 26 CREATE INDEX | <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-INDEX.html> | F-005, F-017, F-023, F-027, F-040 |
+| `R-OTRIG` | Oracle | Oracle 26 CREATE TRIGGER | <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-TRIGGER.html> | F-035, F-050 |
+| `R-OVIEW` | Oracle | Oracle 26 CREATE VIEW | <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-VIEW.html> | F-035 |
+| `R-OOPER` | Oracle | Oracle 26 CREATE OPERATOR | <https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-OPERATOR.html> | F-023, F-051 |
+| `R-MX-create-trigger` | MariaDB | CREATE TRIGGER | <https://mariadb.com/docs/server/server-usage/triggers-events/triggers/create-trigger.md> | F-032, F-043 |
+| `R-MX-inserting-and-updating-with-views` | MariaDB | Inserting and Updating with Views | <https://mariadb.com/docs/server/server-usage/views/inserting-and-updating-with-views.md> | F-032 |
+| `R-SJSON` | SQL Server | CREATE JSON INDEX | <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-json-index-transact-sql?view=sql-server-ver17> | F-026 |
+| `R-SRULE` | SQL Server | CREATE RULE | <https://learn.microsoft.com/en-us/sql/t-sql/statements/create-rule-transact-sql?view=sql-server-ver17> | F-045 |
+| `R-SALTERPF` | SQL Server | ALTER PARTITION FUNCTION | <https://learn.microsoft.com/en-us/sql/t-sql/statements/alter-partition-function-transact-sql?view=sql-server-ver17> | F-030, F-042 |
+| `R-YENGINES` | MySQL | Chapter 18 Alternative Storage Engines | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/storage-engines.html> | F-028 |
+| `R-YEVENT2` | MySQL | CREATE EVENT Statement | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/create-event.html> | F-044 |
+| `R-YEXCHANGE` | MySQL | Exchanging Partitions and Subpartitions with Tables | <https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/partitioning-management-exchange.html> | F-041 |
+| `R-PVIEW` | PostgreSQL | CREATE VIEW | <https://www.postgresql.org/docs/18/sql-createview.html> | F-034 |
+
+## 8. Conservación, trazabilidad y próximos pasos
+
+- Entradas normativas: catálogo A6.3, matriz A6.4B, baseline A6.5.1 y revisión A6.5.2; hashes registrados en `audit.json`.
+- Los 51 hallazgos se aplican sobre 51 celdas únicas; las 229 celdas restantes conservan estado y evidencia previos. No se añadieron, eliminaron ni renombraron capacidades.
+- La validación comprueba: auditoría base, 56 capacidades, 280 celdas, IDs únicos, objetivos existentes, estados/evidencias previos contra la matriz, validez de estados propuestos, fuentes existentes, citas verificadas, registro de fuentes, integridad SHA-256 y conservación del conteo de pendientes.
+- Próximos pasos recomendados (fuera de esta revisión): resolver las 27 celdas pendientes con documentación adicional o decisión explícita de alcance; revisar las limitaciones de las fuentes 403/404; no promover los `emulable` acotados a equivalencia general sin condiciones explícitas.
+- El archivo comprimido de revisión es `/tmp/ARP-A2E5BIS-A6.5.3-review.tar.gz`.
