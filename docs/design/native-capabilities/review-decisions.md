@@ -7,6 +7,25 @@ The original evidence grades in the comparative matrix remain unchanged. Later e
 in the retained reviews. The initial A6.5.3 report proposed 19 changes; its later semantic review retained only four.
 Do not treat the earlier 253/280 non-pending count as the reconciled result (238/280).
 
+## Candidate reconciliation
+
+Two working A6.6 reports exist. The earlier explicit A6.7 instruction required 25 accepted classification
+changes. The subsequently generated candidate applied 29. This final patch uses the 25-change reconciliation
+and preserves both reports rather than silently accepting four additional changes. No new vendor evidence
+was obtained to establish the broader claims. The candidate's alternate report is retained in the
+[evidence archive](evidence-a6/ARP-A2E5BIS-A6.6-coherence.md.txt); the controlling report is
+[A6.6 transversal coherence](evidence-a6/ARP-A2E5BIS-A6.6-coherence-review.md.txt).
+
+| Decision | Capability | Engine | Candidate state | Final state | Reason |
+| --- | --- | --- | --- | --- | --- |
+| R13 | `cap.multi-valued-enumeration` | SQL Server | unavailable | pending | Absence of a dedicated SET scalar is narrower than the capability. |
+| R14 | `cap.network-address-type` | SQL Server | unavailable | pending | Absence of built-in types is not exhaustive evidence of broader typed mechanisms. |
+| R25 | `cap.object-rename` | PostgreSQL | native | pending | ALTER TABLE evidence does not establish the general object scope. |
+| R26 | `cap.object-drop` | SQL Server | native | pending | DROP TABLE evidence does not establish the general object scope. |
+
+The other 1,846 candidate cells retain their classifications. All 31 dispositions are represented in the matrix
+and register, including the six rejected A proposals. This is an editorial reconciliation, not an engine test.
+
 ## Disposition register
 
 | Decision | ID | Engine | Original | Proposed | Retained | Scope and limitation | Review line and source code/finding |

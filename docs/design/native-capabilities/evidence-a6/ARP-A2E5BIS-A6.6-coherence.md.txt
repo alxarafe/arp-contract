@@ -1,0 +1,89 @@
+# ARP — A6.6: coherencia transversal
+
+Revisión documental no normativa. Se reutilizan las fuentes registradas en A6.5; no se han reabierto manuales externos ni ejecutado motores.
+
+## 1. Control estructural
+
+- 370 capacidades, 1850 celdas, 78 relaciones con extremos válidos; 78 relaciones únicas.
+- Diferencias textuales de definición entre catálogo y matrices: 0. Ninguna.
+- Cobertura del inventario previo, no garantía de exhaustividad del universo SQL.
+
+## 2. Resolución de propuestas
+
+Se aceptan documentalmente 25 de 27 propuestas A y se mantienen cuatro B con su alcance restringido. Dos ausencias de tipo incorporado no prueban ausencia de la capacidad semántica más amplia. Los estados son provisionales y no constituyen certificación.
+
+| ID | Motor | Original | Propuesta | Final | Alcance | Fuente interna |
+|---|---|---|---|---|---|---|
+| cap.monetary-type | MySQL | pending | unavailable | unavailable | La clasificación oficial de tipos 8.4 y sección 13.1 documentan DECIMAL genérico, no un tipo monetario incorporado; no excluye representar importes con DECIMAL. | R-MONEY,Y-TYPES |
+| cap.year-type | PostgreSQL | pending | unavailable | unavailable | Tabla 8.1 declara el conjunto de tipos incorporados de propósito general: no tipo YEAR especializado. Un dominio/entero sería construcción distinta. | P-TYPES |
+| cap.year-type | SQL Server | pending | unavailable | unavailable | La lista de tipos de fecha y hora del producto no incluye YEAR dedicado. Esto no impide guardar el año en un entero. | S-TYPES |
+| cap.year-type | Oracle | pending | unavailable | unavailable | La tabla de tipos incorporados 26ai consultada en A6.5.1 no contiene YEAR; extracción de DATE/NUMBER no es el tipo especializado. Reutilización. | R-MONEY |
+| cap.interval-type | MySQL | pending | unavailable | unavailable | Catálogo SQL 8.4: tipos DATE/TIME/DATETIME/TIMESTAMP/YEAR, no tipo INTERVAL almacenable. Expresiones INTERVAL y TIME no reproducen la semántica general. | Y-TYPES |
+| cap.enumerated-value-set | SQL Server | pending | unavailable | pending | No tipo enum incorporado; la lista de tipos y CREATE TYPE distinguen tipos alias, CLR y tabla. CHECK sobre etiqueta permite otra representación, no enum directo. La definición A6.3 es más amplia que la ausencia de tipo incorporado; conservar pending hasta contrastar mecanismos declarativos. | S-TYPES,S-CTYPE |
+| cap.array-type | MySQL | pending | unavailable | unavailable | JSON admite arreglos heterogéneos, pero el catálogo de tipos no incluye colección SQL tipada indexada como tipo incorporado (8.4 Community). | Y-TYPES |
+| cap.array-type | SQL Server | pending | unavailable | unavailable | No array SQL tipado incorporado; JSON, tabla y CLR son vías diferentes no cualificadas como sustitución. | S-TYPES,S-CTYPE |
+| cap.range-type | MySQL | pending | unavailable | unavailable | La clasificación de tipos 8.4 no incluye rango tipado con límites abiertos/cerrados y vacío; dos columnas no preservan automáticamente la semántica. | Y-TYPES |
+| cap.range-type | SQL Server | pending | unavailable | unavailable | No tipo rango incorporado en el catálogo 17.x; tipos diseñados por usuario requieren contraste distinto. | S-TYPES |
+| cap.multirange-type | MySQL | pending | unavailable | unavailable | El conjunto de tipos 8.4 no incluye multirange normalizado; JSON no acredita operaciones especializadas. | Y-TYPES |
+| cap.multirange-type | SQL Server | pending | unavailable | unavailable | No multirange incorporado; no se califica simulación CLR/relacional. | S-TYPES |
+| cap.multi-valued-enumeration | SQL Server | pending | unavailable | unavailable | Sin SET escalar incorporado como el de MySQL; tabla relacional o CLR serían mecanismos diferentes. | S-TYPES,S-CTYPE |
+| cap.network-address-type | SQL Server | pending | unavailable | unavailable | Sin INET/CIDR/MACADDR incorporado en categorías SQL 2025; almacenar bytes no es semántica de dirección. | S-TYPES |
+| cap.text-search-representation | SQL Server | pending | unavailable | pending | La lista de tipos SQL no contiene un tipo almacenable dedicado tsvector/tsquery; no se afirma ausencia de búsqueda textual ni se evalúan índices internos. La definición A6.3 es más amplia que la ausencia de tipo incorporado; conservar pending hasta contrastar mecanismos declarativos. | S-TYPES |
+| cap.reusable-domain | SQL Server | pending | partial | partial | Alias CREATE TYPE FROM con tipo base y nulabilidad; no equivale a dominio SQL con CHECK y DEFAULT integrados. CLR/legado requieren evaluación separada. | S-CTYPE |
+| cap.anchored-type | PostgreSQL | pending | native | native | PL/pgSQL %TYPE de columna/variable y %ROWTYPE de tabla/vista. Alcance procedimental; no inferir DDL de columna anclada. | P-DECL |
+| cap.anchored-type | Oracle | pending | native | native | PL/SQL %TYPE/%ROWTYPE; referencia a variable/columna o fila, restricciones y valores iniciales de columna no heredados automáticamente; condiciones de collation. | O-TYPE,O-ROW |
+| cap.hierarchical-path-type | PostgreSQL | pending | native | native | ltree existe como módulo suministrado, extensión instalada en la base; no tipo del núcleo sin extensión. No equiparar con hierarchyid ni afirmar disponibilidad efectiva. | P-LTREE |
+| cap.uuid-generation | SQL Server | pending | native | native | NEWID produce uniqueidentifier conforme RFC4122; NEWSEQUENTIALID solo en DEFAULT de columna uniqueidentifier, no consultas ni orden global garantizado. | S-NEWID,S-SEQID |
+| cap.uuid-validation | SQL Server | native | partial | partial | CONVERT a uniqueidentifier admite truncamiento de sufijos al límite textual; conversión exitosa no valida estrictamente el texto completo. Queda por cualificar política de versión/formato y validación en driver. | S-UUID |
+| cap.unlogged-table | SQL Server | pending | native | native | MEMORY_OPTIMIZED=ON con DURABILITY=SCHEMA_ONLY conserva esquema, no filas ante reinicio/failover. Es modalidad nativa de durabilidad reducida, no equivalente exacta a UNLOGGED; edición/recursos condicionan. | S-CTABLE |
+| cap.table-clone-definition | PostgreSQL | pending | native | native | LIKE copia nombres, tipos y NOT NULL; INCLUDING ALL incluye opciones enumeradas, no todos los objetos/dependencias ni FK. Copia desacoplada, sin datos ni herencia posterior. | P-CTABLE |
+| cap.table-create-as-query | PostgreSQL | pending | native | native | CREATE TABLE AS ejecuta consulta inicialmente y admite WITH NO DATA. Tipos y nombres proceden del resultado, sin seguimiento posterior de la fuente. | P-CTAS |
+| cap.object-rename | PostgreSQL | pending | native | native | ALTER TABLE RENAME admite tabla/columna/constraint y formas para otros objetos; no modifica datos, índice asociado puede cambiar nombre. No asumir reescritura de clientes. | P-ALTER |
+| cap.object-drop | SQL Server | pending | native | native | DROP TABLE elimina definición, datos y objetos asociados; FK entrante bloquea hasta quitar referencia. No se generaliza esa regla a todos los tipos de objetos. Native acreditado para tablas; otros objetos requieren comprobación específica. | S-DROP |
+| cap.foreign-table-integrity-declaration | Oracle | pending | native | native | Oracle 26ai documenta PK/UNIQUE/FK declarativas en external tables bajo RELY DISABLE; NOT NULL sí se aplica. QUERY_REWRITE_INTEGRITY trusted/stale_tolerated para aprovechar declaraciones. Riesgo si los datos contradicen la restricción. | O-CON |
+| cap.covering-index | MariaDB | pending | unavailable | unavailable | Accept only absence of explicit non-key INCLUDE in reviewed syntax; not absence of covering query plans. | F-013 |
+| cap.multi-valued-index | SQL Server | pending | partial | partial | Partial: array search optimization; physical per-element semantics and release maturity not established. | F-026 |
+| cap.automatic-partition-creation | SQL Server | pending | unavailable | unavailable | Only reviewed native boundary management; external automation separate. | F-030 |
+| cap.partitioned-view | MariaDB | pending | unavailable | unavailable | Unavailable for transparent writes via UNION ALL view in reviewed scope; read-only union possible. | F-032 |
+
+## 3. Balance
+
+| Estado | Original | Revisado |
+|---|---:|---:|
+| native | 1249 | 1258 |
+| partial | 110 | 113 |
+| equivalent | 39 | 39 |
+| emulable | 112 | 112 |
+| unavailable | 54 | 70 |
+| pending | 286 | 258 |
+
+## 4. Relaciones semánticas y riesgos arquitectónicos
+
+Las relaciones del catálogo no son implicaciones automáticas de soporte. Revisión selectiva de fronteras críticas:
+
+| Frontera | Regla | Riesgo si se omite |
+|---|---|---|
+| Identidad / PK / UUID | Generación, unicidad, recuperación y validación separadas | Alto |
+| FK / validación / confianza / enforcement | Declaración no garantiza datos válidos ni comprobación efectiva | Alto |
+| Predicado / unicidad / exclusión del optimizador | No confundir selección de filas, integridad y mantenimiento | Alto |
+| DDL / transacciones / retorno | Atomicidad DDL no implica rollback; retorno no implica commit | Crítico |
+| Temporal / CDC / inmutabilidad | Historial, eventos y garantías de alteración independientes | Alto |
+| JSON / array / índice | Tipo, validación, consulta y optimización separados | Medio |
+| Catálogo / visibilidad / definición | Ausencia visible no prueba inexistencia; conservar atributos y procedencia | Crítico |
+| Failover / replay / backup | No repetir escrituras de resultado desconocido; réplica no es backup | Crítico |
+
+## 5. Requisitos para A7/A8
+
+- Primer CRUD bidireccional: definición a físico y tabla preexistente a prototipo lógico; comparar semántica, preservar atributos nativos, separar observado/inferido/desconocido y enriquecimiento manual.
+- Separar capacidad, soporte documental del motor, reconocimiento/descubrimiento/uso/generación ARP y disponibilidad efectiva.
+- Diagnóstico previo; bloquear garantías obligatorias no satisfechas; emulación o pérdida explícita y autorizada.
+- Pruebas reales por motor, con versión, edición, extensión, permisos, configuración y driver.
+- Diseñar solo extensiones justificadas por casos reales; evaluar coste de incorporación posterior antes de seleccionar MVP.
+- Descubrimiento no destructivo; credenciales fuera de metadatos; identificar objetos auxiliares y no sobrescribir enriquecimiento manual.
+
+## 6. Pendientes y límites
+
+- A6.7 debe incorporar los deltas con sus notas, no sustituir solamente etiquetas. Conservar evidencia original y referencias de revisión; no elevar automáticamente I/P a D.
+- Las 78 relaciones se han comprobado estructuralmente, no cualificado experimentalmente ni revisado individualmente en profundidad.
+- Las ausencias aceptadas de tipos dedicados se limitan al perfil base y no descartan construcciones alternativas.
+- La matriz no acredita portabilidad ni soporte ARP. No se modifica el repositorio ni se selecciona MVP.
