@@ -1,0 +1,82 @@
+# A6.5.4 — Revisión selectiva local
+
+Estado: cribado estructural y semántico preliminar; sin contraste externo nuevo ni pruebas. No se modifica la matriz.
+
+71 capacidades, 355 celdas, 382 referencias de línea de inventario dentro de rango (no implica respaldo semántico). Estados: native=265, emulable=30, pending=25, equivalent=8, partial=19, unavailable=8.
+
+## Decisiones sobre las 55 celdas pendientes o emulables
+
+| Capacidad | Motor | Estado conservado | Condición de revisión |
+|---|---|---|---|
+| `cap.full-outer-join` | MariaDB | emulable | Probar duplicados, NULL y predicados; anti-join por NOT EXISTS o marcador inequívoco, no UNION DISTINCT. |
+| `cap.full-outer-join` | MySQL | emulable | Probar duplicados, NULL y predicados; anti-join por NOT EXISTS o marcador inequívoco, no UNION DISTINCT. |
+| `cap.lateral-join` | MariaDB | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.keyset-pagination` | MariaDB | emulable | Orden total, cursor compuesto, NULL y dirección; no prometer snapshot entre páginas. |
+| `cap.keyset-pagination` | MySQL | emulable | Orden total, cursor compuesto, NULL y dirección; no prometer snapshot entre páginas. |
+| `cap.keyset-pagination` | PostgreSQL | emulable | Orden total, cursor compuesto, NULL y dirección; no prometer snapshot entre páginas. |
+| `cap.keyset-pagination` | SQL Server | emulable | Orden total, cursor compuesto, NULL y dirección; no prometer snapshot entre páginas. |
+| `cap.keyset-pagination` | Oracle | emulable | Orden total, cursor compuesto, NULL y dirección; no prometer snapshot entre páginas. |
+| `cap.sampling` | MariaDB | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.sampling` | MySQL | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.pivot` | MariaDB | emulable | Limitar dominio de columnas, tipos y agregación. |
+| `cap.pivot` | MySQL | emulable | Limitar dominio de columnas, tipos y agregación. |
+| `cap.pivot` | PostgreSQL | emulable | Limitar dominio de columnas, tipos y agregación. |
+| `cap.unpivot` | MariaDB | emulable | Preservar multiplicidad, tipos y política NULL. |
+| `cap.unpivot` | MySQL | emulable | Preservar multiplicidad, tipos y política NULL. |
+| `cap.unpivot` | PostgreSQL | emulable | Preservar multiplicidad, tipos y política NULL. |
+| `cap.row-pattern-matching` | MariaDB | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.row-pattern-matching` | MySQL | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.row-pattern-matching` | PostgreSQL | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.row-pattern-matching` | SQL Server | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.relational-model-calculation` | MariaDB | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.relational-model-calculation` | MySQL | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.relational-model-calculation` | PostgreSQL | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.relational-model-calculation` | SQL Server | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.fuzzy-string-matching` | MariaDB | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.fuzzy-string-matching` | MySQL | pending | Aplazar contraste especializado; no inferir ausencia ni equivalencia. |
+| `cap.multi-table-insert` | MariaDB | emulable | Fijar fuente y comprobar atomicidad y efectos laterales. |
+| `cap.multi-table-insert` | MySQL | emulable | Fijar fuente y comprobar atomicidad y efectos laterales. |
+| `cap.multi-table-insert` | SQL Server | emulable | Fijar fuente y comprobar atomicidad y efectos laterales. |
+| `cap.multi-table-mutation` | SQL Server | emulable | No equiparar secuencia transaccional con una sentencia; comprobar orden y errores. |
+| `cap.multi-table-mutation` | Oracle | emulable | No equiparar secuencia transaccional con una sentencia; comprobar orden y errores. |
+| `cap.conflict-target-upsert` | SQL Server | emulable | No sustituir arbitraje de unicidad por MERGE sin probar conflictos concurrentes. |
+| `cap.conflict-target-upsert` | Oracle | emulable | No sustituir arbitraje de unicidad por MERGE sin probar conflictos concurrentes. |
+| `cap.merge` | MariaDB | pending | No equiparar UPSERT con MERGE general. |
+| `cap.replace-on-conflict` | PostgreSQL | emulable | DELETE+INSERT exige comprobar cascadas, triggers y todos los conflictos. |
+| `cap.replace-on-conflict` | SQL Server | emulable | DELETE+INSERT exige comprobar cascadas, triggers y todos los conflictos. |
+| `cap.replace-on-conflict` | Oracle | emulable | DELETE+INSERT exige comprobar cascadas, triggers y todos los conflictos. |
+| `cap.merge-returning` | MariaDB | pending | Depende de MERGE y semántica de retorno. |
+| `cap.replace-returning` | PostgreSQL | pending | Depende de REPLACE y de imagen retornada. |
+| `cap.replace-returning` | SQL Server | pending | Depende de REPLACE y de imagen retornada. |
+| `cap.replace-returning` | Oracle | pending | Depende de REPLACE y de imagen retornada. |
+| `cap.bulk-bind-mutation` | MariaDB | pending | Cualificar API del driver, lote y atomicidad por separado. |
+| `cap.bulk-bind-mutation` | MySQL | pending | Cualificar API del driver, lote y atomicidad por separado. |
+| `cap.bulk-bind-mutation` | PostgreSQL | pending | Cualificar API del driver, lote y atomicidad por separado. |
+| `cap.nested-transaction` | MariaDB | emulable | Scope por savepoint no es commit independiente; separar autonomía. |
+| `cap.nested-transaction` | MySQL | emulable | Scope por savepoint no es commit independiente; separar autonomía. |
+| `cap.nested-transaction` | Oracle | emulable | Scope por savepoint no es commit independiente; separar autonomía. |
+| `cap.autonomous-transaction` | MariaDB | pending | No equiparar conexión separada con autonomía dentro de rutina. |
+| `cap.autonomous-transaction` | MySQL | pending | No equiparar conexión separada con autonomía dentro de rutina. |
+| `cap.autonomous-transaction` | SQL Server | pending | No equiparar conexión separada con autonomía dentro de rutina. |
+| `cap.read-only-transaction` | SQL Server | pending | Distinguir política ARP de garantía impuesta por motor. |
+| `cap.optimistic-concurrency` | MariaDB | emulable | Token atómico y conflicto explícito; comprobar escritores externos y filas afectadas. |
+| `cap.optimistic-concurrency` | MySQL | emulable | Token atómico y conflicto explícito; comprobar escritores externos y filas afectadas. |
+| `cap.optimistic-concurrency` | PostgreSQL | emulable | Token atómico y conflicto explícito; comprobar escritores externos y filas afectadas. |
+| `cap.optimistic-concurrency` | Oracle | emulable | Token atómico y conflicto explícito; comprobar escritores externos y filas afectadas. |
+
+## Garantías prioritarias para el primer CRUD
+
+- Parámetros tipados y distinción entre identificadores y valores.
+- NULL, defaults, identidad y columnas omitidas.
+- Recuperación de valores generados por sentencia/conexión: no deducir IDs consecutivos.
+- Distinguir filas encontradas, modificadas y retornadas.
+- Resultado de DML no equivale a commit; no asumir RETURNING y OUTPUT idénticos.
+- Estado transaccional después de error, rollback y reintento de unidad.
+- DDL atómico no implica DDL reversible.
+- Generación física y descubrimiento de tabla preexistente hacia prototipo lógico; conservar procedencia y datos inferidos.
+- Validar ciclos bidireccionales en cinco motores; migración cruzada progresiva.
+- Diagnóstico de capacidades nativas, equivalentes, emuladas, parciales y no disponibles; no degradar silenciosamente.
+
+## Alcance y limitaciones
+
+Se conservan las 355 clasificaciones. La revisión de 55 celdas se basa en las descripciones existentes de A6.4C; no se ha verificado el contenido de cada fuente primaria ni se han ejecutado motores. Las referencias de línea sólo se comprobaron por rango. Las restantes 300 celdas no han recibido revisión semántica individual. No se declara cerrada la fase documental.

@@ -1,0 +1,136 @@
+# ARP — A2E5BIS-A6.5.5: revisión selectiva
+
+Estado: cierre de cribado documental, no cualificación primaria adicional ni experimental. No cambia el repositorio ni las clasificaciones. Riesgo preliminar asignado por reglas explícitas de familia e ID, no aprobación del MVP.
+
+## Base y balance
+
+Fuente: ARP-A2E5BIS-A6.4D-comparative-matrix.md; SHA-256 `0cc4534f9b051c1e049e0119881a0ec8f45b42378e92398ee46ddcb4949ae80c`.
+
+76 IDs, 380 celdas. Estados: {'native': 230, 'emulable': 57, 'equivalent': 11, 'partial': 25, 'pending': 50, 'unavailable': 7}. Evidencias: {'I': 291, 'D': 41, 'P': 48}.
+
+## Decisiones arquitectónicas propuestas
+
+- Temporalidad: separar instante, zona, reloj de transacción y commit; distinguir validez de negocio, historia de sistema y snapshot histórico. No convertir una FK temporal en una FK ordinaria. Probar huecos, límites, concurrencia y restauración.
+- JSON/XML: preservar tipo físico, dialecto, esquema, precisión, ausencia y NULL; no equiparar texto con validación estructural. No confundir documento anidado con relación maestro-detalle.
+- Espacial/vector/texto/grafo: preservar atributos nativos y dependencias; no diseñar APIs completas anticipadamente. Métrica, CRS, dimensión, exactitud y extensiones son condiciones independientes.
+- Seguridad: separar identidad, rol, permiso efectivo y contexto; no sustituir RLS nativo por filtro de aplicación sin declarar pérdida de garantías. Probar acceso directo, bypass, escrituras y reutilización de conexiones. Masking no es cifrado; auditoría no es inmutabilidad.
+- Primer CRUD: conexión con verificación de identidad cuando corresponda, credenciales externas a metadatos, diagnóstico de permisos insuficientes, descubrimiento no destructivo y distinción entre objeto inexistente y no visible cuando sea determinable. No prometer detección universal de esa diferencia.
+- Ingeniería inversa: preservar atributos físicos observables, marcar inferencias y desconocidos; no sobrescribir enriquecimiento lógico ni exportar secretos. La representación inicial no exige implementar todas las operaciones especializadas.
+
+## Cola de 107 celdas (50 pending y 57 emulable)
+
+Cribado automático conservador, no revisión individual de fuentes. Alto significa candidato a revisión de arquitectura; selectivo no implica irrelevancia. Las demás 273 celdas se contabilizan, no se revalidan semánticamente.
+
+| ID | Motor | Estado conservado | Riesgo preliminar | Decisión |
+|---|---|---|---|---|
+| `cap.range-operations` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.range-operations` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.range-operations` | SQL Server | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.range-operations` | Oracle | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.system-versioning` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.system-versioning` | PostgreSQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.application-period` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.application-period` | SQL Server | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.temporal-nonoverlap` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.temporal-nonoverlap` | SQL Server | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.temporal-nonoverlap` | Oracle | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.temporal-foreign-key` | MariaDB | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.temporal-foreign-key` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.temporal-foreign-key` | SQL Server | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.temporal-foreign-key` | Oracle | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.portion-of-period-mutation` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.portion-of-period-mutation` | PostgreSQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.portion-of-period-mutation` | SQL Server | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.portion-of-period-mutation` | Oracle | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.bitemporal-data` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.bitemporal-data` | PostgreSQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.bitemporal-data` | SQL Server | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.system-time-query` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.system-time-query` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.valid-time-query` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.valid-time-query` | SQL Server | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.history-retention` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.history-retention` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.history-storage-management` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.history-storage-management` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.historical-export` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.historical-export` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.historical-export` | Oracle | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.immutable-data` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.immutable-data` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.immutable-data` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.tamper-evident-history` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.tamper-evident-history` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.tamper-evident-history` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.json-schema-validation` | PostgreSQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.json-schema-validation` | SQL Server | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.json-storage-metrics` | Oracle | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-relational-duality` | MariaDB | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-relational-duality` | MySQL | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-relational-duality` | PostgreSQL | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-relational-duality` | SQL Server | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-api` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-api` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.document-api` | SQL Server | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.xml-schema-validation` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.xml-mutation` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.xml-construction` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.xml-construction` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.xml-relational-projection` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.xml-relational-projection` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.xml-transformation` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.xml-transformation` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.xml-transformation` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.xml-transformation` | SQL Server | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.spatial-transform` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.spatial-nearest-neighbor` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.spatial-nearest-neighbor` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.spatial-topology` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.spatial-topology` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.spatial-topology` | SQL Server | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.raster-operations` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.raster-operations` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.raster-operations` | SQL Server | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.vector-distance` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.vector-exact-search` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.embedding-generation` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.embedding-generation` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.embedding-generation` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.hierarchy-traversal` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.hierarchy-traversal` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-definition` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.graph-definition` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.graph-definition` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.graph-pattern-query` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-pattern-query` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-pattern-query` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-shortest-path` | MariaDB | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-shortest-path` | MySQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-shortest-path` | PostgreSQL | emulable | Selectivo | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.graph-analytics` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.graph-analytics` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.graph-analytics` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.graph-analytics` | SQL Server | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.rdf-query` | MariaDB | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.rdf-query` | MySQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.rdf-query` | PostgreSQL | pending | Selectivo | Conservar incertidumbre; no inferir ausencia. |
+| `cap.row-level-security` | MariaDB | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.row-level-security` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.column-sensitive-policy` | MariaDB | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.column-sensitive-policy` | MySQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.column-sensitive-policy` | PostgreSQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.data-masking` | MariaDB | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.data-masking` | PostgreSQL | emulable | Alto | Conservar hipótesis; exigir prueba de semántica y efectos. |
+| `cap.client-side-encryption` | MariaDB | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.client-side-encryption` | MySQL | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.client-side-encryption` | PostgreSQL | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.client-side-encryption` | Oracle | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.sql-firewall` | MariaDB | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.sql-firewall` | PostgreSQL | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.sql-firewall` | SQL Server | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.security-label` | MariaDB | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+| `cap.security-label` | MySQL | pending | Alto | Conservar incertidumbre; no inferir ausencia. |
+
+## Cierre
+
+Sin búsquedas nuevas ni pruebas reales. Trasladar los riesgos a A6.6/A8; contrastar cada garantía al implementar. No declarar soporte ARP a partir de esta matriz.

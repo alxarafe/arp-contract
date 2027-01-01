@@ -1,0 +1,85 @@
+# ARP — A6.5.7: consolidación documental
+
+Estado: consolidación selectiva, no normativa. Sin nuevas fuentes ni pruebas de motores.
+
+## Integridad estructural
+
+370 IDs únicos, coincidencia exacta del conjunto de IDs con A6.3; 1.850 pares únicos ID/motor. Verificación de estados anteriores de los 51 registros A6.5.2 y 51 A6.5.3. No se verifican aquí definiciones completas ni suficiencia de citas.
+
+| Estado | Original | B revisado, A pendiente | Escenario si se aceptan propuestas A |
+|---|---:|---:|---:|
+| native | 1249 | 1249 | 1258 |
+| partial | 110 | 111 | 113 |
+| equivalent | 39 | 39 | 39 |
+| emulable | 112 | 112 | 112 |
+| unavailable | 54 | 57 | 72 |
+| pending | 286 | 282 | 256 |
+
+## Registro de cambios
+
+A6.5.2: 27 propuestas de cambio aún provisionales, no promovidas sin reconciliación semántica. A6.5.3: cuatro cambios retenidos con alcance limitado. C/D/E: sin cambios. Las notas sin cambio se conservan en los documentos de origen.
+
+| Bloque | ID | Motor | Original | Propuesta/retención | Disposición y alcance | Fuente interna |
+|---|---|---|---|---|---|---|
+| A (propuesta) | `cap.monetary-type` | MySQL | pending | unavailable | La clasificación oficial de tipos 8.4 y sección 13.1 documentan DECIMAL genérico, no un tipo monetario incorporado; no excluye representar importes con DECIMAL. | R-MONEY,Y-TYPES |
+| A (propuesta) | `cap.year-type` | PostgreSQL | pending | unavailable | Tabla 8.1 declara el conjunto de tipos incorporados de propósito general: no tipo YEAR especializado. Un dominio/entero sería construcción distinta. | P-TYPES |
+| A (propuesta) | `cap.year-type` | SQL Server | pending | unavailable | La lista de tipos de fecha y hora del producto no incluye YEAR dedicado. Esto no impide guardar el año en un entero. | S-TYPES |
+| A (propuesta) | `cap.year-type` | Oracle | pending | unavailable | La tabla de tipos incorporados 26ai consultada en A6.5.1 no contiene YEAR; extracción de DATE/NUMBER no es el tipo especializado. Reutilización. | R-MONEY |
+| A (propuesta) | `cap.interval-type` | MySQL | pending | unavailable | Catálogo SQL 8.4: tipos DATE/TIME/DATETIME/TIMESTAMP/YEAR, no tipo INTERVAL almacenable. Expresiones INTERVAL y TIME no reproducen la semántica general. | Y-TYPES |
+| A (propuesta) | `cap.enumerated-value-set` | SQL Server | pending | unavailable | No tipo enum incorporado; la lista de tipos y CREATE TYPE distinguen tipos alias, CLR y tabla. CHECK sobre etiqueta permite otra representación, no enum directo. | S-TYPES,S-CTYPE |
+| A (propuesta) | `cap.array-type` | MySQL | pending | unavailable | JSON admite arreglos heterogéneos, pero el catálogo de tipos no incluye colección SQL tipada indexada como tipo incorporado (8.4 Community). | Y-TYPES |
+| A (propuesta) | `cap.array-type` | SQL Server | pending | unavailable | No array SQL tipado incorporado; JSON, tabla y CLR son vías diferentes no cualificadas como sustitución. | S-TYPES,S-CTYPE |
+| A (propuesta) | `cap.range-type` | MySQL | pending | unavailable | La clasificación de tipos 8.4 no incluye rango tipado con límites abiertos/cerrados y vacío; dos columnas no preservan automáticamente la semántica. | Y-TYPES |
+| A (propuesta) | `cap.range-type` | SQL Server | pending | unavailable | No tipo rango incorporado en el catálogo 17.x; tipos diseñados por usuario requieren contraste distinto. | S-TYPES |
+| A (propuesta) | `cap.multirange-type` | MySQL | pending | unavailable | El conjunto de tipos 8.4 no incluye multirange normalizado; JSON no acredita operaciones especializadas. | Y-TYPES |
+| A (propuesta) | `cap.multirange-type` | SQL Server | pending | unavailable | No multirange incorporado; no se califica simulación CLR/relacional. | S-TYPES |
+| A (propuesta) | `cap.multi-valued-enumeration` | SQL Server | pending | unavailable | Sin SET escalar incorporado como el de MySQL; tabla relacional o CLR serían mecanismos diferentes. | S-TYPES,S-CTYPE |
+| A (propuesta) | `cap.network-address-type` | SQL Server | pending | unavailable | Sin INET/CIDR/MACADDR incorporado en categorías SQL 2025; almacenar bytes no es semántica de dirección. | S-TYPES |
+| A (propuesta) | `cap.text-search-representation` | SQL Server | pending | unavailable | La lista de tipos SQL no contiene un tipo almacenable dedicado tsvector/tsquery; no se afirma ausencia de búsqueda textual ni se evalúan índices internos. | S-TYPES |
+| A (propuesta) | `cap.reusable-domain` | SQL Server | pending | partial | Alias CREATE TYPE FROM con tipo base y nulabilidad; no equivale a dominio SQL con CHECK y DEFAULT integrados. CLR/legado requieren evaluación separada. | S-CTYPE |
+| A (propuesta) | `cap.anchored-type` | PostgreSQL | pending | native | PL/pgSQL %TYPE de columna/variable y %ROWTYPE de tabla/vista. Alcance procedimental; no inferir DDL de columna anclada. | P-DECL |
+| A (propuesta) | `cap.anchored-type` | Oracle | pending | native | PL/SQL %TYPE/%ROWTYPE; referencia a variable/columna o fila, restricciones y valores iniciales de columna no heredados automáticamente; condiciones de collation. | O-TYPE,O-ROW |
+| A (propuesta) | `cap.hierarchical-path-type` | PostgreSQL | pending | native | ltree existe como módulo suministrado, extensión instalada en la base; no tipo del núcleo sin extensión. No equiparar con hierarchyid ni afirmar disponibilidad efectiva. | P-LTREE |
+| A (propuesta) | `cap.uuid-generation` | SQL Server | pending | native | NEWID produce uniqueidentifier conforme RFC4122; NEWSEQUENTIALID solo en DEFAULT de columna uniqueidentifier, no consultas ni orden global garantizado. | S-NEWID,S-SEQID |
+| A (propuesta) | `cap.uuid-validation` | SQL Server | native | partial | CONVERT a uniqueidentifier admite truncamiento de sufijos al límite textual; conversión exitosa no valida estrictamente el texto completo. Queda por cualificar política de versión/formato y validación en driver. | S-UUID |
+| A (propuesta) | `cap.unlogged-table` | SQL Server | pending | native | MEMORY_OPTIMIZED=ON con DURABILITY=SCHEMA_ONLY conserva esquema, no filas ante reinicio/failover. Es modalidad nativa de durabilidad reducida, no equivalente exacta a UNLOGGED; edición/recursos condicionan. | S-CTABLE |
+| A (propuesta) | `cap.table-clone-definition` | PostgreSQL | pending | native | LIKE copia nombres, tipos y NOT NULL; INCLUDING ALL incluye opciones enumeradas, no todos los objetos/dependencias ni FK. Copia desacoplada, sin datos ni herencia posterior. | P-CTABLE |
+| A (propuesta) | `cap.table-create-as-query` | PostgreSQL | pending | native | CREATE TABLE AS ejecuta consulta inicialmente y admite WITH NO DATA. Tipos y nombres proceden del resultado, sin seguimiento posterior de la fuente. | P-CTAS |
+| A (propuesta) | `cap.object-rename` | PostgreSQL | pending | native | ALTER TABLE RENAME admite tabla/columna/constraint y formas para otros objetos; no modifica datos, índice asociado puede cambiar nombre. No asumir reescritura de clientes. | P-ALTER |
+| A (propuesta) | `cap.object-drop` | SQL Server | pending | native | DROP TABLE elimina definición, datos y objetos asociados; FK entrante bloquea hasta quitar referencia. No se generaliza esa regla a todos los tipos de objetos. | S-DROP |
+| A (propuesta) | `cap.foreign-table-integrity-declaration` | Oracle | pending | native | Oracle 26ai documenta PK/UNIQUE/FK declarativas en external tables bajo RELY DISABLE; NOT NULL sí se aplica. QUERY_REWRITE_INTEGRITY trusted/stale_tolerated para aprovechar declaraciones. Riesgo si los datos contradicen la restricción. | O-CON |
+| B (retenido) | `cap.covering-index` | MariaDB | pending | unavailable | Accept only absence of explicit non-key INCLUDE in reviewed syntax; not absence of covering query plans. | F-013 |
+| B (retenido) | `cap.multi-valued-index` | SQL Server | pending | partial | Partial: array search optimization; physical per-element semantics and release maturity not established. | F-026 |
+| B (retenido) | `cap.automatic-partition-creation` | SQL Server | pending | unavailable | Only reviewed native boundary management; external automation separate. | F-030 |
+| B (retenido) | `cap.partitioned-view` | MariaDB | pending | unavailable | Unavailable for transparent writes via UNION ALL view in reviewed scope; read-only union possible. | F-032 |
+
+## Requisitos transversales para A6.6, A7 y A8
+
+- Primer CRUD bidireccional: definición lógica → generación física → descubrimiento → prototipo lógico; también partir de tabla preexistente sin modificarla. Comparar semántica y atributos, no exigir identidad textual.
+- Separar observación física, inferencia lógica y enriquecimiento manual; conservar atributos nativos y procedencia. No sobrescribir enriquecimiento al redescubrir.
+- Separar capacidad definida, soporte nativo, implementación ARP y disponibilidad efectiva. Diagnóstico previo a generación; no degradar garantías obligatorias silenciosamente.
+- Emulación explícita y verificable; distinguir equivalencia, aproximación, concurrencia, integridad, atomicidad y acceso externo. Identificar objetos auxiliares.
+- Pruebas incrementales reales en cinco motores; registrar versión, controlador, configuración y resultados. CRUD, restricciones, consultas, relaciones y estructuras multinivel antes de especialización.
+- Distinguir resultados de operación, filas afectadas y confirmación; no reintentar escrituras de resultado desconocido.
+- Separar credenciales de metadatos; descubrimiento no destructivo y visibilidad condicionada por permisos.
+- Evaluar coste de incorporación posterior sin diseñar extensiones especulativas.
+
+## Entradas verificadas por hash
+
+- `ARP-A2E5BIS-A6.4A-comparative-matrix.md`: `83440f76dceb0b0f5da5f8487cd5aae8f579d4cbd2fba4885eaef0aba89081ee`
+- `ARP-A2E5BIS-A6.4B-comparative-matrix.md`: `7ce527263368875fd436878d73f59204ea458175cf3f1875809c7a3fac0e8f7d`
+- `ARP-A2E5BIS-A6.4C-comparative-matrix.md`: `2ef307bc517ebbdbec1194a52d6d1cb037c4625de78f702c2ebc9bc394769cda`
+- `ARP-A2E5BIS-A6.4D-comparative-matrix.md`: `0cc4534f9b051c1e049e0119881a0ec8f45b42378e92398ee46ddcb4949ae80c`
+- `ARP-A2E5BIS-A6.4E-comparative-matrix.md`: `bafa97f1776075a7db4381a54bbad71e0ab27b8e262d1b2c62a1dbfb3410bdea`
+- `ARP-A2E5BIS-A6.5.1-evidence-baseline.md`: `015a23a233389fa0d2920e769f94aade0b3e03caa609eceb13909e015c1a0af0`
+- `ARP-A2E5BIS-A6.5.2-evidence-review.md`: `59985b25bcd5f87189c4074603bf178680e98fa755b274abe8feec96deaa3232`
+- `ARP-A2E5BIS-A6.5.3-evidence-review.md`: `288c8136e65b617464b093908989f5141649abd7626ad24d721c15f73815702c`
+- `ARP-A2E5BIS-A6.5.3-semantic-review.md`: `c8243c50da5ddfa8a32751769f88df253e59cdca324142c5aff9138d524bb977`
+- `ARP-A2E5BIS-A6.5.4-closure.md`: `0ceef39ffed504ef708ddca368ab5de0d3db1670fc3721146331acf4793e0198`
+- `ARP-A2E5BIS-A6.5.4-selective-review.md`: `f56f03e94f254a91022fb00e6b360b281662f86c658a72475af040f1a9387157`
+- `ARP-A2E5BIS-A6.5.5-selective-review.md`: `309e3bdc0a8fecbe6d3d891e3c25bb679a418b9669752f8e44642d9cb2f7a7c4`
+- `ARP-A2E5BIS-A6.5.6-selective-review.md`: `1539df4b50187f73b2355638cb1f0678ff0c64000dfc028b161f5b30cfb3ae92`
+
+## Límites y continuación
+
+No se promueve A6.5.2 automáticamente. A6.6 debe reconciliar sus propuestas y comprobar definiciones, relaciones y alcance de los cuatro cambios B; conservar las incertidumbres justificadas. A6.7 generará el parche documental. No se ha modificado el repositorio ni ejecutado motores.

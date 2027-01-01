@@ -1,0 +1,380 @@
+# ARP — A2E5BIS-A6.5.1: evidence baseline and qualification queue
+
+**Estado:** documento de trabajo no normativo, 2027-01-01. Inicio de A6.5, no cierre. No altera A6.3/A6.4 ni el repositorio. Español de trabajo; IDs y términos canónicos en inglés.
+
+## 1. Insumos recuperados y comprobados
+
+Se reutilizan los seis ficheros recuperados en A6.4E, comprobando sus hashes contra dicha matriz, y la revisión persistida de A6.4E (version 0). AGENTS.md y methodology.md inspeccionados; sin cambios en el repositorio.
+
+| Archivo | SHA-256 |
+|---|---|
+| ARP-A2E5BIS-A6-base.tar.gz | `64b1ef07f728e610cd0186250ac11916ff505a3b3a11a399bddfe90ec71ef2a3` |
+| ARP-A2E5BIS-A6.3-capability-catalog.md | `19c523e4526833f0ef5720854b1a54d631ca567fc5c83352eb651b3f8ed1718e` |
+| ARP-A2E5BIS-A6.4A-comparative-matrix.md | `83440f76dceb0b0f5da5f8487cd5aae8f579d4cbd2fba4885eaef0aba89081ee` |
+| ARP-A2E5BIS-A6.4B-comparative-matrix.md | `7ce527263368875fd436878d73f59204ea458175cf3f1875809c7a3fac0e8f7d` |
+| ARP-A2E5BIS-A6.4C-comparative-matrix.md | `2ef307bc517ebbdbec1194a52d6d1cb037c4625de78f702c2ebc9bc394769cda` |
+| ARP-A2E5BIS-A6.4D-comparative-matrix.md | `0cc4534f9b051c1e049e0119881a0ec8f45b42378e92398ee46ddcb4949ae80c` |
+| ARP-A2E5BIS-A6.4E-comparative-matrix.md | `bafa97f1776075a7db4381a54bbad71e0ab27b8e262d1b2c62a1dbfb3410bdea` |
+
+## 2. Integridad referencial y balance
+
+PASS: 370 IDs únicos, 1850 celdas, mismas definiciones del catálogo; cada par ID/motor existe una sola vez. Todos los códigos I/A/D referenciados se resuelven en el inventario correcto, hallazgo A6.1 o registro D de su matriz. Los números de línea de inventario apuntan al inicio de una viñeta. Una marca D contiene un código de consulta primaria; P no contiene cita específica y conserva pending. Esto no comprueba la suficiencia semántica de la referencia.
+
+| Bloque | D | I | P | pending D | pending I | pending P | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A | 24 | 358 | 143 | 0 | 3 | 143 | 525 |
+| B | 52 | 215 | 13 | 1 | 32 | 13 | 280 |
+| C | 49 | 306 | 0 | 0 | 25 | 0 | 355 |
+| D | 41 | 291 | 48 | 0 | 2 | 48 | 380 |
+| E | 24 | 267 | 19 | 0 | 0 | 19 | 310 |
+| Total | 190 | 1437 | 223 | 1 | 62 | 223 | 1850 |
+
+120 códigos D distintos; 194 apariciones de códigos D en celdas; 2206 referencias de todos los tipos contabilizadas. Un código puede respaldar varias celdas; no equivale a una fuente única ni a cualificación completa.
+
+| Familia | D | I | P | pending | unavailable | equivalent/emulable | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| DATA | 14 | 151 | 75 | 76 | 12 | 1 | 240 |
+| STRUCTURE | 4 | 151 | 50 | 52 | 5 | 3 | 205 |
+| INTEGRITY | 6 | 56 | 18 | 18 | 3 | 3 | 80 |
+| INDEX | 27 | 65 | 8 | 18 | 6 | 9 | 100 |
+| PARTITION | 19 | 52 | 4 | 12 | 5 | 3 | 75 |
+| PROGRAM | 6 | 98 | 1 | 16 | 6 | 3 | 105 |
+| QUERY | 8 | 157 | 0 | 13 | 0 | 14 | 165 |
+| MUTATION | 35 | 70 | 0 | 8 | 7 | 16 | 105 |
+| TRANSACTION | 6 | 79 | 0 | 4 | 1 | 8 | 85 |
+| TEMPORAL | 10 | 80 | 5 | 5 | 2 | 39 | 95 |
+| SPECIALIZED | 20 | 141 | 34 | 36 | 5 | 21 | 195 |
+| SECURITY | 11 | 70 | 9 | 9 | 0 | 8 | 90 |
+| METADATA | 1 | 43 | 1 | 1 | 0 | 5 | 45 |
+| OPTIMIZATION | 7 | 69 | 4 | 4 | 1 | 2 | 80 |
+| RESILIENCE | 14 | 91 | 10 | 10 | 0 | 16 | 115 |
+| ADMINISTRATION | 2 | 64 | 4 | 4 | 1 | 0 | 70 |
+
+## 3. Criterio de contraste sistemático
+
+Unidad de revisión: ID canónico + motor + perfil. Mantener el estado de A6.4 como baseline inmutable y registrar deltas aprobables en documentos de contraste. Un mismo documento primario puede resolver varias celdas si acredita cada proposición. No es necesario producir 1850 ensayos separados.
+
+Para cada delta: ID/motor, estado anterior y propuesto, semántica comprobada, mecanismo, versión/edición y dependencias, límites, URL primaria y sección fechada, incertidumbre residual. Diferenciar referencia consultada (D) de cualificación documental completa y pruebas experimentales. El acceso a un producto no acredita entitlement ni configuración real. Si no puede fijarse versión o alcance, conservar incertidumbre. No exigir pruebas de motor para cerrar una afirmación exclusivamente documental; sí identificar dónde una prueba es necesaria para confirmar comportamiento.
+
+Orden de contraste: (1) pending y unavailable, porque los falsos negativos y las lagunas distorsionan la matriz; (2) equivalent/emulable/partial, por riesgo de pérdida; (3) native, incluidas D previamente consultadas, por versión y semántica. En cada bloque priorizar integridad, atomicidad, seguridad y recuperación, sin confundir prioridad documental con elección del MVP. Los perfiles permanecen los de A6.4; registrar explícitamente excepciones.
+
+La evidencia primaria debe corresponder al perfil fijado, no a current/latest si existe una página versionada. Una enumeración oficial exhaustiva de tipos permite inferir ausencia de un tipo incorporado, no ausencia de extensiones, dominios ni simulaciones. Para ausencia de otra clase de mecanismo, una lista no exhaustiva no basta. Un nombre similar no acredita equivalencia.
+
+### Plan de continuación propuesto
+
+- A6.5.2–6: contraste por los cinco bloques A–E ya existentes; usar por fila los criterios anteriores y registrar deltas, no duplicar íntegramente la matriz. Agrupar consultas por mecanismo/documentación compartida.
+- A6.5.7: reconciliación de deltas, citas, incertidumbres residuales y resumen de portabilidad direccional; cierre documental únicamente si la cobertura del proceso está demostrada.
+- A6.6 sigue reservada a granularidad, exhaustividad y relaciones; MVP y contratos ejecutables fuera de alcance.
+
+## 4. Primer contraste primario (piloto de método)
+
+Fecha de consulta: 2027-01-01. Siete celdas revisadas selectivamente, sin pruebas de ejecución. Las propuestas no se aplican todavía a las matrices.
+
+| ID | Motor | Baseline → propuesta | Proposición contrastada, condiciones y límites | Fuente |
+|---|---|---|---|---|
+| `cap.monetary-type` | MariaDB | pending → unavailable (tipo monetario dedicado del núcleo) | La clasificación oficial de tipos numéricos y DECIMAL documentan punto fijo genérico, no un tipo monetario dedicado. Acotar a núcleo SQL 11.8; página de referencia móvil, confirmar archivo de versión y modo antes de promover. El importe puede representarse con DECIMAL, pero eso no reproduce el tipo dedicado. | [Numeric Data Type Overview](https://mariadb.com/docs/server/reference/data-types/numeric-data-types/numeric-data-type-overview); [DECIMAL](https://mariadb.com/docs/server/reference/data-types/numeric-data-types/decimal) |
+| `cap.monetary-type` | MySQL | pending → unavailable (tipo dedicado del núcleo) | El manual 8.4 §13.1 enumera tipos numéricos; DECIMAL/NUMERIC son genéricos, no MONEY. No implica incapacidad de guardar importes. | [13.1 Numeric Data Types](https://dev.mysql.com/doc/refman/8.4/en/numeric-types.html) |
+| `cap.monetary-type` | PostgreSQL | native → native | MONEY usa 8 bytes y precisión fraccionaria dependiente de lc_monetary; importar texto con otro locale puede fallar. No equivale al MONEY de SQL Server. | [18 §8.2 Monetary Types](https://www.postgresql.org/docs/18/datatype-money.html) |
+| `cap.monetary-type` | SQL Server | native → native | MONEY y SMALLMONEY, cuatro decimales, rangos distintos; el símbolo introducido no se almacena como moneda. No deducir código ISO ni exactitud de todos los cálculos intermedios. | [money and smallmoney](https://learn.microsoft.com/en-us/sql/t-sql/data-types/money-and-smallmoney-transact-sql?view=sql-server-ver17) |
+| `cap.monetary-type` | Oracle | unavailable → unavailable (tipo dedicado del núcleo) | 26ai Built-In Data Type Summary y NUMBER documentan tipos numéricos genéricos; dominios definidos sobre NUMBER no cambian la ausencia de tipo MONEY incorporado. | [Data Types, Built-In Data Types / NUMBER](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/Data-Types.html) |
+| `cap.temporal-foreign-key` | PostgreSQL | native → native | CREATE TABLE 18 exige que los rangos de las filas referenciadas con las claves no temporales iguales cubran conjuntamente todo el intervalo de referencia. No confundir con ausencia de solapamiento. Revisar acciones referenciales y requisitos de índice/extensión antes de cerrar. | [18 CREATE TABLE, FOREIGN KEY / PERIOD](https://www.postgresql.org/docs/18/sql-createtable.html) |
+| `cap.temporal-foreign-key` | MariaDB | pending → pending | WITHOUT OVERLAPS impide superposiciones dentro de una clave primaria/única, pero no acredita cobertura referencial entre tablas. No se convierte la falta de evidencia de esta página en unavailable. | [Application-Time Periods, WITHOUT OVERLAPS](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/application-time-periods) |
+
+Las dos propuestas de cambio son candidatas, no una reclasificación definitiva: la fuente de MariaDB requiere fijar edición/versión; en MySQL el alcance es tipo incorporado del perfil 8.4. No implica recomendación de tipo para el MVP. La prueba semántica futura para temporal FK necesita padre con intervalos adyacentes, huecos, modificaciones y borrados concurrentes.
+
+## 5. Cola íntegra de pending (baseline no modificada)
+
+Los 286 registros se extraen literalmente de las matrices. Cada entrada identifica su bloque, línea y motor; el texto conserva el idioma original. La cola no implica que las demás 1564 celdas estén cualificadas. El piloto queda en sección 4 como delta candidato.
+
+| Bloque:línea | Familia | ID | Motor | Evidencia | Cuestión original | Referencia original |
+|---|---|---|---|---|---|---|
+| A:65 | DATA | `cap.monetary-type` | MariaDB | I | DECIMAL candidate; dedicated money semantics not evidenced. | `m10` |
+| A:65 | DATA | `cap.monetary-type` | MySQL | P | DECIMAL candidate; dedicated money semantics not evidenced. | sin referencia específica; consultar registro |
+| A:67 | DATA | `cap.bit-string-type` | Oracle | P | RAW candidate, bit-string semantics not evidenced. | sin referencia específica; consultar registro |
+| A:77 | DATA | `cap.year-type` | PostgreSQL | P | Integer + CHECK candidate; no dedicated type evidenced. | sin referencia específica; consultar registro |
+| A:77 | DATA | `cap.year-type` | SQL Server | P | Integer + CHECK candidate; no dedicated type evidenced. | sin referencia específica; consultar registro |
+| A:77 | DATA | `cap.year-type` | Oracle | P | NUMBER + CHECK candidate; no dedicated type evidenced. | sin referencia específica; consultar registro |
+| A:78 | DATA | `cap.interval-type` | MySQL | P | TIME and INTERVAL expressions candidates; no storable interval evidenced. | sin referencia específica; consultar registro |
+| A:80 | DATA | `cap.network-address-type` | SQL Server | P | Binary/text candidate; dedicated type not evidenced. | sin referencia específica; consultar registro |
+| A:80 | DATA | `cap.network-address-type` | Oracle | P | RAW/text candidate; dedicated type not evidenced. | sin referencia específica; consultar registro |
+| A:81 | DATA | `cap.physical-row-locator` | MariaDB | P | Internal clustered row identity not a confirmed public locator. | sin referencia específica; consultar registro |
+| A:81 | DATA | `cap.physical-row-locator` | MySQL | P | Hidden InnoDB row ID not confirmed public locator. | sin referencia específica; consultar registro |
+| A:81 | DATA | `cap.physical-row-locator` | SQL Server | P | Physical locator facility not confirmed by inventory. | sin referencia específica; consultar registro |
+| A:82 | DATA | `cap.row-version-token` | MariaDB | P | No exact token documented; timestamps not equivalent. | sin referencia específica; consultar registro |
+| A:82 | DATA | `cap.row-version-token` | MySQL | P | No exact token documented; timestamps not equivalent. | sin referencia específica; consultar registro |
+| A:83 | DATA | `cap.enumerated-value-set` | SQL Server | P | Hipótesis unavailable: No general native enum. | sin referencia específica; consultar registro |
+| A:84 | DATA | `cap.multi-valued-enumeration` | PostgreSQL | P | Array of enum candidate; duplicates/order differ. | sin referencia específica; consultar registro |
+| A:84 | DATA | `cap.multi-valued-enumeration` | SQL Server | P | Relation with FK candidate; not scalar SET. | sin referencia específica; consultar registro |
+| A:84 | DATA | `cap.multi-valued-enumeration` | Oracle | P | Hipótesis unavailable: No general SET type; collections have different semantics. | sin referencia específica; consultar registro |
+| A:85 | DATA | `cap.reusable-domain` | MariaDB | P | Oracle mode types not evidence of SQL domains. | sin referencia específica; consultar registro |
+| A:85 | DATA | `cap.reusable-domain` | MySQL | P | Reusable constrained domain not evidenced. | sin referencia específica; consultar registro |
+| A:85 | DATA | `cap.reusable-domain` | SQL Server | P | Hipótesis partial: Alias type reusable; does not establish reusable CHECK domain. | sin referencia específica; consultar registro |
+| A:86 | DATA | `cap.multi-column-domain` | MariaDB | P | No documented mechanism. | sin referencia específica; consultar registro |
+| A:86 | DATA | `cap.multi-column-domain` | MySQL | P | No documented mechanism. | sin referencia específica; consultar registro |
+| A:86 | DATA | `cap.multi-column-domain` | PostgreSQL | P | Composite type plus domain candidate; column-group equivalence unresolved. | sin referencia específica; consultar registro |
+| A:86 | DATA | `cap.multi-column-domain` | SQL Server | P | Table type candidate; not domain on multiple fields. | sin referencia específica; consultar registro |
+| A:87 | DATA | `cap.array-type` | MariaDB | P | JSON array candidate; lacks typed SQL array guarantee. | sin referencia específica; consultar registro |
+| A:87 | DATA | `cap.array-type` | MySQL | P | JSON array candidate; lacks typed SQL array guarantee. | sin referencia específica; consultar registro |
+| A:87 | DATA | `cap.array-type` | SQL Server | P | Hipótesis unavailable: No general native array. | sin referencia específica; consultar registro |
+| A:88 | DATA | `cap.nested-collection-type` | MariaDB | P | No independent nested collection storage evidenced. | sin referencia específica; consultar registro |
+| A:88 | DATA | `cap.nested-collection-type` | MySQL | P | No independent nested collection storage evidenced. | sin referencia específica; consultar registro |
+| A:88 | DATA | `cap.nested-collection-type` | PostgreSQL | P | Arrays/composites not evidence of independent storage. | sin referencia específica; consultar registro |
+| A:88 | DATA | `cap.nested-collection-type` | SQL Server | P | Table types not persistent nested collection. | sin referencia específica; consultar registro |
+| A:89 | DATA | `cap.composite-type` | MariaDB | P | Procedural ROW TYPE OF not column composite. | sin referencia específica; consultar registro |
+| A:89 | DATA | `cap.composite-type` | MySQL | P | No storable composite evidenced. | sin referencia específica; consultar registro |
+| A:89 | DATA | `cap.composite-type` | SQL Server | P | CLR UDT candidate; not general SQL composite. | sin referencia específica; consultar registro |
+| A:90 | DATA | `cap.object-type` | MariaDB | P | No persistent object type evidenced. | sin referencia específica; consultar registro |
+| A:90 | DATA | `cap.object-type` | MySQL | P | No persistent object type evidenced. | sin referencia específica; consultar registro |
+| A:90 | DATA | `cap.object-type` | PostgreSQL | P | Composite + functions not evidence of object identity/methods. | sin referencia específica; consultar registro |
+| A:91 | DATA | `cap.reference-type` | MariaDB | P | FK not typed object REF. | sin referencia específica; consultar registro |
+| A:91 | DATA | `cap.reference-type` | MySQL | P | FK not typed object REF. | sin referencia específica; consultar registro |
+| A:91 | DATA | `cap.reference-type` | PostgreSQL | P | FK/OID not typed object REF. | sin referencia específica; consultar registro |
+| A:91 | DATA | `cap.reference-type` | SQL Server | P | FK not typed object REF. | sin referencia específica; consultar registro |
+| A:92 | DATA | `cap.range-type` | MariaDB | P | Pair of columns candidate; not typed range. | sin referencia específica; consultar registro |
+| A:92 | DATA | `cap.range-type` | MySQL | P | Pair of columns candidate; not typed range. | sin referencia específica; consultar registro |
+| A:92 | DATA | `cap.range-type` | SQL Server | P | Hipótesis unavailable: No general native range. | sin referencia específica; consultar registro |
+| A:93 | DATA | `cap.multirange-type` | MariaDB | P | No documented mechanism. | sin referencia específica; consultar registro |
+| A:93 | DATA | `cap.multirange-type` | MySQL | P | No documented mechanism. | sin referencia específica; consultar registro |
+| A:93 | DATA | `cap.multirange-type` | SQL Server | P | No documented mechanism. | sin referencia específica; consultar registro |
+| A:93 | DATA | `cap.multirange-type` | Oracle | P | Collections of bounds not evidenced as multirange. | sin referencia específica; consultar registro |
+| A:94 | DATA | `cap.variant-type` | MariaDB | P | JSON candidate; SQL runtime type not preserved generally. | sin referencia específica; consultar registro |
+| A:94 | DATA | `cap.variant-type` | MySQL | P | JSON candidate; SQL runtime type not preserved generally. | sin referencia específica; consultar registro |
+| A:94 | DATA | `cap.variant-type` | PostgreSQL | P | JSONB not general SQL variant. | sin referencia específica; consultar registro |
+| A:95 | DATA | `cap.user-defined-type` | MariaDB | P | Anchored procedural declarations not general UDT. | sin referencia específica; consultar registro |
+| A:95 | DATA | `cap.user-defined-type` | MySQL | P | No general UDT evidenced. | sin referencia específica; consultar registro |
+| A:96 | DATA | `cap.anchored-type` | MySQL | P | Hipótesis unavailable: No anchored types in reference inventory. | sin referencia específica; consultar registro |
+| A:96 | DATA | `cap.anchored-type` | PostgreSQL | P | %TYPE/%ROWTYPE procedural candidate; source not specific. | sin referencia específica; consultar registro |
+| A:96 | DATA | `cap.anchored-type` | SQL Server | P | No documented anchored declaration. | sin referencia específica; consultar registro |
+| A:96 | DATA | `cap.anchored-type` | Oracle | P | PL/SQL %TYPE/%ROWTYPE candidate; scope requires confirmation. | sin referencia específica; consultar registro |
+| A:97 | DATA | `cap.table-valued-type` | MariaDB | P | Temporary tables not table-valued type. | sin referencia específica; consultar registro |
+| A:97 | DATA | `cap.table-valued-type` | MySQL | P | Temporary tables not table-valued type. | sin referencia específica; consultar registro |
+| A:97 | DATA | `cap.table-valued-type` | PostgreSQL | P | Composite/SETOF candidate; not table-valued parameter type. | sin referencia específica; consultar registro |
+| A:97 | DATA | `cap.table-valued-type` | Oracle | P | Collection type/PLSQL candidate; binding semantics unresolved. | sin referencia específica; consultar registro |
+| A:103 | DATA | `cap.hierarchical-path-type` | MariaDB | P | Materialized path text candidate. | sin referencia específica; consultar registro |
+| A:103 | DATA | `cap.hierarchical-path-type` | MySQL | P | Materialized path text candidate. | sin referencia específica; consultar registro |
+| A:103 | DATA | `cap.hierarchical-path-type` | PostgreSQL | P | ltree bundled extension candidate; not core. | sin referencia específica; consultar registro |
+| A:103 | DATA | `cap.hierarchical-path-type` | Oracle | P | Path expressions not typed hierarchical path. | sin referencia específica; consultar registro |
+| A:104 | DATA | `cap.text-search-representation` | MariaDB | P | FULLTEXT indexes not a storable token type. | sin referencia específica; consultar registro |
+| A:104 | DATA | `cap.text-search-representation` | MySQL | P | FULLTEXT indexes not a storable token type. | sin referencia específica; consultar registro |
+| A:104 | DATA | `cap.text-search-representation` | SQL Server | P | Full-text internal indexes not storable token type. | sin referencia específica; consultar registro |
+| A:104 | DATA | `cap.text-search-representation` | Oracle | P | Oracle Text index structures not documented storable token type. | sin referencia específica; consultar registro |
+| A:105 | DATA | `cap.external-file-value` | MariaDB | P | External tables not scalar file locator. | sin referencia específica; consultar registro |
+| A:105 | DATA | `cap.external-file-value` | MySQL | P | External tables not scalar file locator. | sin referencia específica; consultar registro |
+| A:105 | DATA | `cap.external-file-value` | PostgreSQL | P | Large-object OID not external file pointer. | sin referencia específica; consultar registro |
+| A:107 | DATA | `cap.uuid-generation` | SQL Server | P | Hipótesis native: NEWID/NEWSEQUENTIALID; latter default-only restrictions from A-UUID. | sin referencia específica; consultar registro |
+| A:109 | DATA | `cap.network-address-conversion` | SQL Server | P | Text/binary conversion candidate; IP semantics not evidenced. | sin referencia específica; consultar registro |
+| A:109 | DATA | `cap.network-address-conversion` | Oracle | P | IP parsing and validation not evidenced. | sin referencia específica; consultar registro |
+| A:118 | STRUCTURE | `cap.unlogged-table` | MariaDB | P | Engine durability options not documented equivalent to UNLOGGED. | sin referencia específica; consultar registro |
+| A:118 | STRUCTURE | `cap.unlogged-table` | MySQL | P | Engine durability options not documented equivalent to UNLOGGED. | sin referencia específica; consultar registro |
+| A:118 | STRUCTURE | `cap.unlogged-table` | SQL Server | P | SCHEMA_ONLY candidate; not same persistence. | sin referencia específica; consultar registro |
+| A:120 | STRUCTURE | `cap.distributed-table` | PostgreSQL | P | FDW partition/sharding candidate; distributed semantics not proved. | sin referencia específica; consultar registro |
+| A:120 | STRUCTURE | `cap.distributed-table` | SQL Server | I | Linked server not distributed table; separate products excluded. | `s85` |
+| A:121 | STRUCTURE | `cap.inherited-table` | MariaDB | P | No documented table inheritance. | sin referencia específica; consultar registro |
+| A:121 | STRUCTURE | `cap.inherited-table` | MySQL | P | No documented table inheritance. | sin referencia específica; consultar registro |
+| A:121 | STRUCTURE | `cap.inherited-table` | SQL Server | P | No documented table inheritance. | sin referencia específica; consultar registro |
+| A:121 | STRUCTURE | `cap.inherited-table` | Oracle | P | Object type inheritance not table inheritance. | sin referencia específica; consultar registro |
+| A:122 | STRUCTURE | `cap.typed-table` | MariaDB | P | No documented typed table. | sin referencia específica; consultar registro |
+| A:122 | STRUCTURE | `cap.typed-table` | MySQL | P | No documented typed table. | sin referencia específica; consultar registro |
+| A:122 | STRUCTURE | `cap.typed-table` | SQL Server | P | Table variable of table type not persistent typed table. | sin referencia específica; consultar registro |
+| A:123 | STRUCTURE | `cap.table-variable` | MariaDB | P | Procedural row variables/temp tables not table variable. | sin referencia específica; consultar registro |
+| A:123 | STRUCTURE | `cap.table-variable` | MySQL | P | Temporary tables not table variable. | sin referencia específica; consultar registro |
+| A:123 | STRUCTURE | `cap.table-variable` | PostgreSQL | P | Composite or temporary table not table variable. | sin referencia específica; consultar registro |
+| A:123 | STRUCTURE | `cap.table-variable` | Oracle | P | PL/SQL collection candidate; not relational variable proven equivalent. | sin referencia específica; consultar registro |
+| A:125 | STRUCTURE | `cap.invisible-column` | PostgreSQL | P | Hipótesis unavailable: No general invisible column; dropped fields not equivalent. | sin referencia específica; consultar registro |
+| A:126 | STRUCTURE | `cap.sparse-column` | MariaDB | P | Compression not equivalent to sparse column. | sin referencia específica; consultar registro |
+| A:126 | STRUCTURE | `cap.sparse-column` | MySQL | P | Compression not equivalent to sparse column. | sin referencia específica; consultar registro |
+| A:126 | STRUCTURE | `cap.sparse-column` | PostgreSQL | P | TOAST/null bitmap not equivalent to declared sparse column. | sin referencia específica; consultar registro |
+| A:126 | STRUCTURE | `cap.sparse-column` | Oracle | P | Null storage not documented explicit sparse-column mechanism. | sin referencia específica; consultar registro |
+| A:128 | STRUCTURE | `cap.default-on-null` | PostgreSQL | P | Trigger candidate; not native declarative default-on-null evidenced. | sin referencia específica; consultar registro |
+| A:128 | STRUCTURE | `cap.default-on-null` | SQL Server | P | Trigger candidate; explicit NULL handling not equivalent by default. | sin referencia específica; consultar registro |
+| A:133 | STRUCTURE | `cap.generated-primary-key` | MariaDB | P | AUTO_INCREMENT/hidden InnoDB identity not automatically declared PK. | sin referencia específica; consultar registro |
+| A:133 | STRUCTURE | `cap.generated-primary-key` | PostgreSQL | P | Identity not automatically declared PK. | sin referencia específica; consultar registro |
+| A:133 | STRUCTURE | `cap.generated-primary-key` | SQL Server | P | IDENTITY not automatically declared PK. | sin referencia específica; consultar registro |
+| A:133 | STRUCTURE | `cap.generated-primary-key` | Oracle | P | ROWID/identity not automatically declared PK. | sin referencia específica; consultar registro |
+| A:137 | STRUCTURE | `cap.view-query-rewrite` | MariaDB | P | No rewrite to stored MV evidenced. | sin referencia específica; consultar registro |
+| A:137 | STRUCTURE | `cap.view-query-rewrite` | MySQL | P | No rewrite to stored MV evidenced. | sin referencia específica; consultar registro |
+| A:137 | STRUCTURE | `cap.view-query-rewrite` | PostgreSQL | P | Automatic rewrite to MV not evidenced; explicit query distinct. | sin referencia específica; consultar registro |
+| A:138 | STRUCTURE | `cap.synonym` | MariaDB | P | Mode-specific synonym support not evidenced. | sin referencia específica; consultar registro |
+| A:138 | STRUCTURE | `cap.synonym` | MySQL | P | No documented synonym. | sin referencia específica; consultar registro |
+| A:138 | STRUCTURE | `cap.synonym` | PostgreSQL | P | search_path/view not object synonym. | sin referencia específica; consultar registro |
+| A:141 | STRUCTURE | `cap.table-cluster-storage` | MariaDB | P | No documented shared physical table cluster. | sin referencia específica; consultar registro |
+| A:141 | STRUCTURE | `cap.table-cluster-storage` | MySQL | P | No documented shared physical table cluster. | sin referencia específica; consultar registro |
+| A:141 | STRUCTURE | `cap.table-cluster-storage` | PostgreSQL | P | CLUSTER does not group multiple tables. | sin referencia específica; consultar registro |
+| A:141 | STRUCTURE | `cap.table-cluster-storage` | SQL Server | P | Clustered index not table cluster. | sin referencia específica; consultar registro |
+| A:142 | STRUCTURE | `cap.columnar-storage` | MySQL | P | No native columnar organization evidenced in reference server; HeatWave separate. | sin referencia específica; consultar registro |
+| A:142 | STRUCTURE | `cap.columnar-storage` | PostgreSQL | I | Custom access method extension candidate, core not assumed. | `p46` |
+| A:143 | STRUCTURE | `cap.memory-optimized-storage` | PostgreSQL | P | No memory-optimized table mode documented; buffers not equivalent. | sin referencia específica; consultar registro |
+| A:148 | STRUCTURE | `cap.storage-deduplication` | MariaDB | P | Compression not deduplication; no evidence. | sin referencia específica; consultar registro |
+| A:148 | STRUCTURE | `cap.storage-deduplication` | MySQL | P | Compression not deduplication; no evidence. | sin referencia específica; consultar registro |
+| A:148 | STRUCTURE | `cap.storage-deduplication` | PostgreSQL | P | TOAST compression not deduplication; no evidence. | sin referencia específica; consultar registro |
+| A:148 | STRUCTURE | `cap.storage-deduplication` | SQL Server | P | Compression not deduplication; no evidence. | sin referencia específica; consultar registro |
+| A:151 | STRUCTURE | `cap.object-drop` | SQL Server | P | Hipótesis native: DROP; dependency restrictions; exact coverage pending. | sin referencia específica; consultar registro |
+| A:152 | STRUCTURE | `cap.object-rename` | PostgreSQL | P | Hipótesis native: ALTER ... RENAME; dependent identities preserved, details pending. | sin referencia específica; consultar registro |
+| A:153 | STRUCTURE | `cap.table-clone-definition` | PostgreSQL | P | Hipótesis native: CREATE TABLE LIKE; INCLUDING options; FK copying not implied. | sin referencia específica; consultar registro |
+| A:154 | STRUCTURE | `cap.table-create-as-query` | PostgreSQL | P | Hipótesis native: CREATE TABLE AS; WITH NO DATA option. | sin referencia específica; consultar registro |
+| A:155 | STRUCTURE | `cap.edition-based-object-evolution` | MariaDB | P | No documented edition mechanism. | sin referencia específica; consultar registro |
+| A:155 | STRUCTURE | `cap.edition-based-object-evolution` | MySQL | P | No documented edition mechanism. | sin referencia específica; consultar registro |
+| A:155 | STRUCTURE | `cap.edition-based-object-evolution` | PostgreSQL | P | Schema migration not equivalent to EBR. | sin referencia específica; consultar registro |
+| A:155 | STRUCTURE | `cap.edition-based-object-evolution` | SQL Server | P | Schema migration not equivalent to EBR. | sin referencia específica; consultar registro |
+| A:168 | INTEGRITY | `cap.exclusion-constraint` | MariaDB | P | No general mechanism evidenced; triggers not equivalent. | sin referencia específica; consultar registro |
+| A:168 | INTEGRITY | `cap.exclusion-constraint` | MySQL | P | Hipótesis unavailable: No general exclusion constraint. | sin referencia específica; consultar registro |
+| A:168 | INTEGRITY | `cap.exclusion-constraint` | SQL Server | P | Hipótesis unavailable: No general exclusion constraint. | sin referencia específica; consultar registro |
+| A:169 | INTEGRITY | `cap.cross-table-assertion` | MariaDB | P | No declarative general assertion evidenced. | sin referencia específica; consultar registro |
+| A:169 | INTEGRITY | `cap.cross-table-assertion` | MySQL | P | No declarative general assertion evidenced. | sin referencia específica; consultar registro |
+| A:169 | INTEGRITY | `cap.cross-table-assertion` | PostgreSQL | P | Constraint triggers candidate; not general assertion proved. | sin referencia específica; consultar registro |
+| A:169 | INTEGRITY | `cap.cross-table-assertion` | SQL Server | P | Triggers candidate; not general assertion proved. | sin referencia específica; consultar registro |
+| A:172 | INTEGRITY | `cap.constraint-deferral` | MariaDB | P | No general deferral documented; disabling checks not deferral. | sin referencia específica; consultar registro |
+| A:173 | INTEGRITY | `cap.constraint-inheritance` | MariaDB | P | No inheritance propagation evidenced. | sin referencia específica; consultar registro |
+| A:173 | INTEGRITY | `cap.constraint-inheritance` | MySQL | P | No inheritance propagation evidenced. | sin referencia específica; consultar registro |
+| A:173 | INTEGRITY | `cap.constraint-inheritance` | SQL Server | P | No inheritance propagation evidenced. | sin referencia específica; consultar registro |
+| A:173 | INTEGRITY | `cap.constraint-inheritance` | Oracle | P | Object inheritance not constraint inheritance established. | sin referencia específica; consultar registro |
+| A:174 | INTEGRITY | `cap.constraint-optimizer-trust` | MariaDB | P | Ignored index not constraint trust. | sin referencia específica; consultar registro |
+| A:174 | INTEGRITY | `cap.constraint-optimizer-trust` | MySQL | P | Invisible index not constraint trust. | sin referencia específica; consultar registro |
+| A:175 | INTEGRITY | `cap.foreign-table-integrity-declaration` | MariaDB | P | Remote table integrity declaration not evidenced. | sin referencia específica; consultar registro |
+| A:175 | INTEGRITY | `cap.foreign-table-integrity-declaration` | MySQL | P | FEDERATED local declaration enforcement not established. | sin referencia específica; consultar registro |
+| A:175 | INTEGRITY | `cap.foreign-table-integrity-declaration` | SQL Server | P | External tables constraints scope not evidenced. | sin referencia específica; consultar registro |
+| A:175 | INTEGRITY | `cap.foreign-table-integrity-declaration` | Oracle | P | External table RELY restrictions candidate; verify eligibility. | sin referencia específica; consultar registro |
+| B:66 | INDEX | `cap.predicate-index` | MariaDB | I | Columna generada CASE candidata para unicidad selectiva, no índice filtrado general. | `m19`, `m30` |
+| B:67 | INDEX | `cap.covering-index` | MariaDB | I | Clave compuesta puede cubrir consulta, pero no demuestra columnas no clave adicionales. | `m30` |
+| B:68 | INDEX | `cap.index-optimizer-exclusion` | SQL Server | I | DISABLE no conserva mantenimiento; hints de consulta no acreditan exclusión persistente con mantenimiento. | `s40` |
+| B:69 | INDEX | `cap.index-disable` | PostgreSQL | P | Estado inválido tras fallo de creación no prueba operación declarativa de deshabilitación. | sin referencia específica; consultar registro |
+| B:70 | INDEX | `cap.columnstore-index` | MariaDB | I | ColumnStore es motor de almacenamiento, no índice columnar general sobre rowstore. | `m40` |
+| B:70 | INDEX | `cap.columnstore-index` | MySQL | P | HeatWave no pertenece al perfil 8.4 Community; no acreditado índice columnar local. | sin referencia específica; consultar registro |
+| B:70 | INDEX | `cap.columnstore-index` | PostgreSQL | I | Núcleo heap y métodos custom no acreditan índice columnar; extensión separada. | `p46` |
+| B:73 | INDEX | `cap.xml-index` | MariaDB | I | XMLTYPE fuera de 11.8; índices de texto no demuestran índice de estructura XML. | `m88` |
+| B:73 | INDEX | `cap.xml-index` | MySQL | I | XML textual en 8.4; no evidencia de índice XML dedicado, no confundir FULLTEXT. | `y101` |
+| B:73 | INDEX | `cap.xml-index` | PostgreSQL | I | XML y XPath no acreditan índice dedicado; expresión sobre valor extraído candidata. | `p125` |
+| B:75 | INDEX | `cap.multi-valued-index` | MariaDB | I | Índice de columna generada escalar no indexa todos los elementos de una fila. | `m86` |
+| B:75 | INDEX | `cap.multi-valued-index` | SQL Server | I | JSON INDEX no implica contrato general de multivalor; comprobar predicados de arrays y restricciones. | `s138` |
+| B:77 | INDEX | `cap.index-operator-class` | MariaDB | P | Selección BTREE/HASH no implica clases de operador extensibles. | sin referencia específica; consultar registro |
+| B:77 | INDEX | `cap.index-operator-class` | MySQL | P | Selección método no acredita clase de operador definida por usuario. | sin referencia específica; consultar registro |
+| B:77 | INDEX | `cap.index-operator-class` | SQL Server | P | Métodos/teselación no acreditan operator class extensible. | sin referencia específica; consultar registro |
+| B:81 | INDEX | `cap.automatic-index-management` | MariaDB | P | Recomendaciones/estadísticas no demuestran creación y retirada automáticas. | sin referencia específica; consultar registro |
+| B:81 | INDEX | `cap.automatic-index-management` | MySQL | P | No acreditado ciclo automático de creación/retirada en 8.4 Community; no extrapolar servicios cloud. | sin referencia específica; consultar registro |
+| B:81 | INDEX | `cap.automatic-index-management` | PostgreSQL | P | Autovacuum y extensiones de recomendaciones no prueban gestión automática de índices. | sin referencia específica; consultar registro |
+| B:90 | PARTITION | `cap.automatic-partition-creation` | SQL Server | I | SPLIT por orquestación no demuestra creación automática nativa; verificar automatismos opcionales. | `s83` |
+| B:95 | PARTITION | `cap.partition-indexing-control` | MariaDB | P | Ausencia de INDEXING ON/OFF no establecida; IGNORE índice completo no equivale. | sin referencia específica; consultar registro |
+| B:95 | PARTITION | `cap.partition-indexing-control` | MySQL | P | Invisible índice completo no excluye partición específica. | sin referencia específica; consultar registro |
+| B:95 | PARTITION | `cap.partition-indexing-control` | SQL Server | P | DISABLE índice y mantenimiento por partición no demuestran cobertura selectiva estable. | sin referencia específica; consultar registro |
+| B:99 | PARTITION | `cap.partitioned-view` | MariaDB | I | UNION ALL sobre fragmentos no acredita enrutado DML transparente; comprobar MERGE/insertabilidad. | `m56` |
+| B:99 | PARTITION | `cap.partitioned-view` | MySQL | I | UNION ALL view de lectura no acredita escritura en fragmentos; NDB es otro mecanismo. | `y67` |
+| B:99 | PARTITION | `cap.partitioned-view` | PostgreSQL | I | UNION ALL con INSTEAD OF trigger candidato para routing; no vista particionada nativa demostrada. | `p77` |
+| B:99 | PARTITION | `cap.partitioned-view` | Oracle | I | Vista UNION ALL candidata; no acreditar routing automático por restricciones sin evidencia. | `o98` |
+| B:100 | PARTITION | `cap.hybrid-partition-storage` | SQL Server | P | External tables/partitioned tables no demuestran combinación en la misma tabla. | sin referencia específica; consultar registro |
+| B:101 | PARTITION | `cap.partition-wise-execution` | MariaDB | D | Poda y paralelismo no demuestran joins entre particiones correspondientes. | `D-B-MPART` |
+| B:101 | PARTITION | `cap.partition-wise-execution` | MySQL | I | Poda/NDB distribuido no acreditan ejecución coordinada por alineación. | `y56` |
+| B:101 | PARTITION | `cap.partition-wise-execution` | SQL Server | I | Eliminación y paralelismo no demuestran ejecución coordinada de joins por partición. | `s76` |
+| B:111 | PROGRAM | `cap.routine-overloading` | MariaDB | I | Packages no demuestran overload por firma en 11.8; verificar por dialecto y scope. | `m61` |
+| B:119 | PROGRAM | `cap.event-trigger` | MariaDB | I | Event scheduler no es trigger DDL/login; falta evidencia específica de ausencia/alternativas. | `m62`, `m64` |
+| B:119 | PROGRAM | `cap.event-trigger` | MySQL | I | Sin DDL trigger según inventario; scheduler no equivale; alcance login aún no contrastado. | `y72` |
+| B:120 | PROGRAM | `cap.statement-rewrite-rule` | MariaDB | I | Triggers y algoritmos de vista no acreditan rewrite rule de DML. | `m56`, `m62` |
+| B:120 | PROGRAM | `cap.statement-rewrite-rule` | MySQL | I | Query rewrite plugin si existe no demuestra equivalencia de regla de DML; no confundir con trigger. | `y67`, `y72` |
+| B:120 | PROGRAM | `cap.statement-rewrite-rule` | SQL Server | I | INSTEAD OF trigger no es rewrite rule declarativa; no acreditado mecanismo independiente. | `s99` |
+| B:120 | PROGRAM | `cap.statement-rewrite-rule` | Oracle | I | SQL macros y query rewrite de vistas no demuestran regla general de reescritura DML. | `o108` |
+| B:122 | PROGRAM | `cap.sql-macro` | MariaDB | I | Función/SQL generado no acredita expansión declarativa de SQL. | `m58` |
+| B:122 | PROGRAM | `cap.sql-macro` | MySQL | I | Vista/función no demuestra SQL macro. | `y69` |
+| B:122 | PROGRAM | `cap.sql-macro` | PostgreSQL | I | Inlining de función SQL no acredita mecanismo explícito de macro. | `p82` |
+| B:122 | PROGRAM | `cap.sql-macro` | SQL Server | I | Inlining de UDF/TVF no acredita expansión declarativa por macro. | `s97` |
+| B:123 | PROGRAM | `cap.custom-operator` | MariaDB | I | UDF invocable no equivale a operador SQL definido por usuario. | `m58` |
+| B:123 | PROGRAM | `cap.custom-operator` | MySQL | I | Loadable UDF no acredita definición de operador. | `y69` |
+| B:123 | PROGRAM | `cap.custom-operator` | SQL Server | P | CLR UDT/métodos no acreditan operador SQL extensible. | sin referencia específica; consultar registro |
+| B:126 | PROGRAM | `cap.event-notification` | MariaDB | I | Eventos programados no son señal entre sesiones; locks no equivalen a notificación. | `m64` |
+| B:126 | PROGRAM | `cap.event-notification` | MySQL | I | Scheduler y funciones de bloqueos no demuestran señal entre sesiones. | `y75` |
+| C:70 | QUERY | `cap.lateral-join` | MariaDB | I | Optimización Lateral Derived no acredita declaración LATERAL SQL de uso general en 11.8. | `m108` |
+| C:85 | QUERY | `cap.sampling` | MariaDB | I | RAND/LIMIT no demuestra TABLESAMPLE ni distribución equivalente. | `m108` |
+| C:85 | QUERY | `cap.sampling` | MySQL | I | RAND/LIMIT no acredita muestreo nativo general reproducible; NDB distinto. | `y127` |
+| C:88 | QUERY | `cap.row-pattern-matching` | MariaDB | I | Ventanas/CTE no acreditan MATCH_RECOGNIZE; emulación general sin prueba. | `m108` |
+| C:88 | QUERY | `cap.row-pattern-matching` | MySQL | I | Ventanas/CTE no acreditan patrones declarativos generales. | `y127` |
+| C:88 | QUERY | `cap.row-pattern-matching` | PostgreSQL | I | Ventanas y recursión no acreditan lenguaje completo de patrones. | `p159` |
+| C:88 | QUERY | `cap.row-pattern-matching` | SQL Server | I | Ventanas no acreditan MATCH_RECOGNIZE en perfil local. | `s174` |
+| C:89 | QUERY | `cap.relational-model-calculation` | MariaDB | I | Agregados/CTE no acreditan reglas multidimensionales MODEL. | `m108` |
+| C:89 | QUERY | `cap.relational-model-calculation` | MySQL | I | Agregados/CTE no acreditan modelo declarativo de celdas. | `y127` |
+| C:89 | QUERY | `cap.relational-model-calculation` | PostgreSQL | I | CTE/arrays no prueban equivalencia con MODEL. | `p159` |
+| C:89 | QUERY | `cap.relational-model-calculation` | SQL Server | I | Ventanas/CTE no acreditan reglas multidimensionales MODEL. | `s174` |
+| C:91 | QUERY | `cap.fuzzy-string-matching` | MariaDB | I | SOUNDEX candidato; equivalencia aproximada y métrica no cualificadas. | `m91` |
+| C:91 | QUERY | `cap.fuzzy-string-matching` | MySQL | I | SOUNDEX candidato; no evidencia de métrica general. | `y103` |
+| C:108 | MUTATION | `cap.merge` | MariaDB | I | No MERGE general acreditado para 11.8; ON DUPLICATE KEY no todas ramas ni correspondencia de conjuntos. | `m110` |
+| C:114 | MUTATION | `cap.merge-returning` | MariaDB | I | MERGE no acreditado en 11.8 ni retorno de su acción. | `m110` |
+| C:115 | MUTATION | `cap.replace-returning` | PostgreSQL | I | Sin REPLACE nativo acreditado; DELETE/INSERT RETURNING compuesto requeriría emulación de reemplazo. | `A-RETURN`, `p162` |
+| C:115 | MUTATION | `cap.replace-returning` | SQL Server | I | Sin REPLACE nativo; OUTPUT en DML separadas no acredita reemplazo con retorno único. | `A-RETURN`, `s176` |
+| C:115 | MUTATION | `cap.replace-returning` | Oracle | I | DELETE/INSERT RETURNING separado no acredita semántica íntegra de REPLACE con retorno. | `o202` |
+| C:119 | MUTATION | `cap.bulk-bind-mutation` | MariaDB | I | Batch cliente/multirow VALUES no prueba array binding de un DML; driver por cualificar. | `m110`, `m116` |
+| C:119 | MUTATION | `cap.bulk-bind-mutation` | MySQL | I | Batch cliente/multirow VALUES no equivalen a arrays bind; API/connector pendiente. | `y130`, `y136` |
+| C:119 | MUTATION | `cap.bulk-bind-mutation` | PostgreSQL | I | Protocolo pipeline y lotes preparados no acreditan array bind; UNNEST candidato, distinguir sentencia/lote. | `p175` |
+| C:130 | TRANSACTION | `cap.autonomous-transaction` | MariaDB | I | Conexión separada candidata no acredita bloque autónomo nativo ni misma semántica. | `m112` |
+| C:130 | TRANSACTION | `cap.autonomous-transaction` | MySQL | I | Conexión separada candidata no acredita transacción autónoma dentro de rutina. | `y132` |
+| C:130 | TRANSACTION | `cap.autonomous-transaction` | SQL Server | I | Conexiones/CLR/linked server no acreditan autonomía interna general. | `s180` |
+| C:131 | TRANSACTION | `cap.read-only-transaction` | SQL Server | I | Read-only database/replica/snapshot no acredita modo transacción read-only general. | `s182` |
+| D:71 | TEMPORAL | `cap.temporal-foreign-key` | MariaDB | P | WITHOUT OVERLAPS acredita unicidad temporal, no FK de cobertura; comprobar soporte exacto. | sin referencia específica; consultar registro |
+| D:80 | TEMPORAL | `cap.historical-export` | Oracle | P | Data Pump/FDA y export de AS OF son finalidades diferentes; preservación completa de historial y asociación por verificar. | sin referencia específica; consultar registro |
+| D:82 | TEMPORAL | `cap.tamper-evident-history` | MariaDB | P | Hashes/encadenado aplicativo no acredita ledger verificable con anclaje; mecanismo nativo por investigar. | sin referencia específica; consultar registro |
+| D:82 | TEMPORAL | `cap.tamper-evident-history` | MySQL | P | Hashes/encadenado aplicativo no acredita ledger verificable; mecanismo nativo por investigar. | sin referencia específica; consultar registro |
+| D:82 | TEMPORAL | `cap.tamper-evident-history` | PostgreSQL | P | pgcrypto aporta primitivas, no cadena histórica confiable; componente y anclaje por investigar. | sin referencia específica; consultar registro |
+| D:95 | SPECIALIZED | `cap.json-storage-metrics` | Oracle | P | Tamaño textual/LOB no prueba métricas de espacio libre OSON, fuente específica pendiente. | sin referencia específica; consultar registro |
+| D:96 | SPECIALIZED | `cap.document-relational-duality` | MariaDB | P | Vistas y JSON_OBJECT no acreditan DML documental relacional bidireccional ni ETAG. | sin referencia específica; consultar registro |
+| D:96 | SPECIALIZED | `cap.document-relational-duality` | MySQL | P | JSON y vistas no acreditan duality sobre múltiples tablas con escritura y ETAG. | sin referencia específica; consultar registro |
+| D:96 | SPECIALIZED | `cap.document-relational-duality` | PostgreSQL | P | Vistas/JSON y triggers candidatos; no garantía de mapeo duality ni control ETAG. | sin referencia específica; consultar registro |
+| D:96 | SPECIALIZED | `cap.document-relational-duality` | SQL Server | P | FOR JSON y vistas no acreditan DML documental bidireccional sobre varias tablas. | sin referencia específica; consultar registro |
+| D:97 | SPECIALIZED | `cap.document-api` | MariaDB | P | JSON SQL y conectores no acreditan protocolo documental independiente. | sin referencia específica; consultar registro |
+| D:97 | SPECIALIZED | `cap.document-api` | PostgreSQL | P | API de extensiones/servicios externos no acreditada en perfil núcleo. | sin referencia específica; consultar registro |
+| D:97 | SPECIALIZED | `cap.document-api` | SQL Server | P | SQL JSON no es API documental independiente; REST externo no se presupone. | sin referencia específica; consultar registro |
+| D:100 | SPECIALIZED | `cap.xml-schema-validation` | MariaDB | I | Tipo XMLTYPE fuera de perfil, no XSD integrado acreditado en 11.8; parser textual no XSD. | `m88`, `A-XML` |
+| D:102 | SPECIALIZED | `cap.xml-mutation` | PostgreSQL | P | Construcción XML nueva no acredita mutación XML de paths; extensión no verificada. | sin referencia específica; consultar registro |
+| D:105 | SPECIALIZED | `cap.xml-transformation` | MariaDB | P | UPDATEXML no acredita XSLT; extensión no establecida. | sin referencia específica; consultar registro |
+| D:105 | SPECIALIZED | `cap.xml-transformation` | MySQL | P | UPDATEXML no acredita XSLT; no fuente específica. | sin referencia específica; consultar registro |
+| D:105 | SPECIALIZED | `cap.xml-transformation` | PostgreSQL | P | XML parser/XPath no acredita XSLT core; componente externo pendiente. | sin referencia específica; consultar registro |
+| D:105 | SPECIALIZED | `cap.xml-transformation` | SQL Server | P | XQuery construcción no acredita XSLT; CLR externo y permisos no probados. | sin referencia específica; consultar registro |
+| D:111 | SPECIALIZED | `cap.spatial-transform` | MariaDB | P | SRID y funciones GIS no acreditan transformación CRS en 11.8; ST_SRID no es reproyección. | sin referencia específica; consultar registro |
+| D:113 | SPECIALIZED | `cap.spatial-topology` | MariaDB | P | Relaciones geométricas no acreditan modelo topológico persistente o de redes. | sin referencia específica; consultar registro |
+| D:113 | SPECIALIZED | `cap.spatial-topology` | MySQL | P | Geometrías e índices no acreditan topología con conectividad gestionada. | sin referencia específica; consultar registro |
+| D:113 | SPECIALIZED | `cap.spatial-topology` | SQL Server | P | geometry/geography y graph no acreditan topología espacial gestionada. | sin referencia específica; consultar registro |
+| D:114 | SPECIALIZED | `cap.raster-operations` | MariaDB | P | BLOB o geometría no acredita raster georreferenciado ni operadores. | sin referencia específica; consultar registro |
+| D:114 | SPECIALIZED | `cap.raster-operations` | MySQL | P | BLOB no acredita raster ni operaciones geográficas. | sin referencia específica; consultar registro |
+| D:114 | SPECIALIZED | `cap.raster-operations` | SQL Server | P | Raster como BLOB no prueba modelo/operadores raster. | sin referencia específica; consultar registro |
+| D:115 | SPECIALIZED | `cap.vector-distance` | MySQL | P | Sin vector indexing 8.4 no implica ausencia de toda función de distancia; comprobar núcleo y no HeatWave. | sin referencia específica; consultar registro |
+| D:116 | SPECIALIZED | `cap.vector-exact-search` | MySQL | P | JSON/filas y cálculo por función posible, pero métrica/dimensión y mecanismo núcleo no acreditados. | sin referencia específica; consultar registro |
+| D:118 | SPECIALIZED | `cap.embedding-generation` | MariaDB | P | Almacenar VECTOR no acredita generación, modelo o integración de inferencia. | sin referencia específica; consultar registro |
+| D:118 | SPECIALIZED | `cap.embedding-generation` | MySQL | P | No extrapolar HeatWave a 8.4 Community; generación SQL no acreditada. | sin referencia específica; consultar registro |
+| D:118 | SPECIALIZED | `cap.embedding-generation` | PostgreSQL | I | pgvector no genera embeddings; integraciones/modelos externos no cualificados. | `p129` |
+| D:122 | SPECIALIZED | `cap.graph-definition` | MariaDB | P | Tablas de nodos/aristas no acreditan DDL property graph, plugins no cualificados. | sin referencia específica; consultar registro |
+| D:122 | SPECIALIZED | `cap.graph-definition` | MySQL | P | Tablas y FK no acreditan grafo declarado como objeto. | sin referencia específica; consultar registro |
+| D:122 | SPECIALIZED | `cap.graph-definition` | PostgreSQL | P | AGE externo candidato no cualificado; no atribuir graph DDL al core. | sin referencia específica; consultar registro |
+| D:125 | SPECIALIZED | `cap.graph-analytics` | MariaDB | P | CTE no acredita algoritmos analíticos especializados, plugin no comprobado. | sin referencia específica; consultar registro |
+| D:125 | SPECIALIZED | `cap.graph-analytics` | MySQL | P | Recursión no acredita grafo analítico, HeatWave y externos fuera de perfil. | sin referencia específica; consultar registro |
+| D:125 | SPECIALIZED | `cap.graph-analytics` | PostgreSQL | P | Extensiones externas potenciales, versión/algoritmos no cualificados. | sin referencia específica; consultar registro |
+| D:125 | SPECIALIZED | `cap.graph-analytics` | SQL Server | P | MATCH/SHORTEST_PATH no acredita PageRank/comunidades, componentes no verificados. | sin referencia específica; consultar registro |
+| D:126 | SPECIALIZED | `cap.rdf-query` | MariaDB | P | No fuente específica RDF/SPARQL del perfil; tablas genéricas no acreditan semántica. | sin referencia específica; consultar registro |
+| D:126 | SPECIALIZED | `cap.rdf-query` | MySQL | P | No fuente específica de SPARQL/RDF; API documental no equivalente. | sin referencia específica; consultar registro |
+| D:126 | SPECIALIZED | `cap.rdf-query` | PostgreSQL | P | Extensión RDF externa no cualificada, SQL core no implica SPARQL. | sin referencia específica; consultar registro |
+| D:144 | SECURITY | `cap.client-side-encryption` | MariaDB | P | AES_ENCRYPT servidor no acredita control de claves exclusivamente cliente; driver externo pendiente. | sin referencia específica; consultar registro |
+| D:144 | SECURITY | `cap.client-side-encryption` | MySQL | P | AES_ENCRYPT servidor no acredita cifrado de cliente transparente; API externa no cualificada. | sin referencia específica; consultar registro |
+| D:144 | SECURITY | `cap.client-side-encryption` | PostgreSQL | P | pgcrypto ejecuta servidor, no Always Encrypted equivalente; driver/componente externo pendiente. | sin referencia específica; consultar registro |
+| D:144 | SECURITY | `cap.client-side-encryption` | Oracle | P | TDE/wallet en servidor no acredita cifrado de cliente con claves sólo cliente; componente/driver pendiente. | sin referencia específica; consultar registro |
+| D:148 | SECURITY | `cap.sql-firewall` | MariaDB | P | Plugin/proxy de terceros candidatos, no atribuir allowlist SQL integrado a Community sin evidencia. | sin referencia específica; consultar registro |
+| D:148 | SECURITY | `cap.sql-firewall` | PostgreSQL | P | Extensión/proxy no cualificada; pg_hba controla conexión no patrón SQL. | sin referencia específica; consultar registro |
+| D:148 | SECURITY | `cap.sql-firewall` | SQL Server | P | Permissions/RLS/Audit no acreditan firewall SQL allowlist de sentencias; componente pendiente. | sin referencia específica; consultar registro |
+| D:149 | SECURITY | `cap.security-label` | MariaDB | P | Comentarios, roles y clasificación no acreditan label policy provider. | sin referencia específica; consultar registro |
+| D:149 | SECURITY | `cap.security-label` | MySQL | P | Atributos JSON cuenta/metadata no acreditan política por etiquetas. | sin referencia específica; consultar registro |
+| E:69 | METADATA | `cap.data-dictionary-serialization` | MariaDB | P | Metadatos de motores y archivos no acreditan diccionario transaccional/serializado comparable. | sin referencia específica; consultar registro |
+| E:87 | OPTIMIZATION | `cap.plan-management` | MariaDB | P | Hints no prueban gestión persistente de baseline/evolución, mecanismos versión por verificar. | sin referencia específica; consultar registro |
+| E:89 | OPTIMIZATION | `cap.parallel-execution` | MariaDB | P | InnoDB operaciones de mantenimiento/paralelismo de réplica no acreditan query parallel general. | sin referencia específica; consultar registro |
+| E:90 | OPTIMIZATION | `cap.jit-execution` | MariaDB | P | No evidencia específica de JIT en perfil InnoDB. | sin referencia específica; consultar registro |
+| E:90 | OPTIMIZATION | `cap.jit-execution` | MySQL | P | No evidencia específica de JIT en Community InnoDB. | sin referencia específica; consultar registro |
+| E:102 | RESILIENCE | `cap.physical-replication` | MariaDB | P | Replicación binlog lógica y Galera writesets no prueban streaming físico continuo, copia física distinta. | sin referencia específica; consultar registro |
+| E:102 | RESILIENCE | `cap.physical-replication` | MySQL | P | Clone físico inicial y binlog no prueban replicación física continua; NDB distinto. | sin referencia específica; consultar registro |
+| E:109 | RESILIENCE | `cap.change-event-streaming` | MySQL | P | Binlog fuente para conector externo, no HeatWave/cloud; entrega no probada. | sin referencia específica; consultar registro |
+| E:109 | RESILIENCE | `cap.change-event-streaming` | PostgreSQL | P | Logical decoding permite consumidor externo, sin puente destino streaming específico comprobado. | sin referencia específica; consultar registro |
+| E:109 | RESILIENCE | `cap.change-event-streaming` | Oracle | P | GoldenGate/AQ candidatos, destino streaming y producto/gates específicos por comprobar. | sin referencia específica; consultar registro |
+| E:113 | RESILIENCE | `cap.application-replay` | MySQL | P | Router failover/reconnect no acredita replay ni commit outcome. | sin referencia específica; consultar registro |
+| E:113 | RESILIENCE | `cap.application-replay` | PostgreSQL | P | Reconexión/Patroni no acredita replay transparente seguro; cliente debe manejar ambigüedad. | sin referencia específica; consultar registro |
+| E:113 | RESILIENCE | `cap.application-replay` | SQL Server | P | Connect retry y AG failover no garantizan replay transaccional; driver y límites pendientes. | sin referencia específica; consultar registro |
+| E:123 | RESILIENCE | `cap.database-snapshot` | MariaDB | P | Snapshot filesystem/SAN no acredita objeto nativo de base consistente y reversible, coordinación necesaria. | sin referencia específica; consultar registro |
+| E:123 | RESILIENCE | `cap.database-snapshot` | MySQL | P | Clone y snapshots storage no son objeto snapshot dependiente nativo, consistencia pendiente. | sin referencia específica; consultar registro |
+| E:141 | ADMINISTRATION | `cap.multitenant-container-management` | MariaDB | P | Databases/schemas separados no acreditan root/PDB lifecycle ni aislamiento equivalente. | sin referencia específica; consultar registro |
+| E:141 | ADMINISTRATION | `cap.multitenant-container-management` | MySQL | P | Databases/schemas no acreditan PDB root/clone/resource plan equivalente. | sin referencia específica; consultar registro |
+| E:141 | ADMINISTRATION | `cap.multitenant-container-management` | PostgreSQL | P | Cluster y databases independientes no acreditan PDB container lifecycle. | sin referencia específica; consultar registro |
+| E:141 | ADMINISTRATION | `cap.multitenant-container-management` | SQL Server | P | Instancia/bases/contained users no acreditan PDB lifecycle, Azure fuera perfil. | sin referencia específica; consultar registro |
+
+## 6. Cierre del arranque
+
+A6.5.1: inventario de evidencia y cola extraída, piloto documental ejecutado; A6.5.2 en adelante pendiente. No se declara cerrado A6.5. No se han ejecutado motores, ni revisado semánticamente las otras 1843 celdas en esta fase, ni actualizado A6.4, ni modificado el repositorio.
