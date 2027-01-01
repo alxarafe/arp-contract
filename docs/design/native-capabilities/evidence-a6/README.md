@@ -24,6 +24,10 @@ The canonical English catalog and matrix are the navigation and classification b
 | [ARP-A2E5BIS-A6.5.6-selective-review.md](ARP-A2E5BIS-A6.5.6-selective-review.md.txt) | `1539df4b50187f73b2355638cb1f0678ff0c64000dfc028b161f5b30cfb3ae92` |
 | [ARP-A2E5BIS-A6.5.7-consolidation.md](ARP-A2E5BIS-A6.5.7-consolidation.md.txt) | `0ba29f3aec611b8b0e928c221ef8d2c2ecff399b8c63f192ad197a6f7839c4da` |
 | [ARP-A2E5BIS-A6.6-coherence-review.md](ARP-A2E5BIS-A6.6-coherence-review.md.txt) | `dfad0baad29b96050bfd5b1f970d1249e938b8af39ae519d7dd7c8d342bcc9a9` |
+| [ARP-A2E5BIS-A6.6-coherence.md](ARP-A2E5BIS-A6.6-coherence.md.txt) | `8e54af477ae5f00a4bd9edbaba5aaa24938bfd4370d9516ae65a7f27693f5e3a` |
+
+The alternate A6.6 coherence report used by the candidate patch is preserved above as historical evidence.
+The controlling 25-change disposition is explained in [review decisions](../review-decisions.md).
 
 Base archive SHA-256: `64b1ef07f728e610cd0186250ac11916ff505a3b3a11a399bddfe90ec71ef2a3`. The five original inventory files
 in the repository are the source for line-based inventory traces. The archive is not a new historical Git manifest.

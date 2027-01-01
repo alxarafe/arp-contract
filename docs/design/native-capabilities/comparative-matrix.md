@@ -72,11 +72,11 @@ Original mechanism and condition notes: [block A](evidence-a6/ARP-A2E5BIS-A6.4A-
 | `cap.year-type` | native (I: `m13`) | native (I: `y14`) | unavailable (P: no specific source; see register); R02 | unavailable (P: no specific source; see register); R03 | unavailable (P: no specific source; see register); R04 | 77 |
 | `cap.interval-type` | partial (I: `m13`) | unavailable (P: no specific source; see register); R05 | native (I: `p13`, `p102`) | unavailable (I: `s14`) | native (I: `o16`) | 78 |
 | `cap.uuid-type` | native (D: `m14`, `D-MUUID`) | unavailable (I: `y16`) | native (I: `p13`) | native (I: `s16`) | unavailable (I: `o19`) | 79 |
-| `cap.network-address-type` | native (I: `m14`) | unavailable (I: `y16`) | native (I: `p13`) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | 80 |
+| `cap.network-address-type` | native (I: `m14`) | unavailable (I: `y16`) | native (I: `p13`) | pending (P: no specific source; see register); R14 | pending (P: no specific source; see register) | 80 |
 | `cap.physical-row-locator` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (D: `p13`, `p50`, `D-PSYS`) | pending (P: no specific source; see register) | native (I: `o19`, `o29`) | 81 |
 | `cap.row-version-token` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | partial (D: `D-PSYS`) | native (I: `s24`) | partial (I: `o29`) | 82 |
-| `cap.enumerated-value-set` | native (I: `m12`) | native (I: `y12`) | native (I: `p16`) | pending (P: no specific source; see register) | native (D: `o19`, `A-ENUM`, `D-OENUM`) | 83 |
-| `cap.multi-valued-enumeration` | native (I: `m12`) | native (I: `y12`) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | 84 |
+| `cap.enumerated-value-set` | native (I: `m12`) | native (I: `y12`) | native (I: `p16`) | pending (P: no specific source; see register); R06 | native (D: `o19`, `A-ENUM`, `D-OENUM`) | 83 |
+| `cap.multi-valued-enumeration` | native (I: `m12`) | native (I: `y12`) | pending (P: no specific source; see register) | pending (P: no specific source; see register); R13 | pending (P: no specific source; see register) | 84 |
 | `cap.reusable-domain` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (I: `p16`) | partial (P: no specific source; see register); R16 | native (D: `o19`, `o29`, `o181`, `A-ENUM`, `D-OENUM`) | 85 |
 | `cap.multi-column-domain` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (D: `A-DOMAIN`, `D-OENUM`) | 86 |
 | `cap.array-type` | pending (P: no specific source; see register) | unavailable (P: no specific source; see register); R07 | native (D: `p16`, `A-ARRAY`, `D-PARRAY`) | unavailable (P: no specific source; see register); R08 | native (I: `o19`) | 87 |
@@ -96,7 +96,7 @@ Original mechanism and condition notes: [block A](evidence-a6/ARP-A2E5BIS-A6.4A-
 | `cap.vector-type` | native (D: `m14`, `m89`, `D-M118`) | unavailable (I: `y16`) | unavailable (I: `p129`) | native (I: `s16`, `s141`) | native (I: `o19`, `o151`) | 101 |
 | `cap.dynamic-key-value-type` | partial (I: `m86`) | partial (I: `y101`) | native (I: `p125`, `p16`) | partial (I: `s16`, `s138`) | partial (I: `o19`, `o146`) | 102 |
 | `cap.hierarchical-path-type` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (P: no specific source; see register); R19 | native (I: `s147`) | pending (P: no specific source; see register) | 103 |
-| `cap.text-search-representation` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (I: `p13`, `p127`) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | 104 |
+| `cap.text-search-representation` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (I: `p13`, `p127`) | pending (P: no specific source; see register); R15 | pending (P: no specific source; see register) | 104 |
 | `cap.external-file-value` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | partial (I: `s57`) | native (I: `o13`, `o68`) | 105 |
 | `cap.type-cast` | native (I: `m8`) | native (I: `y12`, `A-NORMALIZE`) | native (I: `p16`, `p93`) | native (I: `s12`) | native (I: `o183`) | 106 |
 | `cap.uuid-generation` | native (D: `m14`, `D-MUUID7`) | native (I: `y16`) | native (D: `A-UUID`, `D-P18`) | native (P: no specific source; see register); R20 | native (D: `o19`, `A-UUID`, `D-OUUID`) | 107 |
@@ -145,8 +145,8 @@ Original mechanism and condition notes: [block A](evidence-a6/ARP-A2E5BIS-A6.4A-
 | `cap.storage-deduplication` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (I: `o68`) | 148 |
 | `cap.object-create` | native (I: `m118`) | native (I: `y139`, `A-NORMALIZE`) | native (I: `p173`) | native (I: `s91`) | native (I: `o98`, `o72`) | 149 |
 | `cap.object-alter` | native (I: `m118`) | native (I: `y139`) | native (I: `p173`) | native (I: `s91`) | native (I: `o72`) | 150 |
-| `cap.object-drop` | native (I: `m118`) | native (I: `y139`) | native (I: `p173`) | pending (P: no specific source; see register) | native (I: `o130`) | 151 |
-| `cap.object-rename` | native (I: `m118`) | native (I: `y139`) | pending (P: no specific source; see register) | native (D: `D-SRENAME`) | native (I: `o89`) | 152 |
+| `cap.object-drop` | native (I: `m118`) | native (I: `y139`) | native (I: `p173`) | pending (P: no specific source; see register); R26 | native (I: `o130`) | 151 |
+| `cap.object-rename` | native (I: `m118`) | native (I: `y139`) | pending (P: no specific source; see register); R25 | native (D: `D-SRENAME`) | native (I: `o89`) | 152 |
 | `cap.table-clone-definition` | native (I: `m118`) | native (I: `y139`) | native (P: no specific source; see register); R23 | partial (I: `s176`) | partial (I: `o72`) | 153 |
 | `cap.table-create-as-query` | native (I: `m118`) | native (I: `y139`) | native (P: no specific source; see register); R24 | native (I: `s176`) | native (I: `o72`) | 154 |
 | `cap.edition-based-object-evolution` | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | pending (P: no specific source; see register) | native (I: `o113`) | 155 |
