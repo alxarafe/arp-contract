@@ -1,0 +1,285 @@
+# ARP A2E5BIS-A8.3 — Dependency resolution and implementation increments
+
+**Status:** proposed implementation plan, awaiting acceptance. Documentary work only; no repository, schema, runtime or published-contract changes.
+
+## 1. Baseline and boundary
+
+A8.2 selects 33 P0 and 32 P1 capabilities out of 370. This work preserves every priority and the A6/A7 evidence. It resolves a practical delivery sequence, not a universal SQL feature dependency graph. A8.2 remains the authoritative source of priorities and definitions; A6 states are documentary and A7 reuse is static. No new native-engine research or runtime qualification was performed. A8.1 is taken from the agreed conversation baseline, as in A8.2.
+
+The first useful product is not a DDL library, a query builder or a new metadata format in isolation: it is an independently demonstrable, bidirectional CRUD slice. Start with PHP and MariaDB; qualify that bounded vertical slice before extending the functional scope. Then reproduce the same P0 acceptance scenarios on MySQL, PostgreSQL, SQL Server and Oracle. Each adapter may differ internally; consuming applications should not need to know engine syntax. PHP is the first implementation, not a restriction on the language-neutral contract. Other runtime stacks need their own inventory and qualification.
+
+Do not infer that a deployment permits a capability merely because an engine documents it. Effective version/edition, components, driver, session, object, permission and licensing conditions must be explicit. A selected mandatory semantic requirement that cannot be met must block that operation with explanatory diagnostics. A possible bounded emulation needs explicit approval, evidence and a visible status; it is not automatic substitution. Do not mark an untested engine as supported.
+
+### Proposed increments
+
+| Increment | Priority | Deliverable | Gate dependency |
+|---|---|---|---|
+| I0 | P0 | Real configured target: connection, identity, scope, capability and metadata visibility preflight | Existing baseline review |
+| I1 | P0 | One-table authored definition → create-only → observation → editable prototype; independent reverse import | I0 + bounded transactional DDL decision |
+| I2 | P0 | Same table: GET/LIST/CREATE/UPDATE/DELETE and certain/uncertain transactional outcomes | I1 |
+| I3 | P1 | Scalar fidelity, defaults, simple business integrity and access indexes | P0 checkpoint on five engines |
+| I4 | P1 | Explicit/generated and composite keys, relationships and simple joins | I3 |
+| I5 | P1 | Atomic master/detail and nested/junction writes, stale-write detection | I4 |
+| I6 | P1 | Bounded filters, ordering, pagination and summary queries | I5 for the final demonstration; query work may start after I4 |
+
+I0–I2 are checkpoints of ONE vertical increment, not independently released products. Do not build every provider framework before completing the MariaDB path. Do not defer the other four P0 engines until after adding P1 functionality: doing so would make it too easy to embed MariaDB-specific assumptions. Each complete P1 increment is qualified progressively on the same five targets before declaring its cross-engine support. Unsupported optional mechanisms stay explicitly optional. If a target cannot satisfy a mandatory bounded behavior, a scope decision is required; passing four engines is not passing five.
+
+P0 does not promise arbitrary cross-engine DDL transactions, an admin API, every data type or full native DDL reconstruction. P1 does not promise a general-purpose SQL compiler, advanced native constraints, bulk synchronization or schema migration. No distributed transaction or automatic destructive action.
+
+## 2. Individual assignments and prerequisite edges
+
+Every selected capability has exactly one primary increment even if used or refined in later checkpoints. The prerequisite column means prerequisites for the selected behavior in this plan, not an absolute dependency of the native capability. Connection/driver/TLS/auth capabilities are co-qualified as one handshake; order of development is not protocol message ordering. Self and circular edges are excluded. Increment gates carry the remaining cumulative dependencies, including the requirement to run all prior regression cases. Conditional alternatives and cross-cutting obligations are described separately below. A7 reuse codes: **R** = reuse candidate, **E** = extend or verify candidate, **G** = gap to investigate/implement only if existing assets prove insufficient (not a proof of absence). These are proposed dispositions, not results of a new source-code inspection.
+
+| Increment | Capabilities | Priority |
+|---|---:|---|
+| I0 | 12 | P0 |
+| I1 | 9 | P0 |
+| I2 | 12 | P0 |
+| I3 | 15 | P1 |
+| I4 | 9 | P1 |
+| I5 | 4 | P1 |
+| I6 | 4 | P1 |
+| Total | 65 | 33 P0 + 32 P1 |
+
+### I0 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.client-protocol` | P0 | — | R | Driver-backed transport and parameter/result compatibility |
+| `cap.transport-encryption` | P0 | `client-protocol` | E | Honor verified TLS policy where required |
+| `cap.authentication` | P0 | `client-protocol` | R | Configured driver auth, no credential exposure |
+| `cap.connection-management` | P0 | `authentication`, `client-protocol` | R | Open/close and failed connection classification |
+| `cap.session-context` | P0 | `connection-management` | E | Actual session and cleanup, relevant settings |
+| `cap.principal` | P0 | `session-context` | E | Actual authenticated identity |
+| `cap.namespace` | P0 | `session-context` | E | Resolve qualified target without guessing |
+| `cap.effective-permission-check` | P0 | `principal`, `namespace` | E | Operation-aware permission diagnostics, limited preflight |
+| `cap.metadata-visibility-control` | P0 | `effective-permission-check` | E | Unknown/inaccessible versus absent |
+| `cap.effective-capability-detection` | P0 | `connection-management`, `session-context`, `metadata-visibility-control` | G | Resolved profile and per-operation limits, no automatic support inference |
+| `cap.storage-engine` | P0 | `effective-capability-detection` | E | Transactional eligibility verification at actual table in I1/I2 |
+| `cap.character-encoding` | P0 | `session-context`, `client-protocol` | E | Round-trip configured supported Unicode profile |
+
+### I1 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.integer-type` | P0 | `effective-capability-detection` | R | Exact signed bounded logical integer and observed physical range |
+| `cap.character-type` | P0 | `character-encoding` | R | Bounded character length, nonempty baseline and native facets |
+| `cap.table` | P0 | `namespace`, `storage-engine` | E | Single ordinary persistent table identity |
+| `cap.column` | P0 | `table`, `integer-type`, `character-type` | E | Ordered typed fields and physical names |
+| `cap.not-null-constraint` | P0 | `column` | E | Mandatory fields with known nullability |
+| `cap.primary-key` | P0 | `column`, `not-null-constraint` | E | Explicit single ordered key; retain ordered tuple shape |
+| `cap.catalog-introspection` | P0 | `table`, `column`, `primary-key`, `metadata-visibility-control` | E | Read actual fields and key from supported catalog |
+| `cap.definition-extraction` | P0 | `catalog-introspection` | G | Editable logical prototype from observed facts and provenance |
+| `cap.object-create` | P0 | `table`, `column`, `primary-key`, `effective-permission-check`, `effective-capability-detection` | G | Create-only plan/execute and fresh observation; PX gate DDL |
+
+### I2 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.prepared-statement` | P0 | `client-protocol`, `namespace` | R | Bound values and safe known identifiers |
+| `cap.projection` | P0 | `column` | R | Declared fields, no automatic exposure |
+| `cap.predicate` | P0 | `column`, `prepared-statement` | E | Bound equality keyed access and basic NULL handling |
+| `cap.ordering` | P0 | `primary-key`, `projection` | E | Stable key-based ordering |
+| `cap.transaction-lifecycle` | P0 | `connection-management`, `storage-engine` | E | One local transaction, explicit commit/rollback |
+| `cap.transaction-isolation` | P0 | `transaction-lifecycle`, `session-context` | E | Effective isolation qualification, not an isolation administration API |
+| `cap.transaction-error-state` | P0 | `transaction-lifecycle` | R | Known rollback/commit versus uncertain outcome |
+| `cap.deadlock-detection` | P0 | `transaction-error-state` | E | Classify engine errors conservatively |
+| `cap.affected-row-count` | P0 | `prepared-statement`, `transaction-error-state` | E | Matched/changed/no-op semantics rather than raw count assumption |
+| `cap.insert` | P0 | `primary-key`, `prepared-statement`, `transaction-error-state` | E | Explicit-key single-row creation |
+| `cap.update` | P0 | `predicate`, `affected-row-count`, `transaction-error-state` | E | Key-targeted update and no-op distinction |
+| `cap.delete` | P0 | `predicate`, `affected-row-count`, `transaction-error-state` | E | Key-targeted deletion without blind retries |
+
+### I3 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.decimal-type` | P1 | `column` | E | Exact precision/scale, no float path |
+| `cap.boolean-type` | P1 | `column` | E | Bounded true/false/NULL, no uncontrolled coercion |
+| `cap.large-text-type` | P1 | `character-type` | E | Bounded inline values, not streaming |
+| `cap.collation` | P1 | `character-type` | E | Observe effective comparison, ordering, uniqueness behavior |
+| `cap.date-type` | P1 | `column` | E | Date-only profile with safe native round trip |
+| `cap.timestamp-type` | P1 | `column`, `session-context` | E | Explicit instant/local interpretation and precision |
+| `cap.type-cast` | P1 | `decimal-type`, `boolean-type`, `date-type`, `timestamp-type` | E | Whitelisted conversion, diagnostic on loss |
+| `cap.enumerated-value-set` | P1 | `character-type`, `type-cast` | E | Bounded logical allowed values, native type separate |
+| `cap.reusable-domain` | P1 | `type-cast` | R | Dictionary reuse; native domain DDL not implied |
+| `cap.database-clock` | P1 | `timestamp-type`, `session-context` | G | Bounded native clock semantics, not arbitrary functions |
+| `cap.column-default` | P1 | `column`, `type-cast` | E | Omission versus explicit NULL, literal or qualified clock |
+| `cap.unique-constraint` | P1 | `column`, `collation` | E | Database-enforced business-code uniqueness |
+| `cap.check-constraint` | P1 | `predicate`, `type-cast` | G | Bounded range/status enforcement, NULL truth table |
+| `cap.index` | P1 | `table`, `column` | E | Basic access index, independent of unique constraint |
+| `cap.object-description` | P1 | `catalog-introspection` | E | Retain physical comments as observations |
+
+### I4 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.sequence` | P1 | `effective-capability-detection`, `integer-type` | G | Conditional alternate identity mechanism only |
+| `cap.identity-column` | P1 | `primary-key`, `integer-type` | E | Generated key declaration; ordered explicit identity still supported |
+| `cap.generated-value-retrieval` | P1 | `identity-column`, `insert`, `transaction-lifecycle` | G | Return actual generated key scoped to same operation/session |
+| `cap.foreign-key` | P1 | `primary-key` | E | Ordered mappings including compound keys and junction tables |
+| `cap.referential-action` | P1 | `foreign-key`, `delete`, `update` | G | Explicit qualified restrictive action baseline |
+| `cap.composite-index` | P1 | `index`, `primary-key` | E | Preserve ordered components, distinct from composite PK |
+| `cap.object-dependency-discovery` | P1 | `foreign-key`, `catalog-introspection` | E | FK dependencies and deterministic creation order |
+| `cap.inner-join` | P1 | `foreign-key`, `projection`, `predicate` | G | Explicit required relation read |
+| `cap.left-right-outer-join` | P1 | `foreign-key`, `projection`, `predicate` | G | Optional relation read; RIGHT variant only if qualified |
+
+### I5 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.transaction-consistent-snapshot` | P1 | `transaction-isolation`, `transaction-lifecycle` | G | Qualify consistent parent-child reads if promised |
+| `cap.transaction-locking` | P1 | `transaction-isolation`, `transaction-error-state` | E | Concurrent write correctness and lock errors |
+| `cap.explicit-row-lock` | P1 | `transaction-locking`, `prepared-statement` | E | Conditional provider strategy, not universal API |
+| `cap.optimistic-concurrency` | P1 | `update`, `predicate`, `affected-row-count`, `transaction-lifecycle` | E | Bounded explicit stale-write detection, qualified native/emulated strategy |
+
+### I6 — primary assignments
+
+| Capability | Priority | Prerequisite capability IDs (cap. prefix implicit) | Reuse | Bounded delivery obligation |
+|---|---|---|---|---|
+| `cap.distinct` | P1 | `projection`, `collation`, `inner-join` | G | Explicit distinct projection, not hidden deduplication |
+| `cap.grouping` | P1 | `projection` | G | Bounded report groups |
+| `cap.aggregate-function` | P1 | `grouping`, `decimal-type` | G | COUNT/SUM with explicit null and exact numeric rules |
+| `cap.offset-pagination` | P1 | `ordering`, `projection` | G | Deterministic bounded pages; no snapshot promise |
+
+## 3. Conditional dependencies and unresolved gates
+
+These are not hard edges in the selected graph; treating them as such would introduce unnecessary requirements or incorrect semantics.
+
+| Question / mechanism | Decision for this plan | Required gate |
+|---|---|---|
+| `cap.transactional-ddl` (PX) | Keep PX. Before I1, bound DDL execution to one explicitly new object, plan and execute separately from DML transactions, fresh catalog verification and a report for failed/partial/unknown execution. Do not assume rollback of DDL. | Actual per-profile tests including pre-existing object, permission failure and disconnect/unknown outcome. If safe outcome cannot be established, block further mutation; no automatic deletion. |
+| `cap.cross-table-assertion` (PX) | Not a prerequisite of ordinary FK, check constraints or aggregate writes. Keep PX until a concrete invariant needs it. | Business case and concurrency-safe, evidence-backed semantics before choosing a mechanism. |
+| `cap.sequence` | Optional native independent generator only where selected/needed. MySQL A6 is unavailable; generated identity may still be available through a different actual mechanism. | I4: identify mechanism per connection; if explicit sequence demanded and unavailable, fail. Do not label auto-increment a sequence. |
+| `cap.reusable-domain` | Logical dictionary reuse is mandatory within the bounded P1 model; native reusable domain creation is not. Pending MariaDB/MySQL and partial SQL Server evidence do not imply absence of logical reuse. | I3: verify logical defaults and constraints resolve correctly; separate request for native domain and diagnostic. |
+| `cap.enumerated-value-set` | Logical allowed set first; native enum only if qualified. SQL Server remains pending in A6. For mandatory database enforcement qualify a bounded check or other approved mechanism, not application-only validation. | I3: direct SQL invalid-value rejection where database enforcement is required; distinguish logical and native support. |
+| `cap.database-clock` | Needed for server clock default only, not for constant defaults or user-provided timestamps. | I3: record server clock/time interpretation and precision; no universal current-time equivalence claim. |
+| `cap.foreign-key` | Baseline references a declared primary key; separately qualify eligible alternate unique key if demanded. Composite key is a bounded expansion of ordered primary-key/column/FK semantics, not an excuse to search for another capability ID. | I4: ordered mappings, cyclic creation not required; no silent FK removal. |
+| `cap.referential-action` | Explicit restrictive baseline; no assumption that RESTRICT and NO ACTION are identical in all timing models. CASCADE, SET NULL and other variants conditional. | I4: verify actual delete/update behavior and diagnostics for unsupported mandatory actions. |
+| `cap.explicit-row-lock` | Optional internal provider technique when needed for atomic correctness; SQL Server's A6 equivalent is not a universal FOR UPDATE substitute. | I5: two-connection contention test for actual strategy. No generic lock API. |
+| `cap.optimistic-concurrency` | Conditional compare-and-write using explicitly qualified version/predicate strategy, not an automatic row-lock requirement. Four engines carry A6 emulable, SQL Server native; these do not authorize any chosen strategy. | I5: stale update, simultaneous writes, no-op update and token advancement/rollback. Show actual native/equivalent/emulated status. |
+| `cap.transaction-consistent-snapshot` | Qualify consistent aggregate read if the use case promises it; statement snapshot alone does not guarantee multiple queries are consistent. | I5: concurrent writer and multi-query read; if consistency cannot be provided, reject the requested guarantee. |
+| P0 visibility versus deferred constraints, triggers, computed columns, security policies | Do not implement P2/P3 in advance. If unknown/unobserved effects make a mandatory guarantee unsafe, diagnose/reject. Preserve recognized native facts without inventing intent. | I1/I2: independently created object with unsupported feature or limited permissions; do not generate a lossy clone or unsafe write. |
+| P0 type equivalence and session | Oracle integer equivalence, engine-specific empty string, text range/encoding, context and type coercion must be qualified. Baseline uses explicit signed integer and bounded nonempty Unicode text. | I1/I2: positive and negative boundaries; rejected or unsupported values are explicit. No false universal guarantee. |
+| `cap.storage-engine`, `cap.effective-permission-check`, `cap.object-dependency-discovery` | Partial A6 states limit broad behavior; P0 transactional eligibility and permission visibility must be effective, not inferred from product name. For I4, discover relevant FK dependencies only; exhaustive dynamic dependencies are not promised. | Actual object-specific profile, permission and restricted visibility tests. |
+| `cap.offset-pagination` | Stable total order with key tie-breaker, explicit NULL behavior; total count if requested requires qualified COUNT, not DML affected-row count; separate statements need not share snapshot. | I6: stable fixture pages and ties, zero/invalid limits, explicit results under concurrent mutation if relevant. |
+
+Remaining non-native P0/P1 documentary cells from A8.2 are not silently closed here: 1 unavailable, 3 pending, 12 partial, 2 equivalent and 4 emulable. In addition every retained native cell remains unqualified for ARP. No A6 reclassification in A8.3.
+
+## 4. Acceptance scenarios and reuse by increment
+
+Use the smallest repeatable fixture needed at each checkpoint. The same logical scenario, input/outcome expectations and assertion identifiers should be shared across engines, while native setup and observations may differ. Test the actual driver and database, not string comparisons alone. Retain engine/version, driver/runtime, configuration and source revision, connection/session conditions, effective capability decision and exact case results. Credentials must not enter artifacts. Tests below are proposed acceptance cases, not executed results.
+
+### I0 — Effective target (P0)
+
+**Reuse before change:** target configuration, connection/provider conventions and CrudApiProfile publication separation. Recheck actual source/tests before extending. Missing evidence: effective capability and permission decision surface, session/TLS qualification, object-specific transactional eligibility.
+
+- T00.1 Valid configured target resolves actual server/profile, namespace and principal without exporting credentials. Wrong credentials, wrong target or policy failure yield diagnostic, not fallback to a different target.
+- T00.2 Verify configured encryption policy and driver session context; show denied catalog access is not interpreted as object absence. Distinguish configured policy from actual connection results.
+- T00.3 Mandatory capability unknown/unavailable blocks the relevant operation before mutation when detectable; otherwise handle actual denial safely and conservatively. Do not infer database authorization from ARP publication.
+- T00.4 Use correct target/session, clean up after successful/failed operations; object-specific eligibility is confirmed once I1's table exists. No unsupported storage mode accepted for transactional writes.
+
+### I1 — Bidirectional data definition (P0)
+
+**Reuse before change:** CatalogBuilder, physical/logical descriptors, observation providers, PersistedPhysicalProvider/FilePhysicalStore and ReadResolver. Assess actual invalidation behavior and artifact identity; authoring and create-only DDL are identified gaps, not permission to redesign every existing schema.
+
+- T01.1 Author a minimal table with explicit signed integer primary key and bounded required character field (for example a product family ID and name). Produce a create-only plan against the resolved target. Confirm preflight and target identity; no IF EXISTS replacement, ALTER, DROP or automatic synchronization.
+- T01.2 Execute against an isolated empty namespace; observe actual qualified name, columns, ordinal, native type and facets, nullability and ordered key. Compare against intended semantic requirements; distinguish required equivalence from permitted native difference. Refresh observation; no stale metadata success.
+- T01.3 Independently create another equivalent simple table using native SQL outside ARP. Import observation to editable logical prototype without fabricating label, defaults, relations or other business semantics. Preserve provenance and unknown values; edit prototype without changing original object, then optionally generate a new table in a different empty target.
+- T01.4 Collision, insufficient permissions, unsupported mandatory intent and partial or unknown DDL outcome. No destructive retry or rollback assumption. Stop if uncertain, re-observe with appropriate permissions, report what is confirmed and what is not, then require explicit operator decision. PX gate remains until tested.
+- T01.5 Negative key/length/encoding and native-type import cases; distinguish known and unavailable facets. For a table without supported stable key, prototype may be returned with explicit unresolved identity, but keyed writes must not be enabled.
+
+### I2 — End-to-end CRUD (P0)
+
+**Reuse before change:** CrudHost, ListGetHost, RecordWriter, WriteTransaction and provider readers. MariaDbRecordWriter is the first candidate; shared SqlWriteTransaction contains dialect-specific read/locking syntax. Preserve actual commit-certainty behavior, reuse where proven rather than copy a generic writer blindly.
+
+- T02.1 CREATE explicit key; GET, LIST deterministic key order, UPDATE and DELETE. Verify physical rows directly before and after each operation, also on the externally created table. Restrict explicit projections and use bound values, not concatenated SQL.
+- T02.2 Duplicate key, missing required field, absent key, no-op update, out-of-range key and hostile quote/identifier input: diagnose correctly, no extra row changed. Distinguish matched and changed; do not interpret zero changed rows as absent.
+- T02.3 Force failed write/rollback, concurrent/deadlock error or simulated uncertain commit. Verify known rollback with no persisted changes; uncertain final state must not be falsely marked rollback/success or automatically retried. Discard unusable sessions.
+- T02.4 Denied read/write and unsupported target state; effective capability diagnostics distinct from authorization, validation and database error. Re-run earlier scenarios. No special permission elevation.
+
+**P0 acceptance checkpoint:** MariaDB first; then four other targets, one at a time, with the same T00–T02 semantic assertions. This is the first meaningful multi-engine demo. A provider with missing writer or observation cannot pass based on class existence alone.
+
+### I3 — Scalar fidelity and integrity (P1)
+
+**Reuse before change:** dictionary and descriptor infrastructure, existing integer codecs, host CRUD path and observation shape. Additional scalar codec support is not established by A7; extend only after reproducing current behavior. Index declaration shape is candidate reuse, not verified DDL.
+
+- T03.1 Extend fixtures (products, families, customer and supplier records): exact decimal precision/scale, boolean true/false and optional NULL, bounded long text, date-only and timestamp semantics. Verify actual type/read/write and reverse prototype; boundary values, rounding and lossy casts rejected unless explicitly allowed.
+- T03.2 Logical dictionary elements and allowed values are reusable across entities. Preserve native type/facets; choose approved bounded enforcement where required. Distinguish omitted column versus explicit NULL/default, literal default versus qualified database clock; read actual stored result.
+- T03.3 Business code uniqueness with explicit comparison/collation expectation; invalid quantity/check predicate and NULL truth table. Test direct invalid write to confirm actual DB constraint where promised. Database comments remain observations, not labels or validation.
+- T03.4 Create/read simple access index distinct from unique constraint and review round-trip diagnostics. No optimizer tuning or performance promises. Use a fresh fixture schema, not automatic alteration of the P0 fixture.
+
+### I4 — Identity and relationships (P1)
+
+**Reuse before change:** ordered key and FK observations, identity descriptors, RecordWriter/WriteTransaction and provider reader extension. Current PHP insert returns void; generated values require a qualified result path. No speculative generic writer replacement.
+
+- T04.1 Generated key returned with certainty only from correct operation/session; on successful creation it identifies actual row. Concurrent inserts do not mix keys. Explicit key mode still works. Conditional independent sequence tested only when selected; no gapless sequence promise. Composite key round-trip, ordered key parameters, read/write/delete with all parts, and actual ordered composite index.
+- T04.2 Product-to-family and order-to-customer required/optional reference, product-supplier N:M junction with composite key, order-line parent reference. Create dependency order from explicit relations and actual observed FK scope. Reverse import retains ordered target columns and referential actions; no inferred FK from naming.
+- T04.3 Reject orphan row, disallowed parent delete/update and duplicate junction key at actual database when mandatory. Qualified restrictive semantics; no silent cascade or nullification. Read required relation with inner join, optional relation with outer join, keeping NULL and cardinality semantics; RIGHT variant not needed for baseline if equivalent bounded LEFT formulation is explicitly valid.
+- T04.4 Ambiguous/cyclic or unresolved physical dependencies block create-only plan where required. No generalized cycle-solving or migration. Verify same behavior across engines and that P0 still works.
+
+### I5 — Atomic composed writes and concurrent access (P1)
+
+**Reuse before change:** existing transaction port and certainty model, with shared context extended only where required for multi-table operations. Treat aggregate/business intent as consumer-supplied; ARP is responsible for reusable atomic execution, not order business logic.
+
+- T05.1 Insert one order header, several lines and nested child records (e.g. line allocations) within one explicit local transaction. Use returned generated key for child references where configured. Update/add/delete declared children only; do not infer deletions from omissions. Use actual composite keys and junction as applicable.
+- T05.2 Inject failure at header/child/grandchild stage, verify header plus children and prior state are rolled back; committed transaction is not reported as failed rollback; unknown commit is not replayed. An independently committed child fails acceptance. No native multi-table statement, procedural routine or nested transaction capability is required.
+- T05.3 Two connections contend for same record; test stale version/predicate, concurrent uniqueness, no-op and lock error, plus actual final values. Native or approved bounded emulation is visible. Qualify explicit row-lock strategy only when needed. No promise of arbitrary isolation level, lock API or savepoints.
+- T05.4 If consistent aggregate read promised, fetch header and children while concurrent writer runs and prove the required snapshot semantics. Otherwise make the limited guarantee explicit. Do not confuse transaction atomicity and read consistency.
+- T05.5 Do not implement consuming application's business rules (prices, stock reservation, workflow) inside engine core. No cross-database aggregate transaction. Authorization, DML trigger effects and generated field constraints must not be ignored.
+
+### I6 — Bounded queries and ERP demonstration (P1)
+
+**Reuse before change:** ListGetHost/ReadResolver and projection declaration; broaden bounded predicates/projections only where needed. Joins, grouping and paging require new qualification; no arbitrary SQL input.
+
+- T06.1 List products and orders with specified ordinary scalar comparisons, NULL behavior, sorting on supported fields and deterministic key tie-breaker. Reject unsupported operators. Test injection-safe values and identifier resolution.
+- T06.2 Offset pagination with controlled bounds and duplicate sort keys; repeat on stable fixture, no duplicates/omissions. Make concurrency limits explicit. If total count is requested, separate COUNT from DML affected-row semantics and document consistency guarantee.
+- T06.3 Explicit DISTINCT and simple grouping/COUNT/SUM. Preserve exact decimal totals and NULL semantics; empty groups/cases verified. No hidden deduplication to mask wrong joins or guessed business aggregation.
+- T06.4 Demonstrate creation/reverse import and CRUD with related product/family, customer, supplier, product-supplier, order/line and nested allocation fixtures. Re-run all gates per target. Native features beyond bounded MVP remain unsupported/unknown as appropriate.
+
+## 5. Architectural checks before accepting the first contract increment
+
+A first contract design must accommodate these scenarios without prescribing all future interfaces or implementing them now (A7.4 R01–R10). Keep actual native observations and authored intent separate; preserve ordered identity/binding, structured mandatory intent, provenance and diagnostics. Do not treat opaque retention as execution support.
+
+| Design check | Required result now | Deferred implementation |
+|---|---|---|
+| Explicit key → generated key → composite key | No incompatible single-scalar identity assumption; return/use actual operation identity and certainty | Generated retrieval and composite execution I4 |
+| Ordered composite FK and nested writes | Named fields and complete ordered mapping; local unit-of-work boundary; no hidden business logic | I4/I5 |
+| Conditional uniqueness vs predicate index vs excluded index | Distinguishable meaning; unsupported mandatory intent rejected; do not invent emulation | P2 |
+| Native type reverse import | Preserve qualified physical identity, native facts, missing/inaccessible provenance; logical prototype separate | Specialized native type codecs P2/P3 |
+| Unknown commit and DDL collision | Explicit uncertainty, no automatic retries or destructive action | Broader schema synchronization deferred |
+| Effective permissions and feature support | Publication is separate; actual database outcome and capability condition explicit | DBA role/privilege administration deferred |
+
+No schema/API wire shape is selected by this plan. A concrete minimal authoring proposal and its tests should be reviewed against existing contracts before implementation; do not create an alternate metadata system without inspecting and reusing existing semantics.
+
+## 6. Provider rollout and evidence model
+
+| Target (PHP first) | A7.5 observation / reader | A7.5 writer evidence | Qualification starting point |
+|---|---|---|---|
+| MariaDB 11.8 LTS Community/InnoDB | Classes identified | MariaDbRecordWriter | Establish P0 vertical slice; historical MariaDB 12.3.3 results not portable to 11.8 |
+| MySQL 8.4 LTS Community/InnoDB | Classes identified | Specific writer not identified | Inspect static overlap; do not assume MariaDB writer or sequence semantics |
+| PostgreSQL 18 core | Classes identified | Specific writer not identified | Verify names, scalar, DDL and parameter/transaction semantics |
+| SQL Server 2025 installed product | Classes identified | Specific writer not identified | Verify actual driver, edition, TLS, identity, object/capability semantics |
+| Oracle AI Database 26ai | Not identified | Specific writer not identified | Inspect repository for actual assets and driver/test access before estimating gaps |
+
+Order proposed; switching targets when a real environment is unavailable is acceptable if the missing gate stays open and no qualification is claimed. Native A6 reference profiles are not minimum supported versions. This plan does not establish licensing eligibility, edition or component availability. Java/.NET follow separately reviewed implementation evidence; PHP results cannot qualify another stack. Do not replicate PHP-specific DTOs into language-neutral contracts.
+
+For each increment and target, record separately: planned / blocked / executed-pass / executed-fail / not-applicable (bounded optional only) / not-run. Record effective semantic mechanism native/equivalent/emulated/unavailable/pending independently of execution verdict and A6 classification. Preserve test case evidence for positive and negative cases, including profile conditions and uncertainties. A failed gate does not erase completed cases. A6 matrix and A7 evidence are not replaced by this new ledger.
+
+## 7. Repository boundary and next action
+
+No repository modifications, no commit/push, no engine tests executed in A8.3. There is no new runtime certification. Use current clean snapshots of arp-contract and arp-php before implementation; A7.5 is static evidence from prior archives, not an inventory of today's source. Preserve existing published contracts, exact integer behavior and certainty semantics. Proposed next step is a bounded first-contract design/reuse verification, focusing on original logical intent vs physical observation, create-only planning/execution, independent reverse prototype and I0–I2's acceptance cases. Obtain approval before executable contract changes. Use minimal patches and per-engine assertions; no exhaustive re-analysis of the native catalog.
+
+## 8. Reproducible structural validation
+
+- A8.2 source SHA-256: `41c79e1a4bae61359d6c0a818f7e3cbb311443a92a99833db0fa8f400eee5e87`.
+- ARP-A2E5BIS-A7.1-contract-inventory.md: `f1a4681a1eb840960a7510e33f7459ff5c644727e3bce915d2b2dcf22ef2728f`.
+- ARP-A2E5BIS-A7.2-contract-crosswalk.md: `38425428f836c78baa01a5e9e8640c3038befd6ea93f6dd1b814d33be66cd799`.
+- ARP-A2E5BIS-A7.3-support-dimensions.md: `a40c46e6109dae26e0cfd6d54af05ca222474c8e99fa494af21f9d531f0a8b34`.
+- ARP-A2E5BIS-A7.4-architectural-risks.md: `99bc1ef5b30db2b720761d9dcf4bee66c6105adf32e1cea0004d6b4a2d0f5fd3`.
+- ARP-A2E5BIS-A7.5-consolidation.md: `31bf8bb4d34226522ac9096efe46e165503298382d86efc5399c30c0af6c37cb`.
+
+- PASS: exact selected ID set, 65 distinct rows, 33 P0 and 32 P1; no P2/P3/PX promoted.
+- PASS: seven increments, all dependency endpoints exist, no self edge, no forward increment edge, no dependency cycle (124 explicit prerequisite edges).
+- PASS: all selected IDs have a primary deliverable and a reuse disposition.
+- PASS: all 65 P0/P1 rows parsed from the delivered Markdown match the A8.2 selection.
+- The checks verify coverage and graph structure, not the semantic correctness of the proposed dependency edges, runtime availability or actual code reuse. Conditional gates are documentary, not additional hard edges.

@@ -1,0 +1,391 @@
+# A7.2 — Preliminary contract crosswalk
+
+Source archive SHA-256: `8bec0fa5de0df1bfe7c2723e250f1cb3c7a4a6889d23462238bfb97c1681c173`.
+
+Scope: 370 catalog IDs; physical, logical, dictionary, projection, database and invocation schemas plus CRUD and retained read/service candidates. Explicit means core structural representation, not complete native semantics. Partial means specific but limited representation; generic means opaque native type name only; not-identified is a conservative screening result, not proof of absence. No runtime support inferred. Candidate documents remain unpublished. This is a preliminary crosswalk for A7.3, not exhaustive negative evidence.
+
+## Counts
+
+- explicit: 1
+- generic: 29
+- not-identified: 303
+- partial: 37
+
+## Crosswalk
+
+| Family | Capability | Representation | Evidence path | Limits |
+|---|---|---|---|---|
+| DATA | `cap.integer-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.decimal-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.floating-point-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.monetary-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.boolean-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.bit-string-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.character-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.large-text-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.binary-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.large-binary-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.character-encoding` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| DATA | `cap.collation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| DATA | `cap.date-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.time-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.timestamp-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.year-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.interval-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.uuid-type` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.network-address-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.physical-row-locator` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.row-version-token` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.enumerated-value-set` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/physical.schema.json | Scalar family represented; native geometry, coercion or specialized semantics not fully modeled. |
+| DATA | `cap.multi-valued-enumeration` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.reusable-domain` | partial | schemas/dictionary/v1/dictionary.schema.json; schemas/metadata/v1/logical.schema.json | Reusable logical dictionary constraints; not a native database domain definition. |
+| DATA | `cap.multi-column-domain` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.array-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.nested-collection-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.composite-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.object-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.reference-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.range-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.multirange-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.variant-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.user-defined-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.anchored-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.table-valued-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.json-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.xml-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.spatial-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.vector-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.dynamic-key-value-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.hierarchical-path-type` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.text-search-representation` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.external-file-value` | generic | schemas/metadata/v1/physical.schema.json | nativeType can retain a type name only; no dedicated semantic representation or codec established. |
+| DATA | `cap.type-cast` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| DATA | `cap.uuid-generation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| DATA | `cap.uuid-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| DATA | `cap.network-address-conversion` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.namespace` | partial | schemas/metadata/v1/physical.schema.json | source.catalog/schema/name; no namespace lifecycle or resolution rules. |
+| STRUCTURE | `cap.table` | partial | schemas/metadata/v1/physical.schema.json | Physical object/column observation; not complete native definition or generation. |
+| STRUCTURE | `cap.temporary-table` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.unlogged-table` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.external-table` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.distributed-table` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.inherited-table` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.typed-table` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.table-variable` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.column` | partial | schemas/metadata/v1/physical.schema.json | Physical object/column observation; not complete native definition or generation. |
+| STRUCTURE | `cap.invisible-column` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.sparse-column` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.column-default` | partial | docs/features/arp-crud-001a.md | Section 4 uses verified provider defaults; authoring schema absent. |
+| STRUCTURE | `cap.default-on-null` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.automatic-update-value` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.generated-column` | partial | schemas/metadata/v1/physical.schema.json | Boolean indicator only; expression or generation policy absent. |
+| STRUCTURE | `cap.identity-column` | partial | schemas/metadata/v1/physical.schema.json | Boolean indicator only; expression or generation policy absent. |
+| STRUCTURE | `cap.sequence` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.generated-primary-key` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.view` | partial | schemas/metadata/v1/physical.schema.json | Physical object/column observation; not complete native definition or generation. |
+| STRUCTURE | `cap.updatable-view` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.materialized-view` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.view-query-rewrite` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.synonym` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.storage-engine` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.clustered-row-storage` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.table-cluster-storage` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.columnar-storage` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.memory-optimized-storage` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.tablespace` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.large-object-storage` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.table-storage-options` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.storage-compression` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.storage-deduplication` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.object-create` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.object-alter` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.object-drop` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.object-rename` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.table-clone-definition` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.table-create-as-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| STRUCTURE | `cap.edition-based-object-evolution` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.primary-key` | explicit | schemas/metadata/v1/physical.schema.json | Ordered column list, including empty versus omitted; core structural representation. |
+| INTEGRITY | `cap.unique-constraint` | partial | schemas/metadata/v1/physical.schema.json; docs/features/arp-crud-001a.md | Unique index flag and rejection behavior; distinct constraint metadata absent. |
+| INTEGRITY | `cap.conditional-uniqueness` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.not-null-constraint` | partial | schemas/metadata/v1/physical.schema.json | nullable observation; no named constraint or enforcement policy. |
+| INTEGRITY | `cap.foreign-key` | partial | schemas/metadata/v1/physical.schema.json | Named ordered source and target columns; actions and enforcement absent. |
+| INTEGRITY | `cap.referential-action` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.check-constraint` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.exclusion-constraint` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.cross-table-assertion` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.constraint-enforcement-control` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.constraint-validation-control` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.constraint-deferral` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.constraint-inheritance` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.constraint-optimizer-trust` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.foreign-table-integrity-declaration` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INTEGRITY | `cap.constraint-index-association` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index` | partial | schemas/metadata/v1/physical.schema.json | Ordered column list and unique flag; no method, expression, direction or options. |
+| INDEX | `cap.composite-index` | partial | schemas/metadata/v1/physical.schema.json | Ordered column list and unique flag; no method, expression, direction or options. |
+| INDEX | `cap.prefix-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.expression-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.predicate-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.covering-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index-optimizer-exclusion` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index-disable` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.columnstore-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.fulltext-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.spatial-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.xml-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.json-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.multi-valued-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.vector-index` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index-operator-class` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index-storage-options` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index-online-maintenance` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.index-rebuild` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| INDEX | `cap.automatic-index-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partitioning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.subpartitioning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-boundary-control` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.automatic-partition-creation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-routing` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-pruning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-explicit-access` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-index-alignment` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-indexing-control` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-lifecycle` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-exchange` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-storage-options` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partitioned-view` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.hybrid-partition-storage` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PARTITION | `cap.partition-wise-execution` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.stored-function` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.stored-procedure` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.user-defined-aggregate` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.external-routine` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-overloading` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-package` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-parameter` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-result` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-language` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-exception-handling` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-execution-properties` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.dml-trigger` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.event-trigger` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.statement-rewrite-rule` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.dynamic-sql` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.sql-macro` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.custom-operator` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.scheduled-job` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.durable-message-queue` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.event-notification` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| PROGRAM | `cap.routine-dependency-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.projection` | partial | schemas/metadata/v1/projection.schema.json | Field selection and order; no arbitrary expressions or aliases. |
+| QUERY | `cap.predicate` | partial | docs/history/2026-11-20-pre-v1/docs/features/arp-cds-listget-001.md | Trusted row restrictions and key comparison; no general caller predicate grammar. |
+| QUERY | `cap.subquery` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.inner-join` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.left-right-outer-join` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.full-outer-join` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.cross-join` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.lateral-join` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.set-union` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.set-intersection` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.set-difference` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.distinct` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.grouping` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.aggregate-function` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.grouping-sets` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.ordered-aggregation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.window-function` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.common-table-expression` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.recursive-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.ordering` | partial | docs/history/2026-11-20-pre-v1/docs/features/arp-cds-listget-001.md | Fixed ascending integer PK and opaque continuation; no arbitrary order or general keyset semantics. |
+| QUERY | `cap.offset-pagination` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.keyset-pagination` | partial | docs/history/2026-11-20-pre-v1/docs/features/arp-cds-listget-001.md | Fixed ascending integer PK and opaque continuation; no arbitrary order or general keyset semantics. |
+| QUERY | `cap.sampling` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.pivot` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.unpivot` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.row-pattern-matching` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.relational-model-calculation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.regular-expression` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.fuzzy-string-matching` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.prepared-statement` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.cursor` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.multiple-result-sets` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| QUERY | `cap.remote-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.insert` | partial | docs/features/arp-crud-001a.md | Single-row managed candidate; native variants and broader effects excluded. |
+| MUTATION | `cap.multi-table-insert` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.update` | partial | docs/features/arp-crud-001a.md | Single-row managed candidate; native variants and broader effects excluded. |
+| MUTATION | `cap.delete` | partial | docs/features/arp-crud-001a.md | Single-row managed candidate; native variants and broader effects excluded. |
+| MUTATION | `cap.multi-table-mutation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.truncate` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.conflict-target-upsert` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.merge` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.replace-on-conflict` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.ignore-mutation-error` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.insert-returning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.update-returning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.delete-returning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.merge-returning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.replace-returning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.generated-value-retrieval` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.affected-row-count` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.bulk-load` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.bulk-bind-mutation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.partial-value-update` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| MUTATION | `cap.mutation-error-logging` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.transaction-lifecycle` | partial | docs/history/2026-11-20-pre-v1/docs/features/arp-services-002.md; docs/features/arp-crud-001a.md | Atomic boundary, known rollback and uncertain outcome; no full transaction control API. |
+| TRANSACTION | `cap.savepoint` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.nested-transaction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.autonomous-transaction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.read-only-transaction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.transaction-isolation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.multiversion-concurrency` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.transaction-consistent-snapshot` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.transaction-locking` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.explicit-row-lock` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.lock-wait-policy` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.advisory-lock` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.optimistic-concurrency` | partial | docs/history/2026-11-20-pre-v1/docs/features/arp-services-002.md; docs/features/arp-crud-001a.md | Baseline and preconditions; actual adapter atomicity not established. |
+| TRANSACTION | `cap.deadlock-detection` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.transaction-error-state` | partial | docs/history/2026-11-20-pre-v1/docs/features/arp-services-002.md; docs/features/arp-crud-001a.md | Atomic boundary, known rollback and uncertain outcome; no full transaction control API. |
+| TRANSACTION | `cap.distributed-transaction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TRANSACTION | `cap.transactional-ddl` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.temporal-arithmetic` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.time-zone-conversion` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.database-clock` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.range-operations` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.system-versioning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.application-period` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.temporal-nonoverlap` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.temporal-foreign-key` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.portion-of-period-mutation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.bitemporal-data` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.system-time-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.valid-time-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.historical-snapshot-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.historical-transaction-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.history-retention` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.history-storage-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.historical-export` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.immutable-data` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| TEMPORAL | `cap.tamper-evident-history` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-schema-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-construction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-mutation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-relational-projection` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-containment` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.json-storage-metrics` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.document-relational-duality` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.document-api` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.key-value-operations` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-schema-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-mutation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-construction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-relational-projection` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.xml-transformation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-serialization` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-predicate` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-measurement` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-operation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-transform` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-nearest-neighbor` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.spatial-topology` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.raster-operations` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.vector-distance` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.vector-exact-search` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.vector-approximate-search` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.embedding-generation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.fulltext-search` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.text-analysis` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.hierarchy-traversal` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.graph-definition` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.graph-pattern-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.graph-shortest-path` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.graph-analytics` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SPECIALIZED | `cap.rdf-query` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.principal` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.authentication` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.account-lifecycle` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.role-membership` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.privilege-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.effective-permission-check` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.execution-security-context` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.row-level-security` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.column-sensitive-policy` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.data-masking` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.transport-encryption` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.storage-encryption` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.client-side-encryption` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.cryptographic-functions` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.key-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.security-audit` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.sql-firewall` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| SECURITY | `cap.security-label` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.catalog-introspection` | partial | schemas/metadata/v1/physical.schema.json; docs/features/arp-crud-001a.md | Observation format and adapter evidence requirement; no introspection implementation or complete discovery contract. |
+| METADATA | `cap.metadata-visibility-control` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.definition-extraction` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.data-dictionary-serialization` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.object-description` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.object-annotation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.object-dependency-discovery` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.result-metadata-inference` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| METADATA | `cap.effective-capability-detection` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.estimated-plan` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.actual-execution-plan` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.optimizer-trace` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.optimizer-statistics` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.optimizer-control` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.plan-cache` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.result-cache` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.plan-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.adaptive-execution` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.parallel-execution` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.jit-execution` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.query-rewrite-optimization` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.server-monitoring` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.statement-history` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.diagnostic-log` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| OPTIMIZATION | `cap.asynchronous-io` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.transaction-log` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.physical-replication` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.logical-replication` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.replication-topology` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.replication-apply` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.replication-filtering` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.change-data-capture` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.change-tracking` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.change-event-streaming` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.high-availability` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.failover` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.read-routing` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.application-replay` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.logical-backup` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.physical-backup` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.backup-validation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.database-cloning` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.restore` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.crash-recovery` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.point-in-time-recovery` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.object-recovery` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.transaction-compensation` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| RESILIENCE | `cap.database-snapshot` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.configuration-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.session-context` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.connection-management` | partial | schemas/config/v1/databases.schema.json | Driver/settingsRef and database/schema configuration; no lifecycle or timeout semantics. |
+| ADMINISTRATION | `cap.connection-pooling` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.client-protocol` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.resource-limits` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.resource-governance` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.component-lifecycle` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.table-maintenance` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.checkpoint-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.storage-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.database-upgrade` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.multitenant-container-management` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+| ADMINISTRATION | `cap.sharding` | not-identified | — | No dedicated representation identified in reviewed schemas and CRUD/read candidates; not proof of absence in all ARP repositories. |
+
+## Important exclusions
+
+LIST/GET explicitly excludes offset and arbitrary caller filters/order; keyset is limited to integer PK. CREATE uses explicit identity, not generated-key retrieval. Physical observation is not authoring; filesystem metadata discovery is not database introspection. Logical labels are not native database comments. No engine execution or repository modifications.

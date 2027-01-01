@@ -1,0 +1,653 @@
+# ARP A2E5BIS-A8.2 — Individual MVP priority assessment
+
+**Status: proposed classification for review, not an approved implementation backlog.**
+Date: 2027-01-01. Canonical working language: English. No repository or executable contract changes.
+
+## 1. Decision baseline and scope
+
+This assessment applies the A8.1 decisions recorded in the conversation to the consolidated A6 catalog and A7.1–A7.5. It does not reopen the five native inventories, rename capabilities, modify the A6 classifications or qualify a runtime. A8.1 is represented by the agreed conversation baseline; no separately saved A8.1 document was located. A7.5 is the static PHP reuse evidence; its referenced PHP archive was not independently re-audited here.
+
+- **P0** — first vertical increment: explicitly keyed single table, authored logical intent, create-only physical plan/execution, discovery, editable logical prototype, GET/LIST/CREATE/UPDATE/DELETE and effective diagnostics. Also import a table created independently of ARP. No destructive synchronization. Exact integer key and character data, explicit field selection and parameter binding, transactional eligibility, known/unknown outcomes and permission scope.
+- **P1** — subsequent increments within the initial ERP MVP: products, families, customers, suppliers, orders and lines; N:1, 1:N and N:M with junction tables; nested master/detail at multiple levels using a unit of work; generated and composite keys; simple field types and constraints; bounded filters, deterministic sorting and pagination. Simple aggregate summaries are bounded candidates. No general SQL compiler.
+- **P2** — defer implementation beyond MVP but preserve a credible extension path, recognition or explicit diagnostic where relevant. Not a commitment to implement every variant. Do not lose or silently reinterpret observed facts.
+- **P3** — outside MVP and no speculative abstraction; specialization, DBA infrastructure, or features without a present ERP use case. Even a high-risk deferred feature may require a safe rejection or an unknown/unsupported diagnostic now, not a feature implementation.
+- **PX** — targeted unresolved decision; do not silently select or reject. Resolve only the bounded question at the applicable gate.
+
+Priority is about ARP's selected **behavior**, not whether a database has the mechanism. An engine-specific feature can be defined without requiring all engines to offer it. Native, equivalent and explicitly approved bounded emulation must be distinguished in actual capabilities; unavailable or uncertain mandatory intent must block the relevant operation with diagnostics. A pending matrix cell is not absence. P0/P1 represent bounded capability slices, not all attributes of an A6 definition. A selected mechanism may be conditional or alternate (e.g. independent sequence only on applicable targets); it is not required on all five engines.
+
+Architecture must remain independent of engine and consuming application's business logic. Authored intent, physical observation, binding and publication/authorization remain distinct. Recognition, discovery, use and generation are independently assessed. Reverse import produces an editable prototype, not an inferred business model; preserve original native facts and known limitations with provenance. Every MVP target must be tested before support is claimed: PHP first, then progressive five-engine qualification. Java/.NET implementation audits are outside this phase.
+
+### Reference profiles inherited from A6 (not minimum versions)
+
+MariaDB 11.8 LTS Community/InnoDB; MySQL 8.4 LTS Community/InnoDB; PostgreSQL 18 core; SQL Server 2025 (17.x) installed product; Oracle AI Database 26ai. A6 edition, RU/CU, compatibility, component, licensing, privilege and configuration conditions remain in force. No new license or installation determination was made.
+
+## 2. Reading the decision tables
+
+- **Risk** is cost of late architectural change, independent of delivery priority: C critical (correctness, data integrity, authority, irreversible or unknown outcome); H high (structural/semantic separation, identity or portability); M medium (bounded extension/translation); L low (primarily specialized tuning or isolated functionality). The reason column identifies the material risk or scope restriction; a high risk in P3 is not a request for speculative implementation.
+- **Dependencies / reuse** uses the codes below. They are dependency contexts/anchors, not a directed prerequisite DAG or an implementation order. They identify candidate reuse and the relevant A7.4 risk area. A8.3 must resolve hard prerequisites, optional alternative mechanisms, phase ordering and qualification obligations. Anchor self-reference means shared context, not a dependency on itself.
+- **A7 R/D/U** reproduces A7.3 contract screening: R = explicit (E), partial (P), generic opaque type name (G), not identified (—); D=O potential observation; U=C narrow operational candidate; — not identified. No G authoring contract identified for any row. These values report potential reuse only, not runtime recognition/discovery/use/generation. The exact A7.2 evidence path and limitations are recoverable by the unchanged ID in the crosswalk. A7.5 reuse in the code table is candidate reuse, never an implementation claim for each row.
+- **A6** is five retained documentary states in order MariaDB/MySQL/PostgreSQL/SQL Server/Oracle: N native, P partial, E equivalent, M emulable, U unavailable, ? pending. Exact evidence, grades and conditions remain in the consolidated matrix, review-decisions register and evidence annexes. The code is not an effective support decision.
+- **A6 line** is the retained A6.3 source line recorded by the consolidated catalog. It anchors the original definition; the catalog ID is authoritative. All 370 definitions and 1,850 states are kept in A6, not duplicated or changed here.
+
+### Dependency and reuse contexts
+| Code | Context | Capability anchors (cap. prefix implicit) | A7.4 risks | Candidate reuse from A7.1–A7.5 / limits |
+|---|---|---|---|---|
+| T | Types and conversion | `cap.integer-type`, `cap.character-type`, `cap.column` | R03/R09 | Dictionary/CatalogBuilder, scalar descriptors and exact INTEGER evidence; other codecs not qualified. |
+| M | Object identity and metadata | `cap.namespace`, `cap.table`, `cap.column`, `cap.catalog-introspection`, `cap.definition-extraction`, `cap.effective-capability-detection` | R01/R02/R08/R10 | Physical/logical descriptors, observation providers, PersistedPhysicalProvider/FilePhysicalStore, ReadResolver; no DDL authoring identified. |
+| K | Identity and integrity | `cap.primary-key`, `cap.not-null-constraint`, `cap.foreign-key` | R02/R04 | Ordered key/index/FK shape and CrudHost identity; constraint semantics and composite-write behavior need tests. |
+| I | Index definitions | `cap.index`, `cap.composite-index`, `cap.primary-key` | R07 | Physical indexes representation; advanced index attributes and generator not established. |
+| Q | Read and query | `cap.projection`, `cap.predicate`, `cap.ordering`, `cap.prepared-statement` | R06 | ListGetHost, reader classes and projection/read candidates; advanced operators not qualified. |
+| W | Writes | `cap.insert`, `cap.update`, `cap.delete`, `cap.affected-row-count` | R02/R04/R05 | CrudHost, RecordWriter and WriteTransaction; MariaDB-specific writer evidence only, no generated identity return established. |
+| X | Transaction outcome | `cap.transaction-lifecycle`, `cap.transaction-isolation`, `cap.transaction-error-state` | R05/R10 | WriteTransaction, SqlWriteTransaction and certainty handling; shared SQL is not portable as-is. |
+| S | Target, security and session | `cap.connection-management`, `cap.authentication`, `cap.effective-permission-check`, `cap.effective-capability-detection` | R08/R05 | Configured target resolution and CrudApiProfile publication/policy separation; no database security administration implied. |
+| R | Native executable objects | `cap.routine-parameter`, `cap.routine-result`, `cap.execution-security-context` | R04/R08 | Invocation/service candidates only; no generic database routine/trigger implementation identified. |
+| O | Optimization and diagnostics | `cap.effective-capability-detection`, `cap.estimated-plan` | R07/R08 | No specific optimizer or DBA interface identified in A7; reuse only generic target/diagnostic context if applicable. |
+| B | Resilience and infrastructure | `cap.connection-management`, `cap.transaction-error-state` | R05/R08 | No backup/replication orchestration identified; reuse connection and certainty boundary only. |
+
+Specific context for PHP: use the existing dictionary, read resolver, persisted observation and CRUD ports before introducing replacements. A7.5 identifies four static reader/observation pairs (MariaDB, MySQL, PostgreSQL, SQL Server), a specific MariaDB writer, and no Oracle classes or other engine-specific writers identified. The shared SQL transaction contains dialect-specific constructs and insert returns void. These are gaps to assess, not evidence that implementations are absent everywhere. Historical 45/110 and 46/117 records have distinct scopes and cannot be combined. MariaDB 12.3.3 historical evidence does not qualify 11.8. No runtime tests are executed in A8.2.
+
+## 3. Coverage and proposed priority distribution
+| Family | P0 | P1 | P2 | P3 | PX | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| DATA | 3 | 9 | 23 | 13 | 0 | 48 |
+| STRUCTURE | 5 | 3 | 23 | 10 | 0 | 41 |
+| INTEGRITY | 2 | 4 | 8 | 1 | 1 | 16 |
+| INDEX | 0 | 2 | 9 | 9 | 0 | 20 |
+| PARTITION | 0 | 0 | 6 | 9 | 0 | 15 |
+| PROGRAM | 0 | 0 | 11 | 10 | 0 | 21 |
+| QUERY | 4 | 6 | 16 | 7 | 0 | 33 |
+| MUTATION | 4 | 1 | 10 | 6 | 0 | 21 |
+| TRANSACTION | 4 | 4 | 5 | 3 | 1 | 17 |
+| TEMPORAL | 0 | 1 | 12 | 6 | 0 | 19 |
+| SPECIALIZED | 0 | 0 | 11 | 28 | 0 | 39 |
+| SECURITY | 4 | 0 | 8 | 6 | 0 | 18 |
+| METADATA | 4 | 2 | 3 | 0 | 0 | 9 |
+| OPTIMIZATION | 0 | 0 | 6 | 10 | 0 | 16 |
+| RESILIENCE | 0 | 0 | 4 | 19 | 0 | 23 |
+| ADMINISTRATION | 3 | 0 | 3 | 8 | 0 | 14 |
+| **Total** | 33 | 32 | 158 | 145 | 2 | **370** |
+
+Risk distribution: C 36, H 186, M 134, L 14. P0 + P1 = 65 bounded capability selections, not 65 new implementations or full five-engine promises.
+
+## 4. Individual decisions
+### DATA (48)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.integer-type` | P0 | H | T | P/O/C | N/N/N/N/E | 41 | Explicit signed integer key and exact transport; preserve native range, reuse integer evidence. |
+| `cap.decimal-type` | P1 | H | T | P/O/— | N/N/N/N/N | 42 | Exact prices, quantities and totals; bounded precision/scale first, never float substitution. |
+| `cap.floating-point-type` | P2 | M | T | G/O/— | N/N/N/N/N | 43 | Approximate measurements later; special values and precision require explicit codecs. |
+| `cap.monetary-type` | P2 | M | T | G/O/— | ?/U/N/N/U | 44 | Native money is not currency-aware business amount; retain type, use decimal for MVP. |
+| `cap.boolean-type` | P1 | H | T | P/O/— | P/P/N/P/N | 45 | Active flags and nullable logical values; validate alias/coercion rather than infer from width. |
+| `cap.bit-string-type` | P3 | L | T | G/O/— | N/N/N/U/? | 46 | Bit sequences are not flags; specialized codec only on demand. |
+| `cap.character-type` | P0 | H | T | P/O/C | N/N/N/N/N | 47 | Names and codes; preserve length units, Unicode and empty-string differences. |
+| `cap.large-text-type` | P1 | M | T | P/O/— | N/N/N/N/N | 48 | Product descriptions and notes; bounded value read/write, no streaming API required. |
+| `cap.binary-type` | P2 | M | T | P/O/— | N/N/N/N/N | 49 | Binary identifiers and bytes require separate codec; no requirement in first ERP workflow. |
+| `cap.large-binary-type` | P2 | H | T | P/O/— | N/N/N/N/N | 50 | Attachments later; distinguish locator and value lifetime, do not transfer large payloads blindly. |
+| `cap.character-encoding` | P0 | H | T,S | —/—/— | N/N/N/N/N | 51 | Lossless text exchange in configured connection and supported column profile; no charset administration. |
+| `cap.collation` | P1 | H | T,Q,K | —/—/— | N/N/N/N/N | 52 | Code uniqueness and ordering depend on comparison; record and warn, no universal equivalence. |
+| `cap.date-type` | P1 | H | T | P/O/— | N/N/N/N/N | 53 | Order dates; preserve date-only intent and native time components when imported. |
+| `cap.time-type` | P2 | M | T | P/O/— | N/N/N/N/U | 54 | Standalone time/duration distinction not necessary for order flow. |
+| `cap.timestamp-type` | P1 | H | T | P/O/— | N/N/N/N/N | 55 | Creation/update timestamps; explicit instant/local semantics, precision bounded. |
+| `cap.year-type` | P3 | L | T | G/O/— | N/N/U/U/U | 56 | Dedicated year storage not required; integer business year is distinct. |
+| `cap.interval-type` | P2 | M | T | G/O/— | P/U/N/U/N | 57 | Durations and periods need a separate model, not automatic date coercion. |
+| `cap.uuid-type` | P2 | H | T,K | P/O/— | N/U/N/N/U | 58 | Alternative identity profile; preserve representation, not required for initial keys. |
+| `cap.network-address-type` | P3 | L | T | G/O/— | N/U/N/?/? | 59 | Specialized IP storage unnecessary for business records. |
+| `cap.physical-row-locator` | P2 | H | K,M | G/O/— | ?/?/N/?/N | 60 | Discovery may expose locator; never promote it to stable business identity. |
+| `cap.row-version-token` | P2 | H | K,X | G/O/— | ?/?/P/N/P | 61 | Potential concurrency token; opaque semantics differ from timestamps. |
+| `cap.enumerated-value-set` | P1 | M | T,K | P/—/— | N/N/N/?/N | 62 | Bounded logical status values; preserve native enum separately; qualifier for safe mapping. |
+| `cap.multi-valued-enumeration` | P3 | M | T | G/O/— | N/N/?/?/? | 63 | Multi-select set semantics differ from scalar status; ordinary relation suffices for MVP. |
+| `cap.reusable-domain` | P1 | H | T | P/—/— | ?/?/N/P/N | 64 | Reuse dictionary elements for shared business field semantics; native domain DDL not implied. |
+| `cap.multi-column-domain` | P3 | M | T,K | G/O/— | ?/?/?/?/N | 65 | Composite domain constraints require evidence beyond scalar dictionary; defer. |
+| `cap.array-type` | P2 | M | T | G/O/— | ?/U/N/U/N | 66 | Retain native shape for imports; nested ERP rows use relations, not arrays. |
+| `cap.nested-collection-type` | P2 | H | T,K | G/O/— | ?/?/?/?/N | 67 | Native collection identity/lifetime differs from child tables; preserve unsupported facts. |
+| `cap.composite-type` | P2 | H | T | G/O/— | ?/?/N/?/N | 68 | Composite native values distinct from composite keys; no flattening by default. |
+| `cap.object-type` | P3 | M | T | G/O/— | ?/?/?/P/N | 69 | Object-relational model outside initial relational workflow. |
+| `cap.reference-type` | P3 | M | T,K | G/O/— | ?/?/?/?/N | 70 | Native object references are not ordinary FK; postpone specialized binding. |
+| `cap.range-type` | P2 | M | T | G/O/— | ?/U/N/U/U | 71 | Interval geometry important later; preserve bounds, no forced string conversion. |
+| `cap.multirange-type` | P3 | M | T | G/O/— | ?/U/N/U/? | 72 | Multiple disjoint ranges need distinct semantics; defer with opaque retention. |
+| `cap.variant-type` | P2 | H | T | G/O/— | ?/?/?/N/N | 73 | Runtime value typing may defeat static codecs; preserve type tags and reject unsafe operations. |
+| `cap.user-defined-type` | P2 | H | T,M | G/O/— | ?/?/N/N/N | 74 | Unknown native definitions must survive observation; no speculative codec registry beyond need. |
+| `cap.anchored-type` | P3 | M | T,R | G/O/— | N/?/N/?/N | 75 | Native type references need resolution and dependency scope; defer procedural support. |
+| `cap.table-valued-type` | P2 | M | T,R | G/O/— | ?/?/?/N/? | 76 | Bulk parameter/rowset binding later; not ordinary persistent table. |
+| `cap.json-type` | P2 | H | T | G/O/— | N/N/N/N/N | 77 | Preserve native JSON versus text and missing/null distinction; relational MVP does not require document API. |
+| `cap.xml-type` | P2 | M | T | G/O/— | U/U/N/N/N | 78 | Retain native XML distinction for migration; structured XML processing later. |
+| `cap.spatial-type` | P2 | H | T | G/O/— | N/N/N/N/N | 79 | Coordinate system and dimensions must not be discarded; defer GIS operations. |
+| `cap.vector-type` | P3 | M | T | G/O/— | N/U/U/N/N | 80 | Vector dimension/metric metadata retained; no AI workload in MVP. |
+| `cap.dynamic-key-value-type` | P3 | M | T | G/O/— | P/P/N/P/P | 81 | Specialized key-value data differs from JSON; defer. |
+| `cap.hierarchical-path-type` | P2 | M | T,K | G/O/— | ?/?/N/N/? | 82 | Hierarchy later via relations first; retain native path without inferring integrity. |
+| `cap.text-search-representation` | P3 | M | T | G/O/— | ?/?/N/?/? | 83 | Linguistic token objects are not strings; postpone specialized codec. |
+| `cap.external-file-value` | P2 | H | T,S | G/O/— | ?/?/?/P/N | 84 | External locator, permission and nontransactional access must not be mistaken for bytes. |
+| `cap.type-cast` | P1 | H | T,Q | —/—/— | N/N/N/N/N | 85 | Safe bounded scalar conversion for round-trip and predicates; reject lossy or ambiguous cast. |
+| `cap.uuid-generation` | P2 | M | T,K | —/—/— | N/N/N/N/N | 86 | Alternative generated identity only after core identity retrieval; preserve version semantics. |
+| `cap.uuid-validation` | P2 | M | T | —/—/— | N/N/N/P/N | 87 | Validate UUID separately from generation when UUID profile is introduced. |
+| `cap.network-address-conversion` | P3 | L | T | —/—/— | N/N/N/?/? | 88 | Specialized address validation unnecessary now. |
+
+### STRUCTURE (41)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.namespace` | P0 | H | M,S | P/O/— | N/N/N/N/N | 94 | Qualified object identity and default resolution essential across all drivers. |
+| `cap.table` | P0 | H | M,S | P/O/C | N/N/N/N/N | 95 | Permanent single table, authored and independently discovered; no nonstandard storage promise. |
+| `cap.temporary-table` | P2 | H | M,X | —/—/— | N/N/N/N/N | 96 | Lifetime and scope differ from permanent objects; reject implicit persistent generation. |
+| `cap.unlogged-table` | P2 | H | M,X | —/—/— | ?/?/N/N/P | 97 | Durability may violate CRUD guarantees; observe and diagnose rather than create. |
+| `cap.external-table` | P2 | H | M,S,X | —/—/— | N/N/N/N/N | 98 | Outside local transaction guarantees; retain source separately, no blind writes. |
+| `cap.distributed-table` | P2 | H | M,X | —/—/— | N/N/?/?/N | 99 | Distribution may affect key and atomicity; defer routing and placement. |
+| `cap.inherited-table` | P2 | H | M,K | —/—/— | ?/?/N/?/? | 100 | Parent/child tables can alter logical row visibility and constraints; observe without flattening. |
+| `cap.typed-table` | P3 | M | M,T | —/—/— | ?/?/N/?/N | 101 | Object-type evolution beyond MVP. |
+| `cap.table-variable` | P3 | M | Q,R | —/—/— | ?/?/?/N/? | 102 | Scoped relational variables not persistent authoring objects. |
+| `cap.column` | P0 | H | T,M | P/O/C | N/N/N/N/N | 103 | Ordinal, qualified identity, type and nullability; retain observed facts without invented intent. |
+| `cap.invisible-column` | P2 | H | M,Q | —/—/— | N/N/?/P/N | 104 | Implicit projection differs from explicit access; use explicit columns from day one. |
+| `cap.sparse-column` | P3 | M | M,T | —/—/— | ?/?/?/N/? | 105 | Physical optimization not required for normal nullable values. |
+| `cap.column-default` | P1 | H | T,W | P/—/C | N/N/N/N/N | 106 | Omitted value versus explicit NULL; bounded literal/default clock only, expression provenance. |
+| `cap.default-on-null` | P2 | H | W,T | —/—/— | P/P/?/?/N | 107 | Not equivalent to omission; warn if imported or requested, defer execution semantics. |
+| `cap.automatic-update-value` | P2 | H | W,X | —/—/— | P/P/U/U/M | 108 | Server-managed timestamp/side effects need result refresh; not automatic application audit. |
+| `cap.generated-column` | P2 | H | T,W | P/O/— | N/N/N/N/N | 109 | Read-only derived value and expression retention; avoid writing generated fields. |
+| `cap.identity-column` | P1 | H | K,W | P/O/— | N/N/N/N/N | 110 | Explicit generated identity for product/order keys; distinguish ALWAYS and override. |
+| `cap.sequence` | P1 | H | K,W | —/—/— | N/U/N/N/N | 111 | Use as bounded identity mechanism where required; independent sequence administration deferred. |
+| `cap.generated-primary-key` | P2 | H | K,M | —/—/— | ?/N/?/?/? | 112 | Implicit server-generated PK when absent, not ordinary explicit identity; never invent logical keys. |
+| `cap.view` | P2 | H | M,Q,S | P/O/— | N/N/N/N/N | 113 | Discover read-only view separately; initial CRUD targets tables. |
+| `cap.updatable-view` | P2 | H | M,W | —/—/— | N/N/N/N/N | 114 | View write permission and key preservation need qualification beyond table CRUD. |
+| `cap.materialized-view` | P2 | M | M,Q | —/—/— | U/U/N/E/N | 115 | ERP reports later; refresh and staleness not equivalent to views. |
+| `cap.view-query-rewrite` | P3 | M | Q,O | —/—/— | ?/?/?/N/N | 116 | Optimizer substitution is engine-specific tuning, not logical projection. |
+| `cap.synonym` | P2 | H | M,S | —/—/— | ?/?/?/N/N | 117 | Alias resolution and privileges matter for import; do not merge identities silently. |
+| `cap.storage-engine` | P0 | C | M,X | —/—/— | N/N/N/P/P | 118 | Preflight transactional eligibility on actual target; no storage engine configuration API. |
+| `cap.clustered-row-storage` | P2 | M | M,K | —/—/— | N/N/P/N/N | 119 | Physical row layout not identity or logical order; retain mechanism only. |
+| `cap.table-cluster-storage` | P3 | M | M,O | —/—/— | ?/?/?/?/N | 120 | Multi-table physical clustering not relevant to simple relational generation. |
+| `cap.columnar-storage` | P3 | M | M,O | —/—/— | N/?/?/N/P | 121 | Analytic physical layout not required for transactional MVP. |
+| `cap.memory-optimized-storage` | P2 | H | M,X | —/—/— | N/N/?/N/P | 122 | Durability and isolation variants can change guarantees; detect or reject. |
+| `cap.tablespace` | P2 | M | M,S | —/—/— | N/N/N/E/N | 123 | Preserve placement metadata; database-managed defaults suffice initially. |
+| `cap.large-object-storage` | P2 | H | M,T | —/—/— | N/N/N/N/N | 124 | LOB locator/lifetime distinct from column type; postpone tuning and streaming. |
+| `cap.table-storage-options` | P2 | H | M,X | —/—/— | N/N/N/N/N | 125 | Native options may change durability/behavior; do not drop required options in generation. |
+| `cap.storage-compression` | P3 | L | M,O | —/—/— | N/N/N/N/N | 126 | Physical compression managed outside ARP MVP. |
+| `cap.storage-deduplication` | P3 | L | M,O | —/—/— | ?/?/?/?/N | 127 | Physical LOB/storage tuning outside application contract. |
+| `cap.object-create` | P0 | C | M,S,X | —/—/— | N/N/N/N/N | 128 | Create-only plan and execution for new simple tables; no replace or destructive synchronization. |
+| `cap.object-alter` | P2 | C | M,S,X | —/—/— | N/N/N/N/N | 129 | Schema migration needs dependency/lock and reversible-plan evidence; explicitly outside create-only MVP. |
+| `cap.object-drop` | P2 | C | M,S,X | —/—/— | N/N/N/?/N | 130 | Destructive operation requires distinct authorization and dependency policy. |
+| `cap.object-rename` | P2 | H | M,K | —/—/— | N/N/?/N/N | 131 | Preserve logical/physical binding identity through future evolution; no rename automation. |
+| `cap.table-clone-definition` | P2 | M | M,K | —/—/— | N/N/N/P/P | 132 | Migration helper later; clone omissions require explicit comparison. |
+| `cap.table-create-as-query` | P3 | M | M,Q | —/—/— | N/N/N/N/N | 133 | Derived table population not required for authored model. |
+| `cap.edition-based-object-evolution` | P3 | H | M,R | —/—/— | ?/?/?/?/N | 134 | Native editions and coexistence must not become generic schema versions; defer. |
+
+### INTEGRITY (16)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.primary-key` | P0 | C | K,M,T | E/O/C | N/N/N/N/N | 140 | Single explicit key first; stable ordered key shape must permit composite P1. |
+| `cap.unique-constraint` | P1 | H | K,T | P/O/— | N/N/N/N/N | 141 | Business code uniqueness; qualify null/collation behavior, never rely on app-only checks. |
+| `cap.conditional-uniqueness` | P2 | H | K,I | —/—/— | M/M/N/N/E | 142 | Architectural design check for predicate and concurrency; not ordinary unique or invisible index. |
+| `cap.not-null-constraint` | P0 | H | K,T | P/O/— | N/N/N/N/N | 143 | Required field enforcement and unknown nullability distinct from false. |
+| `cap.foreign-key` | P1 | H | K,M | P/O/— | N/N/N/N/N | 144 | N:1 and child references incl ordered composite mapping, N:M via junction table. |
+| `cap.referential-action` | P1 | H | K,W | —/—/— | N/N/N/N/P | 145 | Explicit restrict/no action baseline; qualify cascade/set-null only if selected, no silent substitution. |
+| `cap.check-constraint` | P1 | H | K,T | —/—/— | N/N/N/N/N | 146 | Simple quantity/status bounds; SQL UNKNOWN and native expression retained. |
+| `cap.exclusion-constraint` | P2 | H | K,I | —/—/— | ?/?/N/?/U | 147 | Non-overlapping ranges later; not equivalent to unique. |
+| `cap.cross-table-assertion` | PX | H | K,X | —/—/— | ?/?/?/?/N | 148 | Investigate only if cross-table business invariants demand declarative engine enforcement; no assumed emulation. |
+| `cap.constraint-enforcement-control` | P2 | C | K,X | —/—/— | N/N/N/N/N | 149 | Observe enforced versus disabled; MVP never toggles integrity to make a write succeed. |
+| `cap.constraint-validation-control` | P2 | H | K,M | —/—/— | P/P/N/N/N | 150 | New-row enforcement differs from validated history; preserve state in import. |
+| `cap.constraint-deferral` | P2 | H | K,X | —/—/— | ?/U/N/U/N | 151 | Cyclic write ordering later; do not rely on deferred checks for current master/detail. |
+| `cap.constraint-inheritance` | P3 | M | K,M | —/—/— | ?/?/N/?/? | 152 | Inherited table constraint scope outside simple model. |
+| `cap.constraint-optimizer-trust` | P2 | H | K,O | —/—/— | ?/?/P/N/N | 153 | Trust is not enforcement; retain status and never assume imported data valid. |
+| `cap.foreign-table-integrity-declaration` | P2 | H | K,M | —/—/— | ?/?/N/?/N | 154 | External declared integrity is not local guarantee; no unsafe inference. |
+| `cap.constraint-index-association` | P2 | H | K,I | —/—/— | N/N/N/N/N | 155 | Index ownership/lifecycle must not be conflated with constraint; avoid duplicate creation. |
+
+### INDEX (20)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.index` | P1 | M | I,K | P/O/— | N/N/N/N/N | 161 | Simple nonunique access paths for listing and FK lookup; distinguish physical from logical. |
+| `cap.composite-index` | P1 | H | I,K,Q | P/O/— | N/N/N/N/N | 162 | Ordered multicolumn access and FK lookups; preserve component order and direction. |
+| `cap.prefix-index` | P2 | H | I,T | —/—/— | N/N/M/M/M | 163 | Prefix comparison can weaken full-key uniqueness; never normalize as complete key. |
+| `cap.expression-index` | P2 | H | I,T | —/—/— | E/N/N/E/N | 164 | Expression and determinism require native retention; later targeted generation. |
+| `cap.predicate-index` | P2 | H | I,K | —/—/— | ?/U/N/N/P | 165 | Subset of rows distinct from optimizer exclusion, with no silent full-index substitution. |
+| `cap.covering-index` | P2 | M | I,Q | —/—/— | U/U/N/N/U | 166 | Included non-key fields must not change uniqueness or key ordering. |
+| `cap.index-optimizer-exclusion` | P2 | H | I,O | —/—/— | N/N/U/?/N | 167 | Maintained but optimizer-excluded index distinct from disabled or filtered. |
+| `cap.index-disable` | P2 | H | I,K | —/—/— | P/P/?/N/N | 168 | Disabled/unusable states can affect enforcement and writes; no automatic toggling. |
+| `cap.columnstore-index` | P3 | M | I,O | —/—/— | ?/?/?/N/P | 169 | Analytical storage tuning outside initial row CRUD. |
+| `cap.fulltext-index` | P2 | M | I,T | —/—/— | N/N/N/N/N | 170 | Later product search; specialized language configuration and refresh. |
+| `cap.spatial-index` | P3 | M | I,T | —/—/— | N/N/N/N/N | 171 | GIS access structures only when spatial queries selected. |
+| `cap.xml-index` | P3 | M | I,T | —/—/— | ?/?/?/N/N | 172 | XML paths and storage optimization deferred. |
+| `cap.json-index` | P2 | M | I,T | —/—/— | E/N/N/N/N | 173 | JSON path indexing follows document semantics, not generic index generation. |
+| `cap.multi-valued-index` | P3 | M | I,T | —/—/— | ?/N/N/P/N | 174 | Multi-entry semantics differ from composite; defer. |
+| `cap.vector-index` | P3 | M | I,T | —/—/— | N/U/N/N/N | 175 | Approximate vector access not needed; no recall promises. |
+| `cap.index-operator-class` | P3 | M | I,T | —/—/— | ?/?/N/?/E | 176 | Native operator/type matching only for advanced index support. |
+| `cap.index-storage-options` | P3 | M | I,O | —/—/— | N/N/N/N/N | 177 | Placement/compression native tuning; retain observed options. |
+| `cap.index-online-maintenance` | P2 | H | I,X | —/—/— | N/N/N/N/N | 178 | Online DDL has lock/transaction caveats; later migration only. |
+| `cap.index-rebuild` | P3 | M | I,O | —/—/— | E/E/N/N/N | 179 | Administrative maintenance distinct from creation. |
+| `cap.automatic-index-management` | P3 | M | I,O | —/—/— | ?/?/?/U/N | 180 | Engine optimizer policy/edition, not ARP schema authoring. |
+
+### PARTITION (15)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.partitioning` | P2 | H | M,K | —/—/— | N/N/N/N/N | 186 | Partition placement and global integrity can invalidate naive generation; retain profile. |
+| `cap.subpartitioning` | P3 | M | M,I | —/—/— | N/N/N/U/N | 187 | Hierarchical layout only after base partition model is needed. |
+| `cap.partition-boundary-control` | P2 | H | M,T | —/—/— | N/N/N/N/N | 188 | Preserve exact bounds/default/NULL, no lossful partition reconstruction. |
+| `cap.automatic-partition-creation` | P3 | M | M,O | —/—/— | P/U/U/U/N | 189 | Growth policy beyond target scope. |
+| `cap.partition-routing` | P2 | H | M,W | —/—/— | N/N/N/N/N | 190 | Row movement may invalidate identity/write semantics; use table target, qualify later. |
+| `cap.partition-pruning` | P3 | M | Q,O | —/—/— | N/N/N/N/N | 191 | Optimizer execution detail, not relational guarantee. |
+| `cap.partition-explicit-access` | P2 | M | M,Q | —/—/— | N/N/N/P/N | 192 | Leaf targeting distinct from logical table, requires explicit scope. |
+| `cap.partition-index-alignment` | P2 | H | I,K | —/—/— | P/P/P/N/N | 193 | Local/global uniqueness and FK limits affect future generated definitions. |
+| `cap.partition-indexing-control` | P3 | M | I,M | —/—/— | ?/?/E/?/N | 194 | Per-partition coverage not row predicate; defer specialized operations. |
+| `cap.partition-lifecycle` | P3 | H | M,X | —/—/— | N/N/N/N/N | 195 | Destructive reorganization and data effects need admin policy; no MVP. |
+| `cap.partition-exchange` | P3 | H | M,X | —/—/— | N/N/E/E/N | 196 | Metadata swap requires integrity and locking checks; postpone. |
+| `cap.partition-storage-options` | P3 | L | M,O | —/—/— | N/N/N/N/N | 197 | Native placement and statistics tuning outside scope. |
+| `cap.partitioned-view` | P2 | H | M,W | —/—/— | U/?/?/N/? | 198 | Routing through view distinct from table partitioning; no implicit writable mapping. |
+| `cap.hybrid-partition-storage` | P3 | H | M,X | —/—/— | U/U/N/?/N | 199 | Mixed local/external guarantees need specialized qualification. |
+| `cap.partition-wise-execution` | P3 | L | Q,O | —/—/— | ?/?/N/?/N | 200 | Engine physical execution optimization; no logical dependency. |
+
+### PROGRAM (21)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.stored-function` | P2 | H | R,Q | —/—/— | N/N/N/N/N | 206 | Read/computation routine may have effects; preserve signature and security, later invocation. |
+| `cap.stored-procedure` | P2 | H | R,X | —/—/— | N/N/N/N/N | 207 | Legacy migration invocation useful later; no procedure authoring in CRUD MVP. |
+| `cap.user-defined-aggregate` | P3 | M | R,Q | —/—/— | N/N/N/N/N | 208 | Custom state/transition beyond simple aggregates. |
+| `cap.external-routine` | P3 | H | R,S | —/—/— | N/N/N/N/N | 209 | External runtime trust and installation not part of MVP. |
+| `cap.routine-overloading` | P2 | H | R,T | —/—/— | ?/U/N/U/N | 210 | Signature identity matters for discovery; avoid name-only lookup. |
+| `cap.routine-package` | P3 | M | R,S | —/—/— | N/U/U/U/N | 211 | Native package/session state outside generic routine support. |
+| `cap.routine-parameter` | P2 | H | R,T | —/—/— | N/N/N/N/N | 212 | Typed modes and null/default semantics prerequisite for routine invocation. |
+| `cap.routine-result` | P2 | H | R,Q | —/—/— | N/N/N/N/N | 213 | Separate status, rows and output parameters; do not conflate with CRUD result. |
+| `cap.routine-language` | P3 | M | R,S | —/—/— | N/N/N/N/N | 214 | No portable stored language compiler planned. |
+| `cap.routine-exception-handling` | P2 | H | R,X | —/—/— | N/N/N/N/N | 215 | Exceptions impact caller transaction; preserve outcome before supporting calls. |
+| `cap.routine-execution-properties` | P2 | H | R,S | —/—/— | N/N/N/N/N | 216 | Volatility/effects/security must be reported, not inferred from function kind. |
+| `cap.dml-trigger` | P2 | C | R,W,X | —/—/— | N/N/N/N/N | 217 | Existing triggers can alter rows or fail writes; observe/report, authoring deferred. |
+| `cap.event-trigger` | P3 | H | R,M,S | —/—/— | ?/?/N/N/N | 218 | DDL/login side effects, native hooks not MVP. |
+| `cap.statement-rewrite-rule` | P2 | H | R,W | —/—/— | ?/?/N/?/? | 219 | Rewrite can change effective DML targets; discover and warn before write. |
+| `cap.dynamic-sql` | P2 | H | R,S | —/—/— | N/N/N/N/N | 220 | Routine runtime SQL differs from bound CRUD; no arbitrary SQL endpoint. |
+| `cap.sql-macro` | P3 | M | R,Q | —/—/— | ?/?/?/?/N | 221 | Native expansion semantics not general projection. |
+| `cap.custom-operator` | P3 | M | R,T | —/—/— | ?/?/N/?/N | 222 | User operator resolution requires type/privilege evidence; postpone. |
+| `cap.scheduled-job` | P3 | M | R,S | —/—/— | N/N/U/N/N | 223 | Scheduling belongs outside initial data engine. |
+| `cap.durable-message-queue` | P3 | H | R,X | —/—/— | M/M/M/N/N | 224 | Transactional messaging has delivery guarantees distinct from CRUD; defer. |
+| `cap.event-notification` | P3 | M | R,X | —/—/— | ?/?/N/N/N | 225 | Ephemeral notification not durable events; no MVP. |
+| `cap.routine-dependency-management` | P2 | H | R,M | —/—/— | P/P/N/N/N | 226 | Native dependency graph/invalidation relevant to migration; no routine DDL yet. |
+
+### QUERY (33)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.projection` | P0 | H | Q,M | P/—/C | N/N/N/N/N | 232 | Explicit selected fields and aliases for GET/LIST; logical projection separate from physical storage. |
+| `cap.predicate` | P0 | H | Q,T | P/—/C | N/N/N/N/N | 233 | Key equality and basic bound filtering; correct NULL logic and authorization, broader operators P1. |
+| `cap.subquery` | P2 | M | Q | —/—/— | N/N/N/N/N | 234 | Correlated/EXISTS and cardinality later; simple joins suffice initially. |
+| `cap.inner-join` | P1 | H | Q,K | —/—/— | N/N/N/N/N | 235 | Resolve required relations and junction rows; explicit join cardinality. |
+| `cap.left-right-outer-join` | P1 | H | Q,K | —/—/— | N/N/N/N/N | 236 | Optional N:1 and missing child rows; LEFT variant first, RIGHT normalization checked. |
+| `cap.full-outer-join` | P2 | M | Q | —/—/— | M/M/N/N/N | 237 | Reports with unmatched rows both sides; do not assume LEFT/UNION equivalent. |
+| `cap.cross-join` | P3 | M | Q | —/—/— | N/N/N/N/N | 238 | Cartesian computation not needed for controlled ERP queries. |
+| `cap.lateral-join` | P2 | M | Q | —/—/— | ?/N/N/E/N | 239 | Correlated dependent rowsets later; preserve cardinality. |
+| `cap.set-union` | P2 | M | Q,T | —/—/— | N/N/N/N/N | 240 | Combined reports later; DISTINCT versus ALL, compatible result types. |
+| `cap.set-intersection` | P3 | M | Q,T | —/—/— | N/N/N/P/N | 241 | Advanced set queries not needed for initial records. |
+| `cap.set-difference` | P3 | M | Q,T | —/—/— | N/N/N/P/N | 242 | Set subtraction and NULL semantics later. |
+| `cap.distinct` | P1 | M | Q,K | —/—/— | N/N/N/N/N | 243 | List projection deduplication where requested; never hide accidental join multiplication. |
+| `cap.grouping` | P1 | M | Q | —/—/— | N/N/N/N/N | 244 | Basic order summaries and totals; bounded group keys and HAVING only when needed. |
+| `cap.aggregate-function` | P1 | H | Q,T | —/—/— | N/N/N/N/N | 245 | COUNT and SUM for totals and pagination; exact decimal and NULL behavior. |
+| `cap.grouping-sets` | P2 | M | Q | —/—/— | P/P/N/N/N | 246 | Subtotals later; no need to generalize aggregation tree today. |
+| `cap.ordered-aggregation` | P2 | M | Q,T | —/—/— | N/N/N/N/N | 247 | Ordered lists/statistics later; explicit ordering and overflow. |
+| `cap.window-function` | P2 | M | Q | —/—/— | N/N/N/N/N | 248 | Ranking and running balances after basic queries. |
+| `cap.common-table-expression` | P2 | M | Q | —/—/— | N/N/N/N/N | 249 | Reusable derived results and more complex reports later. |
+| `cap.recursive-query` | P2 | H | Q,K | —/—/— | N/N/N/N/N | 250 | Product/account hierarchies later, explicit cycle policy; nested detail need not be recursive SQL. |
+| `cap.ordering` | P0 | H | Q,K | P/—/C | N/N/N/N/N | 251 | Stable key order for first LIST; P1 user sorts and explicit null/tie policy. |
+| `cap.offset-pagination` | P1 | H | Q,K | —/—/— | N/N/N/N/N | 252 | Bounded page size, offset and deterministic tie-breaker; no snapshot guarantee. |
+| `cap.keyset-pagination` | P2 | H | Q,K | P/—/C | M/M/M/M/M | 253 | Future scalable pagination; preserve stable ordered key and cursor-independent contract boundary. |
+| `cap.sampling` | P3 | L | Q | —/—/— | ?/?/N/N/N | 254 | Statistical sampling not needed for authoritative ERP records. |
+| `cap.pivot` | P2 | M | Q | —/—/— | M/M/M/N/N | 255 | Tabular reports later; column identity and aggregate semantics. |
+| `cap.unpivot` | P2 | M | Q,T | —/—/— | M/M/M/N/N | 256 | Migration/report transformations later; null and type conversion. |
+| `cap.row-pattern-matching` | P3 | M | Q | —/—/— | ?/?/?/?/N | 257 | Advanced sequence analysis out of scope. |
+| `cap.relational-model-calculation` | P3 | M | Q | —/—/— | ?/?/?/?/N | 258 | Native multidimensional rule modeling outside relational MVP. |
+| `cap.regular-expression` | P2 | M | Q,T | —/—/— | N/N/N/N/N | 259 | Dialect-sensitive matching; basic search filters sufficient. |
+| `cap.fuzzy-string-matching` | P2 | M | Q,T | —/—/— | ?/?/N/N/N | 260 | Later search quality improvement; thresholds and normalization not portable by default. |
+| `cap.prepared-statement` | P0 | C | Q,S | —/—/— | N/N/N/N/N | 261 | Bound values and safe identifier rendering; driver preparation mode is not assumed. |
+| `cap.cursor` | P2 | H | Q,S,X | —/—/— | N/N/N/N/N | 262 | Streaming/holdable cursor lifetime separate from bounded LIST result. |
+| `cap.multiple-result-sets` | P2 | H | R,Q,S | —/—/— | N/N/P/N/N | 263 | Procedure result consumption and driver cleanup later. |
+| `cap.remote-query` | P3 | H | Q,S,X | —/—/— | N/N/N/N/N | 264 | Remote identities, permission and distributed guarantees out of scope. |
+
+### MUTATION (21)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.insert` | P0 | C | W,K,T,X | P/—/C | N/N/N/N/N | 270 | Single explicit-key row first; omitted attributes and generated keys P1. |
+| `cap.multi-table-insert` | P2 | H | W,X | —/—/— | M/M/E/M/N | 271 | Native single-statement multitable insertion not required for atomic composed order writes. |
+| `cap.update` | P0 | C | W,K,X | P/—/C | N/N/N/N/N | 272 | Key-targeted update, clear affected-row semantics and immutable-key policy. |
+| `cap.delete` | P0 | C | W,K,X | P/—/C | N/N/N/N/N | 273 | Key-targeted single row delete; authorization and known outcome. |
+| `cap.multi-table-mutation` | P2 | H | W,X | —/—/— | N/N/E/M/M | 274 | Native multitable statement distinct from composed operations in one transaction. |
+| `cap.truncate` | P3 | C | W,M,X | —/—/— | N/N/N/N/N | 275 | Destructive bulk emptying, implicit commits and reset effects; never emulate DELETE casually. |
+| `cap.conflict-target-upsert` | P2 | H | W,K,X | —/—/— | P/P/N/M/M | 276 | Conflict targeting and concurrency later; not interchangeable with MERGE or REPLACE. |
+| `cap.merge` | P2 | H | W,K,X | —/—/— | ?/U/N/N/N | 277 | Set matching and branch semantics need separate qualification. |
+| `cap.replace-on-conflict` | P3 | H | W,K,X | —/—/— | N/N/M/M/M | 278 | Delete/reinsert may change identity and trigger cascades; not UPDATE. |
+| `cap.ignore-mutation-error` | P3 | C | W,X | —/—/— | N/N/P/P/N | 279 | Silent partial success/coercion violates first atomic write policy. |
+| `cap.insert-returning` | P2 | H | W,K | —/—/— | N/U/N/E/N | 280 | Full row image and native RETURNING later; P1 generated-key retrieval need not expose this capability. |
+| `cap.update-returning` | P2 | H | W,X | —/—/— | U/U/N/E/N | 281 | Old/new row image and trigger timing distinct from post-write read. |
+| `cap.delete-returning` | P2 | M | W,X | —/—/— | N/U/N/E/N | 282 | Deleted image not needed for first delete outcome. |
+| `cap.merge-returning` | P3 | M | W,X | —/—/— | ?/U/N/E/N | 283 | Dependent on later MERGE branches; postpone dedicated results. |
+| `cap.replace-returning` | P3 | M | W,K | —/—/— | N/U/?/?/? | 284 | Dependent on risky replacement semantics; defer. |
+| `cap.generated-value-retrieval` | P1 | C | W,K,X,S | —/—/— | N/N/N/N/N | 285 | Recover actual generated key on same operation/session; current insert void is known design gap. |
+| `cap.affected-row-count` | P0 | H | W,K,X | —/—/— | N/N/N/N/N | 286 | Distinguish no row, matched and changed; no-op updates not automatically missing. |
+| `cap.bulk-load` | P2 | H | W,T,S | —/—/— | N/N/N/N/N | 287 | Migration data import later; prototype generation from existing schema is not bulk data transfer. |
+| `cap.bulk-bind-mutation` | P2 | H | W,X,S | —/—/— | ?/?/?/N/N | 288 | Batch optimization after atomic per-row composition; bound errors and counts. |
+| `cap.partial-value-update` | P2 | M | W,T | —/—/— | N/N/N/N/N | 289 | LOB/document mutation semantics later; no implicit partial I/O. |
+| `cap.mutation-error-logging` | P3 | H | W,X | —/—/— | P/P/P/P/N | 290 | Server-side continuation/reject logs not first atomic workflow. |
+
+### TRANSACTION (17)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.transaction-lifecycle` | P0 | C | X,S | P/—/C | N/N/N/N/N | 296 | One explicit unit, commit/rollback outcome; P1 spans header and children in same connection. |
+| `cap.savepoint` | P2 | H | X | —/—/— | N/N/N/N/N | 297 | Partial rollback optional later; first nested rows require whole transaction rollback, not savepoints. |
+| `cap.nested-transaction` | P2 | C | X | —/—/— | M/M/P/P/M | 298 | Do not infer independent nested commit from counters or savepoints; nested data is not nested transaction. |
+| `cap.autonomous-transaction` | P3 | C | X,R | —/—/— | ?/?/U/?/N | 299 | Independent commit conflicts with caller atomicity; not implicit routine feature. |
+| `cap.read-only-transaction` | P2 | M | X,Q | —/—/— | N/N/N/?/N | 300 | Stronger read-only snapshot policy later; no basic CRUD dependency. |
+| `cap.transaction-isolation` | P0 | C | X,S | —/—/— | N/N/N/N/N | 301 | Qualify effective isolation for first operations, state guarantees and avoid arbitrary-level promise. |
+| `cap.multiversion-concurrency` | P2 | H | X | —/—/— | N/N/N/N/N | 302 | Recognize engine behavior rather than implement MVCC control; no universal snapshot assumption. |
+| `cap.transaction-consistent-snapshot` | P1 | H | X,Q | —/—/— | N/N/N/N/N | 303 | Consistent header/detail reads if promised; qualify statement versus transaction snapshot. |
+| `cap.transaction-locking` | P1 | H | X,W | —/—/— | N/N/N/N/N | 304 | Define minimal concurrency guarantees and lock-related errors for composed writes; no general lock API. |
+| `cap.explicit-row-lock` | P1 | H | X,W | —/—/— | N/N/N/E/N | 305 | Qualify provider mechanism if required for existing read-modify-write certainty; dialect-specific. |
+| `cap.lock-wait-policy` | P2 | H | X,S | —/—/— | N/N/N/P/N | 306 | Timeout/skip/no-wait have different outcomes; first detect and report blocked/error. |
+| `cap.advisory-lock` | P3 | M | X,S | —/—/— | N/N/N/N/N | 307 | Cooperative application locks not essential for constraint-enforced writes. |
+| `cap.optimistic-concurrency` | P1 | H | X,K,W | P/—/C | M/M/M/N/M | 308 | Detect stale updates in multi-user ERP via explicitly qualified condition/token; no false-success fallback. |
+| `cap.deadlock-detection` | P0 | C | X,W | —/—/— | N/N/N/N/N | 309 | Surface known failure/rollback vs uncertain state; no automatic retry. |
+| `cap.transaction-error-state` | P0 | C | X,W,S | P/—/C | N/N/N/N/N | 310 | Preserve aborted/uncommittable/unknown commit; prevent blind retries and poisoned connection reuse. |
+| `cap.distributed-transaction` | P3 | C | X,S | —/—/— | N/N/N/N/N | 311 | No cross-engine atomicity promise; each unit bound to one target. |
+| `cap.transactional-ddl` | PX | C | X,M | —/—/— | P/P/N/N/P | 312 | Resolve per-profile actual create-only outcome and implicit commits before P0 DDL; generic rollback not promised. |
+
+### TEMPORAL (19)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.temporal-arithmetic` | P2 | M | T,Q | —/—/— | N/N/N/N/N | 318 | Business calendar computations later; date storage not calendar arithmetic. |
+| `cap.time-zone-conversion` | P2 | H | T,S | —/—/— | N/N/N/N/N | 319 | Named-zone and DST semantics beyond timestamp profile; no silent local/instant coercion. |
+| `cap.database-clock` | P1 | H | T,W,X | —/—/— | N/N/N/N/N | 320 | Bounded server-generated timestamp default when chosen; distinguish statement/transaction time. |
+| `cap.range-operations` | P2 | M | T,Q | —/—/— | M/M/N/M/M | 321 | Interval comparisons later; date filters can use simple predicates. |
+| `cap.system-versioning` | P2 | H | T,M,X | —/—/— | N/M/M/N/E | 322 | History changes physical schema and writes; preserve observation, no automatic history generation. |
+| `cap.application-period` | P2 | H | T,K | —/—/— | N/M/P/M/N | 323 | Business validity distinct from system time; defer period constraints. |
+| `cap.temporal-nonoverlap` | P2 | H | K,T,X | —/—/— | N/M/N/M/M | 324 | Prevent overlapping periods with concurrency-aware mechanism; no app precheck equivalence. |
+| `cap.temporal-foreign-key` | P2 | H | T,K | —/—/— | ?/M/N/M/M | 325 | Coverage across version intervals differs from ordinary FK. |
+| `cap.portion-of-period-mutation` | P3 | H | T,W,X | —/—/— | N/M/M/M/M | 326 | Row splitting changes identity and side effects; no ordinary UPDATE substitute. |
+| `cap.bitemporal-data` | P2 | H | T,M | —/—/— | N/M/M/M/E | 327 | Two independent time axes must not be collapsed; later controlled model. |
+| `cap.system-time-query` | P2 | H | T,Q | —/—/— | N/M/M/N/E | 328 | History access differs from normal projection and visibility. |
+| `cap.valid-time-query` | P2 | M | T,Q | —/—/— | E/M/E/M/N | 329 | Business-time filtering later; distinct from system history. |
+| `cap.historical-snapshot-query` | P2 | H | T,X | —/—/— | P/U/U/P/N | 330 | As-of visibility subject to retention and privilege; no persisted-history assumption. |
+| `cap.historical-transaction-query` | P3 | H | T,X,S | —/—/— | P/P/P/P/N | 331 | Native transaction history and access controls outside MVP. |
+| `cap.history-retention` | P3 | H | T,S | —/—/— | N/M/M/N/N | 332 | Administrative purge/retention distinct from business delete. |
+| `cap.history-storage-management` | P3 | M | T,M,O | —/—/— | N/M/M/N/N | 333 | History placement and archive tuning later. |
+| `cap.historical-export` | P3 | H | T,M | —/—/— | N/M/M/P/? | 334 | Export with temporal completeness needs dedicated migration policy. |
+| `cap.immutable-data` | P2 | H | T,S,W | —/—/— | M/M/M/N/N | 335 | Do not assume all tables writable; observe restrictions, defer managed immutability. |
+| `cap.tamper-evident-history` | P3 | H | T,S | —/—/— | ?/?/?/N/N | 336 | Cryptographic integrity and anchoring beyond CRUD audit. |
+
+### SPECIALIZED (39)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.json-validation` | P2 | M | T,K | —/—/— | N/N/N/N/N | 342 | Syntax and document validity when JSON field profile introduced. |
+| `cap.json-schema-validation` | P2 | H | T,K | —/—/— | N/N/M/M/N | 343 | Schema dialect and enforcement separate from syntax checks. |
+| `cap.json-query` | P2 | H | T,Q | —/—/— | N/N/N/N/N | 344 | Path extraction and missing vs NULL need explicit semantics beyond scalar filters. |
+| `cap.json-construction` | P2 | M | T,Q | —/—/— | N/N/N/N/N | 345 | Document construction later; nested logical API results not native JSON SQL. |
+| `cap.json-mutation` | P2 | H | T,W | —/—/— | N/N/N/N/N | 346 | Atomic document path mutation differs from replacing whole scalar. |
+| `cap.json-relational-projection` | P2 | H | T,Q | —/—/— | N/N/N/E/N | 347 | Row cardinality and nested path handling later; not ordinary joins. |
+| `cap.json-containment` | P2 | M | T,Q | —/—/— | N/N/N/N/P | 348 | Containment/equality differ across representations; only when JSON search needed. |
+| `cap.json-storage-metrics` | P3 | L | T,O | —/—/— | P/N/P/P/? | 349 | Physical document tuning not app semantics. |
+| `cap.document-relational-duality` | P2 | H | T,K,W,X | —/—/— | ?/?/?/?/N | 350 | Do not equate nested relational CRUD with native document views or ETAG semantics. |
+| `cap.document-api` | P3 | H | T,S | —/—/— | ?/N/?/?/N | 351 | Separate API/protocol out of relational baseline. |
+| `cap.key-value-operations` | P3 | M | T,Q | —/—/— | N/E/N/E/E | 352 | Specialized key-value data processing deferred. |
+| `cap.xml-validation` | P2 | M | T,K | —/—/— | P/P/N/N/N | 353 | Well-formedness relevant to future XML types; not XSD. |
+| `cap.xml-schema-validation` | P3 | H | T,K | —/—/— | ?/U/U/N/N | 354 | Native schema registration and constraints later. |
+| `cap.xml-query` | P3 | M | T,Q | —/—/— | P/P/N/N/N | 355 | XPath/XQuery beyond base query vocabulary. |
+| `cap.xml-mutation` | P3 | H | T,W | —/—/— | P/P/?/N/N | 356 | Native XML updates distinct from scalar replacement. |
+| `cap.xml-construction` | P3 | M | T,Q | —/—/— | M/M/N/N/N | 357 | XML serialization not required for core data workflow. |
+| `cap.xml-relational-projection` | P3 | M | T,Q | —/—/— | M/M/N/E/N | 358 | XML row projection deferred. |
+| `cap.xml-transformation` | P3 | M | T,R | —/—/— | ?/?/?/?/N | 359 | XSLT and transformation engines not MVP. |
+| `cap.spatial-validation` | P3 | M | T,K | —/—/— | P/N/N/N/N | 360 | GIS validity requires CRS/shape profile first. |
+| `cap.spatial-serialization` | P3 | M | T | —/—/— | N/N/N/N/N | 361 | Spatial wire formats need precision/dimension preservation later. |
+| `cap.spatial-predicate` | P3 | M | T,Q | —/—/— | N/N/N/N/N | 362 | Coordinate/model-aware predicates beyond relational MVP. |
+| `cap.spatial-measurement` | P3 | M | T,Q | —/—/— | N/N/N/N/N | 363 | Units and geodesy require targeted GIS feature. |
+| `cap.spatial-operation` | P3 | M | T,Q | —/—/— | N/N/N/N/N | 364 | Geometry operations not needed for ERP data baseline. |
+| `cap.spatial-transform` | P3 | H | T | —/—/— | ?/N/N/U/N | 365 | CRS transformations require accurate source/target and optional components. |
+| `cap.spatial-nearest-neighbor` | P3 | M | T,I,Q | —/—/— | M/M/N/N/N | 366 | GIS search and metric qualification later. |
+| `cap.spatial-topology` | P3 | M | T,K | —/—/— | ?/?/N/?/N | 367 | Topology model separate from relational integrity. |
+| `cap.raster-operations` | P3 | M | T | —/—/— | ?/?/N/?/N | 368 | Raster processing outside scope. |
+| `cap.vector-distance` | P3 | M | T,Q | —/—/— | N/?/N/N/N | 369 | Metric/normalization profile before vector query. |
+| `cap.vector-exact-search` | P3 | M | T,Q | —/—/— | N/?/N/N/N | 370 | Exact similarity search after vector type/distance. |
+| `cap.vector-approximate-search` | P3 | M | T,I,Q | —/—/— | N/U/N/N/N | 371 | Recall and filter behavior separate from exact search. |
+| `cap.embedding-generation` | P3 | M | T,R | —/—/— | ?/?/?/N/N | 372 | Model execution not database storage; no generative requirement. |
+| `cap.fulltext-search` | P2 | M | T,I,Q | —/—/— | N/N/N/N/N | 373 | Useful product search after exact filters; language/relevance qualification. |
+| `cap.text-analysis` | P3 | M | T,Q | —/—/— | N/N/N/N/N | 374 | Tokenizer and linguistic components beyond simple search. |
+| `cap.hierarchy-traversal` | P2 | H | Q,K | —/—/— | M/M/N/N/N | 375 | ERP category tree extension; cycles/order distinct from nested master/detail. |
+| `cap.graph-definition` | P3 | M | M,K | —/—/— | ?/?/?/N/N | 376 | Property graph identity is not generic table/column metadata. |
+| `cap.graph-pattern-query` | P3 | M | Q,K | —/—/— | M/M/M/N/N | 377 | Graph pattern semantics beyond joins. |
+| `cap.graph-shortest-path` | P3 | M | Q,K | —/—/— | M/M/M/N/N | 378 | Graph path algorithms not MVP. |
+| `cap.graph-analytics` | P3 | M | Q,O | —/—/— | ?/?/?/?/N | 379 | Advanced component analytics deferred. |
+| `cap.rdf-query` | P3 | M | Q,T | —/—/— | ?/?/?/U/N | 380 | RDF/SPARQL distinct graph model, outside scope. |
+
+### SECURITY (18)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.principal` | P0 | H | S,M | —/—/— | N/N/N/N/N | 386 | Identify actual configured connection identity; no database account provisioning. |
+| `cap.authentication` | P0 | C | S | —/—/— | N/N/N/N/N | 387 | Consume driver-supported configured credentials securely; no own auth mechanism or credential export. |
+| `cap.account-lifecycle` | P3 | H | S | —/—/— | N/N/N/N/N | 388 | DBA provisioning/expiry outside application runtime. |
+| `cap.role-membership` | P2 | H | S | —/—/— | N/N/N/N/N | 389 | Role inheritance affects effective privilege; no role administration in MVP. |
+| `cap.privilege-management` | P2 | H | S,M | —/—/— | N/N/N/N/N | 390 | Preserve required privileges and deny diagnostics; no automatic GRANT/REVOKE. |
+| `cap.effective-permission-check` | P0 | C | S,M | —/—/— | P/P/N/N/P | 391 | Preflight and actual permission denial distinguished; no claim exhaustive ACL inference. |
+| `cap.execution-security-context` | P2 | H | S,R | —/—/— | N/N/N/N/N | 392 | Invoker/definer affects routine/view operations; no implicit elevation. |
+| `cap.row-level-security` | P2 | C | S,Q,W | —/—/— | M/M/N/N/N | 393 | Honor engine policy and do not bypass; absence of visible rows not absence of table/data; authoring deferred. |
+| `cap.column-sensitive-policy` | P2 | C | S,Q | —/—/— | M/M/M/P/N | 394 | Respect column access/masked visibility; no unauthorized projection or inference. |
+| `cap.data-masking` | P2 | H | S,Q | —/—/— | M/N/M/N/N | 395 | Masked value not authoritative data or security guarantee; distinguish imported observation. |
+| `cap.transport-encryption` | P0 | H | S | —/—/— | N/N/N/N/N | 396 | Respect configured driver TLS and certificate verification; no custom crypto. |
+| `cap.storage-encryption` | P3 | H | S,M | —/—/— | N/N/E/N/N | 397 | DBA storage encryption and licensing separate from app data semantics. |
+| `cap.client-side-encryption` | P2 | H | S,T | —/—/— | ?/?/?/N/? | 398 | Encrypted field codecs affect filters and keys; later controlled design. |
+| `cap.cryptographic-functions` | P3 | M | S,T | —/—/— | N/N/N/N/N | 399 | Native functions not required; no cryptographic abstraction without use case. |
+| `cap.key-management` | P3 | H | S | —/—/— | N/N/P/N/N | 400 | Database keystore/rotation out of MVP; protect connection secrets independently. |
+| `cap.security-audit` | P2 | H | S,O | —/—/— | N/N/N/N/N | 401 | Native audit distinct from application operation outcome; no compliance claim. |
+| `cap.sql-firewall` | P3 | H | S,Q | —/—/— | ?/N/?/?/N | 402 | Native statement policy gates remain enforced; no management API. |
+| `cap.security-label` | P3 | H | S,M | —/—/— | ?/?/N/P/N | 403 | Classification versus enforced label policy distinct; retain observed facts only. |
+
+### METADATA (9)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.catalog-introspection` | P0 | C | M,S | P/O/— | N/N/N/N/N | 409 | Discover real table/columns/key/types from ARP-created and independent table; no guessed business semantics. |
+| `cap.metadata-visibility-control` | P0 | C | M,S | —/—/— | N/N/N/N/N | 410 | Record unknown/inaccessible versus absent; no claim full catalog read without permissions. |
+| `cap.definition-extraction` | P0 | C | M | —/—/— | N/N/N/N/N | 411 | Extract sufficient simple physical facts for editable logical prototype; preserve native facts and limits, not full DDL reconstruction. |
+| `cap.data-dictionary-serialization` | P2 | M | M | —/—/— | ?/N/E/E/E | 412 | Native dictionary serialization distinct from ARP logical file export; no internal catalog manipulation. |
+| `cap.object-description` | P1 | M | M | —/—/— | N/N/N/N/N | 413 | Retain native comments as provenance, not inferred labels/validation rules. |
+| `cap.object-annotation` | P2 | M | M | —/—/— | M/P/M/N/N | 414 | Structured extended metadata not needed for first logical prototype; preserve native annotations. |
+| `cap.object-dependency-discovery` | P1 | H | M,K | —/—/— | P/P/N/N/N | 415 | Discover FK/table dependencies for import and create ordering; exhaustive dynamic dependencies deferred. |
+| `cap.result-metadata-inference` | P2 | H | M,Q | —/—/— | N/N/N/N/N | 416 | Computed/opaque queries later; simple explicit projection already typed. |
+| `cap.effective-capability-detection` | P0 | C | M,S,X | —/—/— | N/N/N/N/N | 417 | Resolve actual product/version/component/object/driver and unknowns before generation or execution; license separate. |
+
+### OPTIMIZATION (16)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.estimated-plan` | P2 | M | O,Q | —/—/— | N/N/N/N/N | 423 | Diagnostics for scaling ERP queries after correctness; no query execution needed. |
+| `cap.actual-execution-plan` | P2 | H | O,Q,X | —/—/— | N/N/N/N/N | 424 | Actual plans may execute DML; explicit safe scope only. |
+| `cap.optimizer-trace` | P3 | L | O,Q | —/—/— | N/N/P/P/P | 425 | Deep optimizer tracing outside MVP. |
+| `cap.optimizer-statistics` | P2 | M | O,I | —/—/— | N/N/N/N/N | 426 | Future diagnostics and index selection; no manual statistics control. |
+| `cap.optimizer-control` | P3 | M | O,Q | —/—/— | N/N/N/N/N | 427 | Hints/switches native tuning, not portable query semantics. |
+| `cap.plan-cache` | P3 | M | O,S | —/—/— | P/P/N/N/N | 428 | Engine cache behavior separate from parameter binding; no management endpoint. |
+| `cap.result-cache` | P3 | H | O,Q | —/—/— | N/U/M/M/N | 429 | Cache coherence and visibility not part of guaranteed CRUD. |
+| `cap.plan-management` | P3 | M | O,Q | —/—/— | ?/P/P/N/N | 430 | Plan baselines/guides native tuning deferred. |
+| `cap.adaptive-execution` | P3 | L | O,Q | —/—/— | P/P/P/N/N | 431 | Internal optimization not logical capability requirement. |
+| `cap.parallel-execution` | P3 | M | O,Q | —/—/— | ?/P/N/N/N | 432 | Physical parallelism not necessary for initial data operations. |
+| `cap.jit-execution` | P3 | L | O,R | —/—/— | ?/?/N/P/P | 433 | Native compilation optimization not required. |
+| `cap.query-rewrite-optimization` | P3 | M | O,Q | —/—/— | N/N/N/N/N | 434 | Native optimizer choices not same as ARP query transformation guarantees. |
+| `cap.server-monitoring` | P2 | M | O,S | —/—/— | N/N/N/N/N | 435 | Operational metrics for troubleshooting later; MVP operation diagnostics distinct. |
+| `cap.statement-history` | P2 | M | O,S | —/—/— | N/N/N/N/N | 436 | Native workload history useful later; no assumed retention or permission. |
+| `cap.diagnostic-log` | P2 | M | O,S | —/—/— | N/N/N/N/N | 437 | Server log access later; application exceptions still required P0. |
+| `cap.asynchronous-io` | P3 | L | O | —/—/— | N/N/N/N/N | 438 | Engine I/O operations outside app abstraction. |
+
+### RESILIENCE (23)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.transaction-log` | P3 | H | B,X | —/—/— | N/N/N/N/N | 444 | Native log access/retention not required to provide normal transactional outcome. |
+| `cap.physical-replication` | P3 | H | B,S | —/—/— | ?/?/N/N/N | 445 | Infrastructure managed by DBA; no replication setup in ARP. |
+| `cap.logical-replication` | P3 | H | B,K | —/—/— | N/N/N/N/N | 446 | Replication identity/conflicts are specialized; not reverse metadata import. |
+| `cap.replication-topology` | P3 | H | B,S | —/—/— | N/N/N/N/N | 447 | Multi-node consistency decisions beyond single configured target. |
+| `cap.replication-apply` | P3 | H | B,X | —/—/— | N/N/N/N/N | 448 | Apply ordering/conflicts need operational policy; defer. |
+| `cap.replication-filtering` | P3 | M | B,K | —/—/— | P/P/N/N/N | 449 | Publication filtering not application row authorization. |
+| `cap.change-data-capture` | P2 | H | B,K,X | —/—/— | N/N/N/N/N | 450 | Integration/migration events later; delivery/position must differ from CRUD success. |
+| `cap.change-tracking` | P2 | H | B,K | —/—/— | M/M/M/N/M | 451 | Changed-key watermark distinct from full before/after image. |
+| `cap.change-event-streaming` | P3 | H | B,X | —/—/— | N/?/?/N/? | 452 | Delivery guarantees and external destinations not MVP. |
+| `cap.high-availability` | P3 | H | B,S | —/—/— | N/N/N/N/N | 453 | Consume configured endpoint, no cluster management or promised availability. |
+| `cap.failover` | P2 | C | B,X,S | —/—/— | P/N/P/N/N | 454 | Future failover qualification; initial connection failure explicitly unknown outcome, no replay. |
+| `cap.read-routing` | P2 | H | B,Q,S | —/—/— | N/N/E/N/N | 455 | Separate replica lag/consistency from one-target read-your-writes baseline. |
+| `cap.application-replay` | P3 | C | B,X | —/—/— | N/?/?/?/N | 456 | Never blind replay after uncertain commit; native replay later only if proven safe. |
+| `cap.logical-backup` | P3 | H | B,M | —/—/— | N/N/N/N/N | 457 | Native dump/restoration not logical metadata prototype; outside initial scope. |
+| `cap.physical-backup` | P3 | H | B,S | —/—/— | N/N/N/N/N | 458 | DBA backup responsibility; no backup guarantee implied. |
+| `cap.backup-validation` | P3 | H | B | —/—/— | P/P/N/N/N | 459 | Backup restorability requires operational testing; no tooling commitment. |
+| `cap.database-cloning` | P3 | H | B,M | —/—/— | E/N/E/E/N | 460 | Native full clone distinct from schema generation against empty target. |
+| `cap.restore` | P3 | C | B,M,X | —/—/— | N/N/N/N/N | 461 | Destructive restore not inverse authoring; no ARP orchestration. |
+| `cap.crash-recovery` | P3 | H | B,X | —/—/— | N/N/N/N/N | 462 | Engine responsibility; no recovery API, preserve uncertainty on failure. |
+| `cap.point-in-time-recovery` | P3 | H | B,X | —/—/— | N/N/N/N/N | 463 | Log-based recovery separate from transaction rollback. |
+| `cap.object-recovery` | P3 | H | B,M | —/—/— | M/M/M/M/N | 464 | Dropped object recovery differs from create-only; defer. |
+| `cap.transaction-compensation` | P3 | C | B,X | —/—/— | M/M/M/M/N | 465 | Committed compensation not rollback and may depend on later changes. |
+| `cap.database-snapshot` | P3 | H | B,M | —/—/— | ?/?/P/N/P | 466 | Native snapshots not logical metadata or guaranteed backups. |
+
+### ADMINISTRATION (14)
+
+| Capability | Priority | Risk | Dependencies / reuse | A7 R/D/U | A6 states | A6 line | Priority rationale, scope and risk |
+|---|---|---|---|---|---|---:|---|
+| `cap.configuration-management` | P2 | H | S,M | —/—/— | N/N/N/N/N | 472 | Read effective relevant settings, no global configuration mutation API. |
+| `cap.session-context` | P0 | C | S,T,X | —/—/— | N/N/N/N/N | 473 | Control or verify relevant session settings/identity and cleanup, avoid state leak. |
+| `cap.connection-management` | P0 | C | S,X | P/—/C | N/N/N/N/N | 474 | Resolve target, open/close, handle timeout and connection failure; no DBA termination API. |
+| `cap.connection-pooling` | P2 | H | S,X | —/—/— | N/N/N/N/N | 475 | Driver pooling may be consumed only if reset and unknown transaction handling qualified; no custom pool. |
+| `cap.client-protocol` | P0 | H | S,Q | —/—/— | N/N/N/N/N | 476 | Use configured driver bindings and result retrieval; no wire protocol implementation. |
+| `cap.resource-limits` | P2 | H | S,O | —/—/— | N/N/N/N/N | 477 | Report known quota/timeout restrictions; no administrative limits API. |
+| `cap.resource-governance` | P3 | M | S,O | —/—/— | P/N/P/N/N | 478 | DBA resource groups outside core. |
+| `cap.component-lifecycle` | P3 | H | S,M | —/—/— | N/N/N/N/N | 479 | No automatic extension installation or license assumptions; detect effective components only. |
+| `cap.table-maintenance` | P3 | M | O,M | —/—/— | N/N/N/N/N | 480 | DBA analyze/vacuum/repair outside CRUD. |
+| `cap.checkpoint-management` | P3 | H | B,O | —/—/— | N/N/N/N/N | 481 | Native durability controls remain infrastructure responsibility. |
+| `cap.storage-management` | P3 | H | M,O | —/—/— | N/N/N/N/N | 482 | File/space management outside logical authoring. |
+| `cap.database-upgrade` | P3 | H | M,B | —/—/— | N/N/N/N/N | 483 | Engine upgrade separate from logical schema evolution and capability detection. |
+| `cap.multitenant-container-management` | P3 | H | M,S | —/—/— | ?/?/?/?/N | 484 | Native PDB/container provisioning not logical tenant policy. |
+| `cap.sharding` | P3 | H | M,K,X | —/—/— | N/N/N/U/N | 485 | Distributed routing and consistency out of one-target MVP. |
+
+## 5. Individual dependency touchpoints for the MVP
+
+The following explicit capability links refine the context codes for every P0/P1 selection. They are semantic design/qualification touchpoints (including alternatives and future-proofing checks), not hard prerequisites. For example, P0 explicit key does not require the P1 collation or casting variants; P0 create-only requires the bounded PX DDL decision, not a generic DDL transaction implementation. Mutual touchpoints can be legitimate. For P2/P3/PX the dependency context in each decision row is sufficient for this stage; no speculative implementation graph is built.
+
+| Capability | Related IDs to check when delimiting scope |
+|---|---|
+| `cap.integer-type` | `cap.column`, `cap.type-cast` |
+| `cap.decimal-type` | `cap.column`, `cap.type-cast` |
+| `cap.boolean-type` | `cap.column`, `cap.not-null-constraint` |
+| `cap.character-type` | `cap.column`, `cap.character-encoding` |
+| `cap.large-text-type` | `cap.character-encoding`, `cap.column` |
+| `cap.character-encoding` | `cap.client-protocol`, `cap.session-context` |
+| `cap.collation` | `cap.character-type`, `cap.unique-constraint`, `cap.ordering` |
+| `cap.date-type` | `cap.column`, `cap.type-cast` |
+| `cap.timestamp-type` | `cap.column`, `cap.session-context`, `cap.database-clock` |
+| `cap.enumerated-value-set` | `cap.column`, `cap.check-constraint` |
+| `cap.reusable-domain` | `cap.column`, `cap.check-constraint`, `cap.column-default` |
+| `cap.type-cast` | `cap.integer-type`, `cap.decimal-type`, `cap.character-type` |
+| `cap.namespace` | `cap.connection-management`, `cap.session-context` |
+| `cap.table` | `cap.namespace`, `cap.column`, `cap.primary-key` |
+| `cap.column` | `cap.table`, `cap.integer-type`, `cap.character-type`, `cap.not-null-constraint` |
+| `cap.column-default` | `cap.column`, `cap.insert` |
+| `cap.identity-column` | `cap.primary-key`, `cap.generated-value-retrieval` |
+| `cap.sequence` | `cap.identity-column`, `cap.generated-value-retrieval` |
+| `cap.storage-engine` | `cap.effective-capability-detection`, `cap.transaction-lifecycle` |
+| `cap.object-create` | `cap.table`, `cap.column`, `cap.primary-key`, `cap.not-null-constraint`, `cap.transactional-ddl` |
+| `cap.primary-key` | `cap.column`, `cap.not-null-constraint` |
+| `cap.unique-constraint` | `cap.column`, `cap.collation` |
+| `cap.not-null-constraint` | `cap.column` |
+| `cap.foreign-key` | `cap.primary-key`, `cap.unique-constraint` |
+| `cap.referential-action` | `cap.foreign-key`, `cap.delete`, `cap.update` |
+| `cap.check-constraint` | `cap.column`, `cap.predicate` |
+| `cap.index` | `cap.table`, `cap.column` |
+| `cap.composite-index` | `cap.index`, `cap.column`, `cap.ordering` |
+| `cap.projection` | `cap.column`, `cap.table` |
+| `cap.predicate` | `cap.column`, `cap.type-cast`, `cap.prepared-statement` |
+| `cap.inner-join` | `cap.foreign-key`, `cap.projection`, `cap.predicate` |
+| `cap.left-right-outer-join` | `cap.foreign-key`, `cap.projection`, `cap.predicate` |
+| `cap.distinct` | `cap.projection`, `cap.collation` |
+| `cap.grouping` | `cap.projection`, `cap.aggregate-function` |
+| `cap.aggregate-function` | `cap.decimal-type`, `cap.projection` |
+| `cap.ordering` | `cap.primary-key`, `cap.projection`, `cap.collation` |
+| `cap.offset-pagination` | `cap.ordering`, `cap.primary-key` |
+| `cap.prepared-statement` | `cap.client-protocol`, `cap.connection-management` |
+| `cap.insert` | `cap.table`, `cap.column`, `cap.primary-key`, `cap.transaction-lifecycle` |
+| `cap.update` | `cap.primary-key`, `cap.predicate`, `cap.affected-row-count`, `cap.transaction-lifecycle` |
+| `cap.delete` | `cap.primary-key`, `cap.predicate`, `cap.affected-row-count`, `cap.transaction-lifecycle` |
+| `cap.generated-value-retrieval` | `cap.identity-column`, `cap.insert`, `cap.client-protocol` |
+| `cap.affected-row-count` | `cap.insert`, `cap.update`, `cap.delete`, `cap.client-protocol` |
+| `cap.transaction-lifecycle` | `cap.connection-management`, `cap.transaction-error-state` |
+| `cap.transaction-isolation` | `cap.transaction-lifecycle`, `cap.session-context` |
+| `cap.transaction-consistent-snapshot` | `cap.transaction-isolation`, `cap.transaction-lifecycle` |
+| `cap.transaction-locking` | `cap.transaction-isolation`, `cap.transaction-lifecycle` |
+| `cap.explicit-row-lock` | `cap.transaction-locking`, `cap.predicate` |
+| `cap.optimistic-concurrency` | `cap.update`, `cap.predicate`, `cap.affected-row-count` |
+| `cap.deadlock-detection` | `cap.transaction-error-state`, `cap.transaction-lifecycle` |
+| `cap.transaction-error-state` | `cap.transaction-lifecycle`, `cap.connection-management` |
+| `cap.database-clock` | `cap.timestamp-type`, `cap.session-context`, `cap.column-default` |
+| `cap.principal` | `cap.authentication`, `cap.session-context` |
+| `cap.authentication` | `cap.connection-management`, `cap.client-protocol` |
+| `cap.effective-permission-check` | `cap.principal`, `cap.metadata-visibility-control` |
+| `cap.transport-encryption` | `cap.client-protocol`, `cap.connection-management` |
+| `cap.catalog-introspection` | `cap.namespace`, `cap.table`, `cap.column`, `cap.primary-key`, `cap.metadata-visibility-control` |
+| `cap.metadata-visibility-control` | `cap.principal`, `cap.effective-permission-check` |
+| `cap.definition-extraction` | `cap.catalog-introspection`, `cap.table`, `cap.column` |
+| `cap.object-description` | `cap.catalog-introspection`, `cap.column` |
+| `cap.object-dependency-discovery` | `cap.catalog-introspection`, `cap.foreign-key` |
+| `cap.effective-capability-detection` | `cap.connection-management`, `cap.session-context`, `cap.metadata-visibility-control` |
+| `cap.session-context` | `cap.connection-management`, `cap.client-protocol` |
+| `cap.connection-management` | `cap.client-protocol`, `cap.authentication` |
+| `cap.client-protocol` | `cap.connection-management`, `cap.prepared-statement` |
+
+## 6. Documentary qualification watchlist for P0/P1
+
+Only non-native retained A6 states are listed below. Native cells are also unqualified and require relevant implementation tests. A partial cell may still serve the bounded slice; an unavailable optional mechanism requires an alternative or explicit rejection, not private invention. This list is generated from the existing matrix and does not change it.
+
+| Capability | Priority | Non-native cell(s) |
+|---|---|---|
+| `cap.integer-type` | P0 | Oracle: E |
+| `cap.boolean-type` | P1 | MariaDB: P; MySQL: P; SQL Server: P |
+| `cap.enumerated-value-set` | P1 | SQL Server: ? |
+| `cap.reusable-domain` | P1 | MariaDB: ?; MySQL: ?; SQL Server: P |
+| `cap.sequence` | P1 | MySQL: U |
+| `cap.storage-engine` | P0 | SQL Server: P; Oracle: P |
+| `cap.referential-action` | P1 | Oracle: P |
+| `cap.explicit-row-lock` | P1 | SQL Server: E |
+| `cap.optimistic-concurrency` | P1 | MariaDB: M; MySQL: M; PostgreSQL: M; Oracle: M |
+| `cap.effective-permission-check` | P0 | MariaDB: P; MySQL: P; Oracle: P |
+| `cap.object-dependency-discovery` | P1 | MariaDB: P; MySQL: P |
+
+Selected scope contains 325 documentary engine cells: native 303, partial 12, equivalent 2, emulable 4, unavailable 1, pending 3. 11 capabilities have at least one non-native cell. This is a qualification watchlist, not a cross-engine blocker count.
+
+## 7. Architectural gates and examples (not A8.3)
+
+1. **Bidirectional first slice:** authored simple table → preflight → create-only → actual observation → editable logical prototype → CRUD. Independently create another table using SQL and import it. Compare observable facts, not byte-identical DDL or fabricated labels/business rules. Do not overwrite an existing table.
+2. **Identity and data:** ensure explicit ordered key representation does not prevent P1 composite and generated identities. Distinguish identity-column from implicit generated-primary-key. A7 writer void result and dialect-specific SQL need review before generated-key use. Test precise decimal, empty strings, Unicode and nullable fields under actual profiles.
+3. **Nested ERP rows:** a product/family relation, order/header and order lines, optional N:1 and junction entity, with atomic multi-record composition on one connection. This requires transaction lifecycle, not native multi-table DML, nested transactions, JSON duality or procedural logic. Include failed child and rollback outcomes. Distinguish effective SQL permission from publication policy.
+4. **Safe native additions:** conditional uniqueness (P2) must not be reduced to ordinary uniqueness, predicate index (P2) to optimizer exclusion (P2), or optimizer exclusion to disabled index (P2). Check the design can describe and preserve required intent without implementing those mechanisms now. An emulable classification is not approval of an emulation; qualify concurrency, integrity, errors and side effects first.
+5. **PX gates:** transactional DDL must be scoped before first create-only execution; distinguish actual rollback, statement atomicity, implicit commits and uncertain outcomes. Cross-table assertions require a concrete demand and an evidence-backed invariant; no requirement to implement them in P0/P1. No generic cross-engine transactional DDL promise. No silent dropping of mandatory constraints.
+6. **Migration:** preserve unsupported/unknown native facts, missing/inaccessible provenance and actual effective profile. If authored intent cannot be satisfied, diagnose before generation. Reverse prototyping is not a bulk data copy, a logical backup, restoration or database cloning.
+7. **Qualification boundary:** recognizing an existing trigger, row security rule or native storage property does not imply creating or administering it. Preserve or flag facts within the qualified discovery scope; where metadata cannot be inspected, report unknown rather than assume safety. Mandatory guarantees must not depend on unqualified native behavior.
+
+P0/P1 choices for native mechanisms are conditional where appropriate, not universal: sequences are an alternate identity mechanism, native domains are not the same as logical dictionary reuse, typed enumeration may need an explicitly qualified bounded representation, and optimistic concurrency needs a proven predicate/token strategy. None of those grants permission to replace unsupported semantics automatically. No routine authoring, destructive synchronization, database administration, replication, distributed transactions or advanced SQL abstraction in the initial slice.
+
+## 8. Structural validation and provenance
+
+| Check | Result |
+|---|---|
+| Canonical IDs, unique | 370 |
+| Decisions, unique | 370 |
+| Exact ID-set equality: catalog / matrix / A7.2 / A7.3 / decision rows | PASS |
+| Family consistency and coverage | PASS (16 families) |
+| Five retained A6 cells per ID | PASS (1850) |
+| Priority, risk, dependency-code and rationale domains | PASS |
+| Dependency anchors and catalog semantic relation endpoints | PASS |
+| Individual MVP touchpoints and valid endpoints | PASS (65 selections) |
+| A7 R/D/U consistency and screening totals | PASS |
+| Unchanged A7 G authoring and runtime unknown fields | PASS |
+
+Input SHA-256 (exact retrieved copies; the A6 catalog and matrix were extracted from the A7 archive):
+
+- `ARP-A2E5BIS-A7-base.tar.gz`: `8bec0fa5de0df1bfe7c2723e250f1cb3c7a4a6889d23462238bfb97c1681c173`
+- `ARP-A2E5BIS-A7.1-contract-inventory.md`: `f1a4681a1eb840960a7510e33f7459ff5c644727e3bce915d2b2dcf22ef2728f`
+- `ARP-A2E5BIS-A7.2-contract-crosswalk.md`: `38425428f836c78baa01a5e9e8640c3038befd6ea93f6dd1b814d33be66cd799`
+- `ARP-A2E5BIS-A7.3-support-dimensions.md`: `a40c46e6109dae26e0cfd6d54af05ca222474c8e99fa494af21f9d531f0a8b34`
+- `ARP-A2E5BIS-A7.4-architectural-risks.md`: `99bc1ef5b30db2b720761d9dcf4bee66c6105adf32e1cea0004d6b4a2d0f5fd3`
+- `ARP-A2E5BIS-A7.5-consolidation.md`: `31bf8bb4d34226522ac9096efe46e165503298382d86efc5399c30c0af6c37cb`
+- `catalog-a6.md`: `54e7d5402ab875f454674687a89ce22c5b026a977f378f3dc04bb3e97ed52df4`
+- `matrix-a6.md`: `5dbc965cba4034b2b5c30a0bea18ac801ee7e5c3c34a8f71a30c4312bfd61865`
+
+No new web research, no database access or runtime tests. The archive is not full Git history; no historical-documentation checker or patch-application validation was attempted because no repository modification was requested. Priority and risk judgments need review; structural checks establish coverage, not semantic correctness. A8.3 dependency resolution and final MVP approval remain pending.

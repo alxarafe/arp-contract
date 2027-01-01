@@ -6,6 +6,7 @@ Start with the [public index](public/README.md). This index does not establish n
 | --- | --- |
 | Architecture and design | [Architecture index](architecture/README.md) |
 | Native database capability research | [Inventory](design/native-capabilities/README.md), [catalog](design/native-capabilities/catalog.md), [matrix](design/native-capabilities/comparative-matrix.md) |
+| MVP roadmap | [Capability selection and implementation plan](roadmap/mvp-capability-catalog.md) |
 | Contract inventory | [Contract index](contracts/README.md) |
 | Quality and conformance | [Quality index](qa/README.md) |
 | Architecture baseline | [Architecture](architecture.md) (archive entry) |
