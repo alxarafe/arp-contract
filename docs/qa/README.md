@@ -15,6 +15,8 @@ revisions before making a runtime conformance claim.
 
 ## Recorded evidence
 
+- [Multiengine physical discovery qualification](physical-discovery/README.md): preliminary evidence and coverage plan.
+
 - [Compatibility and conformance record](../compatibility.md): historical entry point.
 - [Dictionary checks](../dictionary-checks.md), [portability consolidation](../dictionary-portability-002.md),
   [check results](../dictionary-check-results.md): historical records with explicit integer-candidate updates.
